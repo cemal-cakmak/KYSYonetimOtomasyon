@@ -1,0 +1,18 @@
+@model KYSYonetimOtomasyonWebUI.ViewComponents.DokumanDurumModel
+
+@if (Model.Olusturuldu)
+{
+    if (Model.Tamamlandi)
+    {
+        <span class="badge bg-success ms-2" title="Tamamlandı">
+            <i class="bi bi-check-circle-fill"></i>
+        </span>
+    }
+    else
+    {
+        <span class="badge bg-warning ms-2" title="Oluşturuldu (Devam ediyor)">
+            <i class="bi bi-clock-history"></i>
+        </span>
+    }
+}
+

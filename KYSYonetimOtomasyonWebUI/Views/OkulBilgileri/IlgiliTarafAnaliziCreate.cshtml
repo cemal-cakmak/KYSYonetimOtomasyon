@@ -1,0 +1,195 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var analiz = ViewBag.Analiz as KYSYonetim.EntityLayer.Entities.OkulIlgiliTarafAnalizi;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulIlgiliTarafAnaliziDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulIlgiliTarafAnaliziDetay>();
+    var isEdit = analiz?.OkulIlgiliTarafAnaliziId > 0;
+    ViewData["Title"] = "İlgili Taraf Analizi - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = detaylar.Any() ? detaylar.Max(d => d.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IlgiliTarafAnalizi })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "İlgili Taraf Analizini Düzenle" : "Yeni İlgili Taraf Analizi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="IlgiliTarafAnalizi" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="IlgiliTarafAnaliziSave" method="post" id="analizForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="analiz.OkulIlgiliTarafAnaliziId" value="@(analiz?.OkulIlgiliTarafAnaliziId ?? 0)" />
+                }
+                <input type="hidden" name="analiz.OkulId" value="@(analiz?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan ilgili taraf analizi bilgilerini ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <div id="detayListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.SiraNo))
+                        {
+                            <div class="row mb-3 detayItem align-items-end" data-item-id="@detay.OkulIlgiliTarafAnaliziDetayId">
+                                <div class="col-md-2">
+                                    <label class="form-label">İlgili Taraf <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IlgiliTaraf" value="@detay.IlgiliTaraf" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Beklentiler</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Beklentiler" value="@detay.Beklentiler" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Etkisi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Etkisi" value="@detay.Etkisi" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">İzleme Yöntemi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IzlemeYontemi" value="@detay.IzlemeYontemi" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Sıklık</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Siklik" value="@detay.Siklik" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Sorumlu</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Sorumlu" value="@detay.Sorumlu" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">İlgili Standartlar</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IlgiliStandartlar" value="@detay.IlgiliStandartlar" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                                    <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.SiraNo].OkulIlgiliTarafAnaliziDetayId" value="@detay.OkulIlgiliTarafAnaliziDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="detayEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Kayıt Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="IlgiliTarafAnalizi" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var detayIndex = @baslangicSiraNo;
+
+            // Yeni detay ekle
+            $('#detayEkle').on('click', function () {
+                var detayHtml = `
+                    <div class="row mb-3 detayItem align-items-end" data-item-id="new-${detayIndex}">
+                        <div class="col-md-2">
+                            <label class="form-label">İlgili Taraf <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].IlgiliTaraf" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Beklentiler</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].Beklentiler" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Etkisi</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].Etkisi" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">İzleme Yöntemi</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].IzlemeYontemi" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Sıklık</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].Siklik" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Sorumlu</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].Sorumlu" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">İlgili Standartlar</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].IlgiliStandartlar" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                            <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="detaylar[${detayIndex}].SiraNo" value="${detayIndex}" />
+                    </div>
+                `;
+                $('#detayListesi').append(detayHtml);
+                detayIndex++;
+            });
+
+            // Detay sil
+            $(document).on('click', '.detaySil', function () {
+                if (confirm('Bu kaydı silmek istediğinizden emin misiniz?')) {
+                    $(this).closest('.detayItem').remove();
+                    // Sıra numaralarını yeniden düzenle
+                    updateSiraNumbers();
+                }
+            });
+
+            // Sıra numaralarını güncelle
+            function updateSiraNumbers() {
+                $('#detayListesi .detayItem').each(function (index) {
+                    var newSiraNo = index + 1;
+                    $(this).find('input[name*=".SiraNo"]').val(newSiraNo);
+                    $(this).find('input, textarea').each(function () {
+                        var name = $(this).attr('name');
+                        if (name) {
+                            var oldIndex = name.match(/\[(\d+)\]/);
+                            if (oldIndex) {
+                                var newName = name.replace(/\[\d+\]/, '[' + newSiraNo + ']');
+                                $(this).attr('name', newName);
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+}
+

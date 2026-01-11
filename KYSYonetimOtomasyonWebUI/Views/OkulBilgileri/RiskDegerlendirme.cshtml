@@ -1,0 +1,117 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Risk Değerlendirme";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var degerlendirme = ViewBag.Degerlendirme as KYSYonetim.EntityLayer.Entities.OkulRiskDegerlendirme;
+    var detaylar = degerlendirme?.OkulRiskDegerlendirmeDetaylar?.OrderBy(d => d.RiskNo).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulRiskDegerlendirmeDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.RiskDegerlendirme })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Risk Değerlendirme</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (degerlendirme == null)
+        {
+            <a asp-action="RiskDegerlendirmeCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="RiskDegerlendirmeEdit" asp-route-id="@(degerlendirme?.OkulRiskDegerlendirmeId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (degerlendirme == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz risk değerlendirmesi eklenmemiş. <a asp-action="RiskDegerlendirmeCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Risk Değerlendirme Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Risk No</th>
+                                    <th>Bölüm/Birim</th>
+                                    <th>Tehlike Kaynağı</th>
+                                    <th>Tehlike</th>
+                                    <th>Tespit Edilen Risk</th>
+                                    <th>Olasılık</th>
+                                    <th>Şiddet</th>
+                                    <th>Risk Puanı</th>
+                                    <th>Alınacak Önlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    string rowClass = "";
+                                    if (detay.RiskPuani > 15)
+                                        rowClass = "table-danger"; // Kırmızı
+                                    else if (detay.RiskPuani >= 6)
+                                        rowClass = "table-warning"; // Sarı
+                                    else
+                                        rowClass = "table-success"; // Yeşil
+
+                                    <tr class="@rowClass">
+                                        <td><strong>@detay.RiskNo</strong></td>
+                                        <td>@(detay.BolumBirim ?? "-")</td>
+                                        <td>@(detay.TehlikeKaynagi ?? "-")</td>
+                                        <td>@(detay.Tehlike ?? "-")</td>
+                                        <td>@(detay.TespitEdilenRisk ?? "-")</td>
+                                        <td>@detay.Olasilik</td>
+                                        <td>@detay.Siddet</td>
+                                        <td><strong>@detay.RiskPuani</strong></td>
+                                        <td>@(detay.AlinacakOnlemler ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

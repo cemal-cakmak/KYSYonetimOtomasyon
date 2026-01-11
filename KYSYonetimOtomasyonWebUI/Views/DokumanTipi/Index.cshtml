@@ -1,0 +1,208 @@
+@model List<KYSYonetim.EntityLayer.Entities.DokumanTipi>
+@{
+    ViewData["Title"] = "Doküman Tipleri";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Doküman Tipleri</h2>
+            <small class="text-muted">Toplam <span id="toplamSayi">@Model.Count</span> doküman tipi</small>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Doküman Tipi Oluştur
+            </a>
+        </div>
+    </div>
+
+    <!-- Arama Kutusu -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label for="aramaKutusu" class="form-label">Ara</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="aramaKutusu" placeholder="Doküman tipi adı veya açıklama ile ara...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-outline-secondary w-100" id="aramaTemizle">
+                        <i class="bi bi-x-circle me-2"></i>Temizle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Sıra No</th>
+                    <th>Tip Adı</th>
+                    <th>Açıklama</th>
+                    <th>Durum</th>
+                    <th>Oluşturulma</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody id="dokumanTipiTbody">
+                @if (Model.Any())
+                {
+                    @foreach (var tip in Model)
+                    {
+                        <tr data-tip-adi="@tip.TipAdi.ToLower()" data-aciklama="@(tip.Aciklama?.ToLower() ?? "")">
+                            <td>
+                                <span class="badge bg-secondary">@tip.SiraNo</span>
+                            </td>
+                            <td>
+                                <strong>@tip.TipAdi</strong>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(tip.Aciklama))
+                                {
+                                    <span class="text-muted">@(tip.Aciklama.Length > 50 ? tip.Aciklama.Substring(0, 50) + "..." : tip.Aciklama)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (tip.AktifMi)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td>@tip.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@tip.DokumanTipiId" class="btn btn-sm btn-info me-1" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="showDeleteConfirm('@tip.TipAdi', function() { document.getElementById('deleteForm_@tip.DokumanTipiId').submit(); }, 'doküman tipi')" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <form id="deleteForm_@tip.DokumanTipiId" asp-action="Delete" method="post" class="d-inline" style="display: none;">
+                                    <input type="hidden" name="id" value="@tip.DokumanTipiId" />
+                                    @Html.AntiForgeryToken()
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox me-2"></i>Henüz doküman tipi bulunmamaktadır.
+                            <br />
+                            <a asp-action="Create" class="btn btn-primary btn-sm mt-2">
+                                <i class="bi bi-plus-circle me-2"></i>İlk Doküman Tipinizi Oluşturun
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Arama Sonucu Bulunamadı Mesajı -->
+    <div id="aramaSonucuYok" class="alert alert-info text-center py-4" style="display: none;">
+        <i class="bi bi-search me-2"></i>Arama kriterinize uygun doküman tipi bulunamadı.
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var $aramaKutusu = $('#aramaKutusu');
+            var $aramaTemizle = $('#aramaTemizle');
+            var $tbody = $('#dokumanTipiTbody');
+            var $toplamSayi = $('#toplamSayi');
+            var $aramaSonucuYok = $('#aramaSonucuYok');
+            var toplamKayitSayisi = @Model.Count;
+
+            // Arama fonksiyonu
+            function aramaYap() {
+                var aramaMetni = $aramaKutusu.val().toLowerCase().trim();
+                var bulunanSayi = 0;
+
+                if (aramaMetni === '') {
+                    // Arama boşsa tüm kayıtları göster
+                    $tbody.find('tr').show();
+                    bulunanSayi = toplamKayitSayisi;
+                    $aramaSonucuYok.hide();
+                } else {
+                    // Arama yap
+                    $tbody.find('tr').each(function () {
+                        var $satir = $(this);
+                        var tipAdi = $satir.data('tip-adi') || '';
+                        var aciklama = $satir.data('aciklama') || '';
+
+                        if (tipAdi.includes(aramaMetni) || aciklama.includes(aramaMetni)) {
+                            $satir.show();
+                            bulunanSayi++;
+                        } else {
+                            $satir.hide();
+                        }
+                    });
+
+                    // Sonuç yoksa mesaj göster
+                    if (bulunanSayi === 0) {
+                        $aramaSonucuYok.show();
+                    } else {
+                        $aramaSonucuYok.hide();
+                    }
+                }
+
+                // Toplam sayıyı güncelle
+                $toplamSayi.text(bulunanSayi);
+            }
+
+            // Arama kutusu değiştiğinde
+            $aramaKutusu.on('input', function () {
+                aramaYap();
+            });
+
+            // Temizle butonu
+            $aramaTemizle.on('click', function () {
+                $aramaKutusu.val('');
+                aramaYap();
+                $aramaKutusu.focus();
+            });
+
+            // Enter tuşu ile arama
+            $aramaKutusu.on('keypress', function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    aramaYap();
+                }
+            });
+        });
+    </script>
+}
+

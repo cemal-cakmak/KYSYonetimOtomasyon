@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TSE Kalite Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h4 class="text-white mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    TSE KYS
+                </h4>
+            </div>
+            <ul class="list-unstyled components">
+                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                {
+                    <li>
+                        <a asp-controller="Home" asp-action="Index" class="nav-link">
+                            <i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span>
+                        </a>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") == "IcTetkikGorevlisi")
+                {
+                    <li>
+                        <a asp-controller="IcTetkikDegerlendirme" asp-action="Index" class="nav-link">
+                            <i class="bi bi-house-door me-2"></i><span>Anasayfa</span>
+                        </a>
+                    </li>
+                    <li class="mt-3">
+                        <a href="#kurumSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
+                            <i class="bi bi-building me-2"></i><span>Kurum İşlemleri</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="kurumSubmenu">
+                            <li>
+                                <a asp-controller="Okul" asp-action="Index" class="nav-link ms-3">
+                                    <i class="bi bi-building me-2"></i><span>Okullar</span>
+                                </a>
+                            </li>
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="Import" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-upload me-2"></i><span>Toplu İçe Aktar</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="IcTetkikGorevlisi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-person-check me-2"></i><span>İç Tetkik Görevlisi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="KurulumRehberi" asp-action="AdminIndex" class="nav-link ms-3">
+                                <i class="bi bi-rocket-takeoff me-2"></i><span>Kurulum Rehberi Yönetimi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="MenuYonetimi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-menu-button-wide me-2"></i><span>Menü Açıklama Yönetimi</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                    {
+                        <li>
+                            <a asp-controller="KurulumRehberi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-rocket-takeoff me-2"></i><span>Kurulum Yolculuğu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="OtomatikAlan" asp-action="Duzenle" class="nav-link ms-3">
+                                <i class="bi bi-tags me-2"></i><span>Otomatik Alan Yönetimi</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="Ilce" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-geo-alt me-2"></i><span>İlçeler</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="IcTetkikBelgesi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-file-earmark-check me-2"></i><span>İç Tetkik Belgeleri</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="DokumanTipi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-tags me-2"></i><span>Doküman Tipleri</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="DokumanSablon" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-file-earmark-text me-2"></i><span>Doküman Şablonları</span>
+                            </a>
+                        </li>
+                    }
+                        </ul>
+                    </li>
+                    <li>
+                        <a asp-controller="IcTetkikDegerlendirme" asp-action="DegerlendirmeGecmisi" class="nav-link">
+                            <i class="bi bi-clock-history me-2"></i><span>Değerlendirme Geçmişi</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="IcTetkikDegerlendirme" asp-action="Raporlar" class="nav-link">
+                            <i class="bi bi-graph-up me-2"></i><span>Raporlar</span>
+                        </a>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                {
+                    <li class="mt-3">
+                        <a href="#kurumSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
+                            <i class="bi bi-building me-2"></i><span>Kurum İşlemleri</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="kurumSubmenu">
+                            <li>
+                                <a asp-controller="Okul" asp-action="Index" class="nav-link ms-3">
+                                    <i class="bi bi-building me-2"></i><span>Okullar</span>
+                                </a>
+                            </li>
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="Import" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-upload me-2"></i><span>Toplu İçe Aktar</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="IcTetkikGorevlisi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-person-check me-2"></i><span>İç Tetkik Görevlisi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="KurulumRehberi" asp-action="AdminIndex" class="nav-link ms-3">
+                                <i class="bi bi-rocket-takeoff me-2"></i><span>Kurulum Rehberi Yönetimi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="MenuYonetimi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-menu-button-wide me-2"></i><span>Menü Açıklama Yönetimi</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                    {
+                        <li>
+                            <a asp-controller="KurulumRehberi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-rocket-takeoff me-2"></i><span>Kurulum Yolculuğu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="OtomatikAlan" asp-action="Duzenle" class="nav-link ms-3">
+                                <i class="bi bi-tags me-2"></i><span>Otomatik Alan Yönetimi</span>
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetString("Rol") == "Admin")
+                    {
+                        <li>
+                            <a asp-controller="Ilce" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-geo-alt me-2"></i><span>İlçeler</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="IcTetkikBelgesi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-file-earmark-check me-2"></i><span>İç Tetkik Belgeleri</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="DokumanTipi" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-tags me-2"></i><span>Doküman Tipleri</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="DokumanSablon" asp-action="Index" class="nav-link ms-3">
+                                <i class="bi bi-file-earmark-text me-2"></i><span>Doküman Şablonları</span>
+                            </a>
+                        </li>
+                    }
+                        </ul>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") != "OkulYetkilisi" && Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                {
+                    <li>
+                        <a asp-controller="Kullanici" asp-action="Index" class="nav-link">
+                            <i class="bi bi-people me-2"></i><span>Kullanıcı Yönetimi</span>
+                        </a>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                {
+                    <li>
+                        <a asp-controller="Basvuru" asp-action="Index" class="nav-link">
+                            <i class="bi bi-file-earmark-text me-2"></i><span>Başvurular</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Rapor" asp-action="Index" class="nav-link">
+                            <i class="bi bi-graph-up me-2"></i><span>Raporlar</span>
+                        </a>
+                    </li>
+                }
+                    <li>
+                        <a asp-controller="Mesaj" asp-action="Index" class="nav-link position-relative">
+                            <i class="bi bi-envelope me-2"></i><span>Mesajlar</span>
+                            <span id="mesajBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none; font-size: 0.65rem; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px;">
+                                <span id="mesajCount">0</span>
+                            </span>
+                        </a>
+                    </li>
+                @if (Context.Session.GetString("Rol") == "Admin")
+                {
+                    <li>
+                        <a asp-controller="AktiviteLog" asp-action="Index" class="nav-link">
+                            <i class="bi bi-clock-history me-2"></i><span>Aktivite Geçmişi</span>
+                        </a>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                {
+                    <!-- Kalın Çizgi -->
+                    <li class="mt-4 border-top border-secondary my-2"></li>
+                    <!-- Entegre Bilgiler -->
+                    <li>
+                        <a href="#entegreBilgilerSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
+                            <i class="bi bi-diagram-3 me-2"></i><span>Entegre Bilgiler</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="entegreBilgilerSubmenu">
+                            <!-- 1. Okul Bilgileri -->
+                            <li>
+                                <a href="#okulBilgileriYeniSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-building me-2"></i><span>1. Okul Bilgileri</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="okulBilgileriYeniSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="FizikiYapi" class="nav-link ms-4">
+                                            <i class="bi bi-building me-2"></i><span>Fiziki Yapı</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="PersonelBilgisi" class="nav-link ms-4">
+                                            <i class="bi bi-people me-2"></i><span>Personel Bilgisi</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="EkipmanEnvanteri" class="nav-link ms-4">
+                                            <i class="bi bi-box-seam me-2"></i><span>Ekipman Envanteri</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 2. Yasal Çerçeve -->
+                            <li>
+                                <a href="#yasalCerceveSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-file-earmark-text me-2"></i><span>2. Yasal Çerçeve</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="yasalCerceveSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="YasalSartlar" class="nav-link ms-4">
+                                            <i class="bi bi-file-earmark-text me-2"></i><span>Yasal Şartlar</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 3. Paydaşlar -->
+                            <li>
+                                <a href="#paydaslarSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-people me-2"></i><span>3. Paydaşlar</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="paydaslarSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="IcPaydas" class="nav-link ms-4">
+                                            <i class="bi bi-person-badge me-2"></i><span>İç Paydaş</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="DisPaydas" class="nav-link ms-4">
+                                            <i class="bi bi-person-check me-2"></i><span>Dış Paydaş</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="IlgiliTarafAnalizi" class="nav-link ms-4">
+                                            <i class="bi bi-diagram-3 me-2"></i><span>İlgili Taraf Analizi</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 4. Kuruluşun Bağlamı -->
+                            <li>
+                                <a href="#kurulusunBaglamiSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-diagram-2 me-2"></i><span>4. Kuruluşun Bağlamı</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="kurulusunBaglamiSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="IcDisHususIzleme" class="nav-link ms-4">
+                                            <i class="bi bi-clipboard-check me-2"></i><span>İç ve Dış Hususlar İzleme</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="IcDisHususDegerlendirme" class="nav-link ms-4">
+                                            <i class="bi bi-clipboard-data me-2"></i><span>İç ve Dış Hususlar Değerlendirme</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 5. Görüş ve Geri Bildirim -->
+                            <li>
+                                <a href="#gorusGeriBildirimSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-chat-left-text me-2"></i><span>5. Görüş ve Geri Bildirim</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="gorusGeriBildirimSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="IcPaydasAnket" class="nav-link ms-4">
+                                            <i class="bi bi-clipboard-check me-2"></i><span>İç Paydaş Anketi</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="DisPaydasAnket" class="nav-link ms-4">
+                                            <i class="bi bi-clipboard-check me-2"></i><span>Dış Paydaş Anketi</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 6. Risk ve Planlama -->
+                            <li>
+                                <a href="#riskPlanlamaSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-shield-check me-2"></i><span>6. Risk ve Planlama</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="riskPlanlamaSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="RiskDegerlendirme" class="nav-link ms-4">
+                                            <i class="bi bi-shield-exclamation me-2"></i><span>Risk Değerlendirme</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="DegisiklikDegerlendirme" class="nav-link ms-4">
+                                            <i class="bi bi-arrow-repeat me-2"></i><span>Değişiklik Değerlendirme</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="KaynakPlanlama" class="nav-link ms-4">
+                                            <i class="bi bi-clipboard-data me-2"></i><span>Kaynak Planlama</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="EgitimIhtiyac" class="nav-link ms-4">
+                                            <i class="bi bi-book me-2"></i><span>Eğitim İhtiyaç</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 7. Yönetim ve Kontrol -->
+                            <li>
+                                <a href="#yonetimKontrolSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-gear me-2"></i><span>7. Yönetim ve Kontrol</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="yonetimKontrolSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="Iletisim" class="nav-link ms-4">
+                                            <i class="bi bi-chat-dots me-2"></i><span>İletişim</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="DokumanKayitListesi" class="nav-link ms-4">
+                                            <i class="bi bi-file-earmark-text me-2"></i><span>Doküman ve Kayıt Listesi</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!-- 8. Uygulama, Kontrol, İyileştirme -->
+                            <li>
+                                <a href="#uygulamaKontrolIyilestirmeSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle">
+                                    <i class="bi bi-check-circle me-2"></i><span>8. Uygulama, Kontrol, İyileştirme</span>
+                                </a>
+                                <ul class="collapse list-unstyled" id="uygulamaKontrolIyilestirmeSubmenu">
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="Tatbikat" class="nav-link ms-4">
+                                            <i class="bi bi-shield-check me-2"></i><span>Tatbikat</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="Uygunsuzluk" class="nav-link ms-4">
+                                            <i class="bi bi-exclamation-triangle me-2"></i><span>Uygunsuzluk</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="OkulBilgileri" asp-action="İSGAlan" class="nav-link ms-4">
+                                            <i class="bi bi-shield-check me-2"></i><span>İSG Alan</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                {
+                <li class="mt-4 border-top border-secondary pt-3">
+                    <a href="#basvuruEvraklariSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
+                        <i class="bi bi-folder-fill me-2"></i><span>BAŞVURU EVRAKLARI</span>
+                    </a>
+                    <ul class="collapse list-unstyled" id="basvuruEvraklariSubmenu">
+                        <!-- Diğer Dokümanlar (En Üstte) -->
+                        @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                        {
+                            <li>
+                                <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="0" class="nav-link ms-3 menu-alt-klasor">
+                                    <i class="bi bi-folder me-2"></i><span>Diğer Dokümanlar</span>
+                                </a>
+                            </li>
+                            <!-- Yeni Doküman -->
+                            <li>
+                                <a asp-controller="Dokuman" asp-action="CreateNew" class="nav-link ms-3 menu-alt-klasor">
+                                    <i class="bi bi-file-plus me-2"></i><span>Yeni Doküman</span>
+                                </a>
+                            </li>
+                        }
+                        <!-- MADDE 4 – KURULUŞUN BAĞLAMI -->
+                        <li data-klasor-id="1" data-tamamlanma="0">
+                            <a href="#madde4Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-earmark-text me-2"></i><span>4. Kuruluşun Bağlamı</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde4Submenu">
+                                <!-- 4.1 Kuruluşun ve Bağlamının Anlaşılması -->
+                                <li>
+                                    <a href="#madde41Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>4.1 Kuruluşun ve Bağlamının Anlaşılması</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde41Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-04-01 Entegre Kuruluşun Bağlamı Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-04-01 Entegre Kuruluşun Bağlamı Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-01 İç ve Dış Hususlar Belirleme Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-01 İç ve Dış Hususlar Belirleme Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-02 İç ve Dış Hususlar İzleme ve Gözden Geçirme Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-02 İç ve Dış Hususlar İzleme ve Gözden Geçirme Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-04-01 İç ve Dış Hususlar Değerlendirme Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-04-01 İç ve Dış Hususlar Değerlendirme Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="A-04-01 İç Paydaş İç–Dış Husus Anketi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-clipboard-data me-2"></i><span>A-04-01 İç Paydaş Anketi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="A-04-02 Dış Paydaş (Veli/Toplum) Beklenti Anketi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-clipboard-data me-2"></i><span>A-04-02 Dış Paydaş (Veli/Toplum) Beklenti Anketi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="EK-04-01 Kuruluş Profili Dokümanı" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>EK-04-01 Kuruluş Profili Dokümanı</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 4.2 İlgili Tarafların İhtiyaç ve Beklentilerinin Anlaşılması -->
+                                <li>
+                                    <a href="#madde42Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>4.2 İlgili Tarafların İhtiyaç ve Beklentilerinin Anlaşılması</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde42Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-04-02 İlgili Tarafların Belirlenmesi ve İzlenmesi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-04-02 İlgili Tarafların Belirlenmesi ve İzlenmesi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-03 İlgili Taraflar Analizi Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-03 İlgili Taraflar Analizi Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-04 İlgili Taraf Şartları ve Uygunluk Yükümlülükleri Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-04 İlgili Taraf Şartları ve Uygunluk Yükümlülükleri Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-04-02 İlgili Taraf – Şart – Standart Eşleştirme Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-04-02 İlgili Taraf – Şart – Standart Eşleştirme Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="A-04-03 İlgili Taraf Memnuniyet / Beklenti Anketleri" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-clipboard-data me-2"></i><span>A-04-03 İlgili Taraf Memnuniyet / Beklenti Anketleri</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="EK-04-02 Paydaş Listesi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>EK-04-02 Paydaş Listesi</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 4.3 Yönetim Sistemi Kapsamının Belirlenmesi -->
+                                <li>
+                                    <a href="#madde43Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>4.3 Yönetim Sistemi Kapsamının Belirlenmesi</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde43Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-04-03 Entegre Yönetim Sistemi Kapsam Belirleme Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-04-03 Entegre Yönetim Sistemi Kapsam Belirleme Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-05 Yönetim Sistemi Kapsam Belirleme Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-05 Yönetim Sistemi Kapsam Belirleme Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-04-06 Uygulanabilirlik ve Hariç Tutma Gerekçe Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-04-06 Uygulanabilirlik ve Hariç Tutma Gerekçe Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-04-03 Kapsam – Faaliyet – Alan Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-04-03 Kapsam – Faaliyet – Alan Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="EK-04-03 Entegre Yönetim Sistemi Kapsam Metni" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>EK-04-03 Entegre Yönetim Sistemi Kapsam Metni</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 4.4 Yönetim Sistemi ve Süreçler -->
+                                <li>
+                                    <a href="#madde44Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>4.4 Yönetim Sistemi ve Süreçler</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde44Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-04-04 Süreçlerin Belirlenmesi ve Etkileşimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-04-04 Süreçlerin Belirlenmesi ve Etkileşimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-04-04 Süreç Listesi ve Süreç Sahipleri Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-04-04 Süreç Listesi ve Süreç Sahipleri Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-04-05 Süreçler Arası Etkileşim Matrisi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-04-05 Süreçler Arası Etkileşim Matrisi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="EK-04-04 Süreç Haritası (Proses Haritası)" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>EK-04-04 Süreç Haritası (Proses Haritası)</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="EK-04-05 Yönetim Sistemi Kuruluş ve Uygulama Tarihçesi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>EK-04-05 Yönetim Sistemi Kuruluş ve Uygulama Tarihçesi</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="4" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 5 – LİDERLİK -->
+                        <li data-klasor-id="2" data-tamamlanma="0">
+                            <a href="#madde5Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>5. Liderlik</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde5Submenu">
+                                <!-- 5.1 Liderlik ve Taahhüt -->
+                                <li>
+                                    <a href="#madde51Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>5.1 Liderlik ve Taahhüt</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde51Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-05-01 Liderlik ve Taahhüt Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-05-01 Liderlik ve Taahhüt Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="D-05-01 Üst Yönetim Taahhüt Beyanı" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-check me-2"></i><span>D-05-01 Üst Yönetim Taahhüt Beyanı</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="Yönetimin Gözden Geçirme Toplantı Tutanakları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>Yönetimin Gözden Geçirme Toplantı Tutanakları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 5.2 Politika -->
+                                <li>
+                                    <a href="#madde52Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>5.2 Politika</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde52Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="D-05-02 Kalite Politikası" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-check me-2"></i><span>D-05-02 Kalite Politikası</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="D-05-03 Çevre Politikası" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-check me-2"></i><span>D-05-03 Çevre Politikası</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="D-05-04 İSG Politikası" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-check me-2"></i><span>D-05-04 İSG Politikası</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-05-01 Politika Yayın ve Duyuru Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-05-01 Politika Yayın ve Duyuru Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 5.3 Görev, Yetki ve Sorumluluklar -->
+                                <li>
+                                    <a href="#madde53Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>5.3 Görev, Yetki ve Sorumluluklar</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde53Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-05-02 Organizasyon ve Görev Tanımları Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-05-02 Organizasyon ve Görev Tanımları Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="GT-05-01 Görev Tanımları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>GT-05-01 Görev Tanımları</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-05-01 Sorumluluk ve Yetki Matrisi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-05-01 Sorumluluk ve Yetki Matrisi</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="5" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 6 – PLANLAMA -->
+                        <li data-klasor-id="3" data-tamamlanma="0">
+                            <a href="#madde6Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>6. Planlama</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde6Submenu">
+                                <!-- 6.1 Risk ve Fırsatların Belirlenmesi -->
+                                <li>
+                                    <a href="#madde61Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>6.1 Risk ve Fırsatların Belirlenmesi</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde61Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-06-01 Risk ve Fırsat Yönetimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-06-01 Risk ve Fırsat Yönetimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-01 Kurumsal Risk ve Fırsat Analizi Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-01 Kurumsal Risk ve Fırsat Analizi Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-02 Çevresel Boyut ve Etki Analizi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-02 Çevresel Boyut ve Etki Analizi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-03 İSG Tehlike ve Risk Değerlendirme Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-03 İSG Tehlike ve Risk Değerlendirme Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-06-01 Risk Değerlendirme Matrisi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-06-01 Risk Değerlendirme Matrisi</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 6.2 Amaçlar ve Planlama -->
+                                <li>
+                                    <a href="#madde62Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>6.2 Amaçlar ve Planlama</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde62Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-04 Kalite Hedefleri Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-04 Kalite Hedefleri Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-05 Çevre Hedefleri Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-05 Çevre Hedefleri Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-06 İSG Hedefleri Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-06 İSG Hedefleri Formu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="ÇZ-06-02 Hedef – Performans İzleme Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-table me-2"></i><span>ÇZ-06-02 Hedef – Performans İzleme Tablosu</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 6.3 Değişikliklerin Planlanması -->
+                                <li>
+                                    <a href="#madde63Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>6.3 Değişikliklerin Planlanması</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde63Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-06-02 Değişiklik Yönetimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-06-02 Değişiklik Yönetimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-06-07 Değişiklik Değerlendirme Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-06-07 Değişiklik Değerlendirme Formu</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="6" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 7 – DESTEK -->
+                        <li data-klasor-id="4" data-tamamlanma="0">
+                            <a href="#madde7Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>7. Destek</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde7Submenu">
+                                <!-- 7.1 Kaynaklar -->
+                                <li>
+                                    <a href="#madde71Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>7.1 Kaynaklar</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde71Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-07-01 Kaynak Yönetimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-07-01 Kaynak Yönetimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-01 Kaynak Planlama Çizelgesi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-01 Kaynak Planlama Çizelgesi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-02 Ekipman ve Donanım Envanteri" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-02 Ekipman ve Donanım Envanteri</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 7.2 Yetkinlik -->
+                                <li>
+                                    <a href="#madde72Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>7.2 Yetkinlik</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde72Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-07-02 Eğitim ve Yetkinlik Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-07-02 Eğitim ve Yetkinlik Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-03 Eğitim İhtiyaç Analizi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-03 Eğitim İhtiyaç Analizi</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-04 Eğitim Katılım Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-04 Eğitim Katılım Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 7.3 Farkındalık -->
+                                <li>
+                                    <a href="#madde73Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>7.3 Farkındalık</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde73Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="D-07-01 Farkındalık Planı" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-check me-2"></i><span>D-07-01 Farkındalık Planı</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-05 Farkındalık Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-05 Farkındalık Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 7.4 İletişim -->
+                                <li>
+                                    <a href="#madde74Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>7.4 İletişim</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde74Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-07-03 İletişim Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-07-03 İletişim Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-07-06 İç/Dış İletişim Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-07-06 İç/Dış İletişim Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 7.5 Dokümante Edilmiş Bilgi -->
+                                <li>
+                                    <a href="#madde75Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>7.5 Dokümante Edilmiş Bilgi</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde75Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-07-04 Doküman Kontrol Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-07-04 Doküman Kontrol Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-07-05 Kayıtların Kontrolü Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-07-05 Kayıtların Kontrolü Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="L-07-01 Doküman ve Kayıt Listesi" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-list-ul me-2"></i><span>L-07-01 Doküman ve Kayıt Listesi</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="7" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 8 – OPERASYON -->
+                        <li data-klasor-id="5" data-tamamlanma="0">
+                            <a href="#madde8Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>8. Operasyon</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde8Submenu">
+                                <!-- 8.1 Operasyonel Planlama ve Kontrol -->
+                                <li>
+                                    <a href="#madde81Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>8.1 Operasyonel Planlama ve Kontrol</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde81Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-08-01 Operasyon Yönetimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-08-01 Operasyon Yönetimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-08-01 Operasyonel Kontrol Planları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-08-01 Operasyonel Kontrol Planları</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-08-02 Çevresel Operasyon Kontrol Talimatları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-08-02 Çevresel Operasyon Kontrol Talimatları</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-08-03 İSG Operasyonel Kontrol Talimatları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-08-03 İSG Operasyonel Kontrol Talimatları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 8.2 Acil Durum Hazırlığı -->
+                                <li>
+                                    <a href="#madde82Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>8.2 Acil Durum Hazırlığı</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde82Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-08-02 Acil Durum Yönetimi Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-08-02 Acil Durum Yönetimi Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="PL-08-01 Acil Durum Eylem Planı" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>PL-08-01 Acil Durum Eylem Planı</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-08-04 Acil Durum Tatbikat Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-08-04 Acil Durum Tatbikat Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="8" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 9 – PERFORMANS DEĞERLENDİRME -->
+                        <li data-klasor-id="6" data-tamamlanma="0">
+                            <a href="#madde9Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>9. Performans Değerlendirme</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde9Submenu">
+                                <!-- 9.1 İzleme, Ölçme, Analiz -->
+                                <li>
+                                    <a href="#madde91Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>9.1 İzleme, Ölçme, Analiz</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde91Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-09-01 Performans İzleme Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-09-01 Performans İzleme Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-09-01 Performans Göstergeleri Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-09-01 Performans Göstergeleri Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="Anket Sonuçları ve Analiz Raporları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>Anket Sonuçları ve Analiz Raporları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 9.2 İç Tetkik -->
+                                <li>
+                                    <a href="#madde92Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>9.2 İç Tetkik</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde92Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-09-02 İç Tetkik Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-09-02 İç Tetkik Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-09-02 İç Tetkik Planı" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-09-02 İç Tetkik Planı</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-09-03 İç Tetkik Raporları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-09-03 İç Tetkik Raporları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 9.3 Yönetimin Gözden Geçirmesi -->
+                                <li>
+                                    <a href="#madde93Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>9.3 Yönetimin Gözden Geçirmesi</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde93Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-09-03 YGG Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-09-03 YGG Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-09-04 YGG Girdi–Çıktı Kayıtları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-09-04 YGG Girdi–Çıktı Kayıtları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="9" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                        <!-- Ayırıcı Çizgi -->
+                        <li class="border-top border-secondary my-2"></li>
+                        <!-- MADDE 10 – İYİLEŞTİRME -->
+                        <li data-klasor-id="7" data-tamamlanma="0">
+                            <a href="#madde10Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-3 dropdown-toggle menu-ana-klasor">
+                                <i class="bi bi-file-text me-2"></i><span>10. İyileştirme</span>
+                            </a>
+                            <ul class="collapse list-unstyled" id="madde10Submenu">
+                                <!-- 10.1 Genel -->
+                                <li>
+                                    <a href="#madde101Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>10.1 Genel</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde101Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-10-01 İyileştirme Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-10-01 İyileştirme Prosedürü</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 10.2 Uygunsuzluk ve Düzeltici Faaliyet -->
+                                <li>
+                                    <a href="#madde102Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>10.2 Uygunsuzluk ve Düzeltici Faaliyet</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde102Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="P-10-02 Düzeltici Faaliyet Prosedürü" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-text me-2"></i><span>P-10-02 Düzeltici Faaliyet Prosedürü</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-10-01 Düzeltici Faaliyet Formu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-10-01 Düzeltici Faaliyet Formu</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- 10.3 Sürekli İyileştirme -->
+                                <li>
+                                    <a href="#madde103Submenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link ms-4 dropdown-toggle menu-ana-klasor">
+                                        <i class="bi bi-file-text me-2"></i><span>10.3 Sürekli İyileştirme</span>
+                                    </a>
+                                    <ul class="collapse list-unstyled" id="madde103Submenu">
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="F-10-02 Sürekli İyileştirme İzleme Tablosu" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-spreadsheet me-2"></i><span>F-10-02 Sürekli İyileştirme İzleme Tablosu</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Dokuman" asp-action="Create" asp-route-tipAdi="İyileştirme Raporları" class="nav-link ms-5 menu-alt-klasor">
+                                                <i class="bi bi-file-earmark-text me-2"></i><span>İyileştirme Raporları</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
+                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                {
+                                    <li>
+                                        <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="10" class="nav-link ms-4 menu-alt-klasor">
+                                            <i class="bi bi-files me-2"></i><span>Dokümanlarım</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                }
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content" class="content">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-outline-primary">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="ms-auto d-flex align-items-center gap-3">
+                        @{
+                            var rol = Context.Session.GetString("Rol") ?? "";
+                            var seciliOkulIdStr = Context.Session.GetString("SeciliOkulId");
+                            var seciliOkulAdi = Context.Session.GetString("SeciliOkulAdi") ?? "";
+                            var seciliOkulId = 0;
+                            if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out int parsedOkulId))
+                            {
+                                seciliOkulId = parsedOkulId;
+                            }
+                            
+                            // Admin için okul seçici göster
+                            var isAdmin = rol == "Admin";
+                            var okulSeciciGoster = isAdmin;
+                            var okulAdiGoster = seciliOkulId > 0 && !string.IsNullOrEmpty(seciliOkulAdi) ? seciliOkulAdi : (seciliOkulId > 0 ? "Okul Seçiliyor..." : "Okul Seç");
+                        }
+                        @if (okulSeciciGoster)
+                        {
+                            <!-- Okul Seçici (Sadece Admin için) -->
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle d-flex align-items-center" type="button" id="okulSeciciDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="true">
+                                    <i class="bi bi-building me-2"></i>
+                                    <span id="seciliOkulAdi">@okulAdiGoster</span>
+                                </button>
+                                <!-- Debug: Rol bilgisi (geçici) -->
+                                @* <small class="text-muted ms-2">Rol: @rol</small> *@
+                                <ul class="dropdown-menu" aria-labelledby="okulSeciciDropdown" style="max-height: 400px; overflow-y: auto; min-width: 250px;">
+                                    <li class="dropdown-header">
+                                        <i class="bi bi-building me-2"></i>Okul Seçin
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item okul-sec-item" href="#" data-okul-id="0">
+                                            <i class="bi bi-x-circle me-2"></i>Tüm Okullar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li id="okulListesi">
+                                        <div class="text-center text-muted p-3">
+                                            <i class="bi bi-hourglass-split me-2"></i>Yükleniyor...
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        <!-- Bildirim İkonu -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Bildirimler">
+                                <i class="bi bi-bell fs-5"></i>
+                                <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">
+                                    <span id="notificationCount">0</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown" style="min-width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-bell me-2"></i>Bildirimler</span>
+                                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" id="markAllReadBtn" style="display: none;">
+                                        <small>Tümünü Okundu İşaretle</small>
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li id="notificationList">
+                                    <div class="text-center text-muted p-3">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                        <small>Bildirim yok</small>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Dark Mode Toggle -->
+                        <button type="button" id="darkModeToggle" class="btn btn-outline-secondary" title="Tema Değiştir">
+                            <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-decoration-none dropdown-toggle d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-2 fs-5"></i>
+                                <div class="text-start">
+                                    @{
+                                        var ad = Context.Session.GetString("Ad") ?? "";
+                                        var soyad = Context.Session.GetString("Soyad") ?? "";
+                                        var kullaniciAdi = Context.Session.GetString("KullaniciAdi") ?? "";
+                                    }
+                                    <div class="fw-semibold">@(ad + " " + soyad)</div>
+                                    <small class="text-muted">@rol</small>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Kullanici" asp-action="Profil">
+                                        <i class="bi bi-person me-2"></i>Profil Yönet
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Auth" asp-action="Logout">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Main Content -->
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SignalR -->
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@7.0.0/dist/browser/signalr.min.js"></script>
+    <!-- Kullanıcı ID'sini JavaScript'e aktar -->
+    <script>
+        @{
+            var kullaniciIdStr = Context.Session.GetString("KullaniciId");
+            var kullaniciId = !string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int id) ? id : 0;
+        }
+        window.currentUserId = @kullaniciId;
+    </script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

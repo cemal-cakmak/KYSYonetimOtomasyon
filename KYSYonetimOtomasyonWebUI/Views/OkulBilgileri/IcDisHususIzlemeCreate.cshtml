@@ -1,0 +1,161 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var izleme = ViewBag.Izleme as KYSYonetim.EntityLayer.Entities.OkulIcDisHususIzleme;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulIcDisHususIzlemeDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulIcDisHususIzlemeDetay>();
+    var isEdit = izleme?.OkulIcDisHususIzlemeId > 0;
+    ViewData["Title"] = "İç ve Dış Hususlar İzleme - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = detaylar.Any() ? detaylar.Max(d => d.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IcDisHususIzleme })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "İç ve Dış Hususlar İzleme Düzenle" : "Yeni İç ve Dış Hususlar İzleme Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="IcDisHususIzleme" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="IcDisHususIzlemeSave" method="post" id="izlemeForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="izleme.OkulIcDisHususIzlemeId" value="@(izleme?.OkulIcDisHususIzlemeId ?? 0)" />
+                }
+                <input type="hidden" name="izleme.OkulId" value="@(izleme?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan okulunuzun iç ve dış hususlar izleme bilgilerini ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <div id="izlemeListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.SiraNo))
+                        {
+                            <div class="row mb-3 izlemeItem" data-item-id="@detay.OkulIcDisHususIzlemeDetayId">
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Adı <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasAdi" value="@detay.PaydasAdi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Tipi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasTipi" value="@detay.PaydasTipi" placeholder="İç/Dış Paydaş" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">İzleme Yöntemi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IzlemeYontemi" value="@detay.IzlemeYontemi" placeholder="Anket, Toplantı, vb." />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Gözden Geçirme Sıklığı</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].GozdenGecirmeSikligi" value="@detay.GozdenGecirmeSikligi" placeholder="Aylık, Üç Aylık, Yıllık" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Sorumlu</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Sorumlu" value="@detay.Sorumlu" placeholder="Sorumlu kişi/birim" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">İlgili Standartlar</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IlgiliStandartlar" value="@detay.IlgiliStandartlar" placeholder="Standartlar" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm izlemeSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.SiraNo].OkulIcDisHususIzlemeDetayId" value="@detay.OkulIcDisHususIzlemeDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="izlemeEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Kayıt Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="IcDisHususIzleme" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var siraNo = @baslangicSiraNo;
+
+            $('#izlemeEkle').click(function() {
+                var yeniItem = `
+                    <div class="row mb-3 izlemeItem">
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasAdi" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Tipi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasTipi" placeholder="İç/Dış Paydaş" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">İzleme Yöntemi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].IzlemeYontemi" placeholder="Anket, Toplantı, vb." />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Gözden Geçirme Sıklığı</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].GozdenGecirmeSikligi" placeholder="Aylık, Üç Aylık, Yıllık" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Sorumlu</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Sorumlu" placeholder="Sorumlu kişi/birim" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">İlgili Standartlar</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].IlgiliStandartlar" placeholder="Standartlar" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm izlemeSil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="detaylar[${siraNo}].SiraNo" value="${siraNo}" />
+                    </div>
+                `;
+                $('#izlemeListesi').append(yeniItem);
+                siraNo++;
+            });
+
+            $(document).on('click', '.izlemeSil', function() {
+                $(this).closest('.izlemeItem').remove();
+            });
+        });
+    </script>
+}
+

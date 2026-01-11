@@ -1,0 +1,257 @@
+@{
+    ViewData["Title"] = "Raporlar";
+    Layout = "_AdminLayout";
+    var atamalar = ViewBag.Atamalar as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>();
+    var toplamDegerlendirme = ViewBag.ToplamDegerlendirme as int? ?? 0;
+    var onaylanan = ViewBag.Onaylanan as int? ?? 0;
+    var reddedilen = ViewBag.Reddedilen as int? ?? 0;
+    var duzeltmeGerekli = ViewBag.DuzeltmeGerekli as int? ?? 0;
+    var incelendi = ViewBag.Incelendi as int? ?? 0;
+    var okulBazliIstatistikler = ViewBag.OkulBazliIstatistikler as dynamic;
+    var aylikDagilim = ViewBag.AylikDagilim as dynamic;
+    var baslangicTarihi = ViewBag.BaslangicTarihi as DateTime?;
+    var bitisTarihi = ViewBag.BitisTarihi as DateTime?;
+    var secilenOkulId = ViewBag.SecilenOkulId as int?;
+}
+
+<div class="mt-4">
+    @* Breadcrumb Navigasyonu *@
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="Index">
+                    <i class="bi bi-building me-1"></i>Anasayfa
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="bi bi-graph-up me-1"></i>Raporlar
+            </li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Raporlar ve İstatistikler</h2>
+            <small class="text-muted">Performans ve değerlendirme istatistikleri</small>
+        </div>
+    </div>
+
+    @* Tarih Filtresi *@
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Raporlar" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small">Okul</label>
+                    <select name="okulId" class="form-select">
+                        <option value="">Tüm Okullar</option>
+                        @foreach (var atama in atamalar)
+                        {
+                            @if (secilenOkulId.HasValue && secilenOkulId.Value == atama.OkulId)
+                            {
+                                <option value="@atama.OkulId" selected>@atama.Okul?.OkulAdi</option>
+                            }
+                            else
+                            {
+                                <option value="@atama.OkulId">@atama.Okul?.OkulAdi</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Başlangıç Tarihi</label>
+                    <input type="date" name="baslangicTarihi" class="form-control" value="@(baslangicTarihi?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Bitiş Tarihi</label>
+                    <input type="date" name="bitisTarihi" class="form-control" value="@(bitisTarihi?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">&nbsp;</label>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-search me-2"></i>Filtrele
+                        </button>
+                        <a asp-action="Raporlar" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x-circle me-2"></i>Temizle
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Genel İstatistikler *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="bi bi-clipboard-check fs-1 text-primary"></i>
+                    </div>
+                    <h3 class="mb-0">@toplamDegerlendirme</h3>
+                    <small class="text-muted">Toplam Değerlendirme</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                    </div>
+                    <h3 class="mb-0">@onaylanan</h3>
+                    <small class="text-muted">Onaylanan</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="bi bi-x-circle fs-1 text-danger"></i>
+                    </div>
+                    <h3 class="mb-0">@reddedilen</h3>
+                    <small class="text-muted">Reddedilen</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+                    </div>
+                    <h3 class="mb-0">@duzeltmeGerekli</h3>
+                    <small class="text-muted">Düzeltme Gerekli</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @* Okul Bazlı İstatistikler *@
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-building me-2"></i>Okul Bazlı İstatistikler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (okulBazliIstatistikler != null && okulBazliIstatistikler.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Okul</th>
+                                        <th class="text-center">Toplam</th>
+                                        <th class="text-center">Onay</th>
+                                        <th class="text-center">Ret</th>
+                                        <th class="text-center">Düzeltme</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var istatistik in okulBazliIstatistikler)
+                                    {
+                                        <tr>
+                                            <td><small>@istatistik.OkulAdi</small></td>
+                                            <td class="text-center"><strong>@istatistik.Toplam</strong></td>
+                                            <td class="text-center"><span class="badge bg-success">@istatistik.Onaylanan</span></td>
+                                            <td class="text-center"><span class="badge bg-danger">@istatistik.Reddedilen</span></td>
+                                            <td class="text-center"><span class="badge bg-warning">@istatistik.DuzeltmeGerekli</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">Veri bulunamadı</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* Aylık Dağılım *@
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-calendar3 me-2"></i>Aylık Dağılım
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (aylikDagilim != null && aylikDagilim.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Ay</th>
+                                        <th class="text-center">Toplam</th>
+                                        <th class="text-center">Onay</th>
+                                        <th class="text-center">Ret</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var dagilim in aylikDagilim)
+                                    {
+                                        <tr>
+                                            <td><small>@dagilim.Tarih.ToString("MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</small></td>
+                                            <td class="text-center"><strong>@dagilim.Toplam</strong></td>
+                                            <td class="text-center"><span class="badge bg-success">@dagilim.Onaylanan</span></td>
+                                            <td class="text-center"><span class="badge bg-danger">@dagilim.Reddedilen</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">Veri bulunamadı</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .breadcrumb {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .breadcrumb-item a {
+        color: #0d6efd;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    
+    .breadcrumb-item a:hover {
+        color: #0a58ca;
+        text-decoration: underline;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        color: #6c757d;
+        padding: 0 0.5rem;
+    }
+</style>
+

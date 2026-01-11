@@ -1,0 +1,700 @@
+@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.EntityLayer.Entities.Dokuman>
+@{
+    var isProsedurler = ViewBag.IsProsedurler as bool? ?? false;
+    var isProsesler = ViewBag.IsProsesler as bool? ?? false;
+    var isFormlar = ViewBag.IsFormlar as bool? ?? false;
+    var isTalimatlar = ViewBag.IsTalimatlar as bool? ?? false;
+    var isSemalar = ViewBag.IsSemalar as bool? ?? false;
+    var isGorevTanimlari = ViewBag.IsGorevTanimlari as bool? ?? false;
+    var isPlanlar = ViewBag.IsPlanlar as bool? ?? false;
+    var isRaporlar = ViewBag.IsRaporlar as bool? ?? false;
+    var isTutanaklar = ViewBag.IsTutanaklar as bool? ?? false;
+    var isZumreler = ViewBag.IsZumreler as bool? ?? false;
+    var isListeler = ViewBag.IsListeler as bool? ?? false;
+    var isGorevTeblig = ViewBag.IsGorevTeblig as bool? ?? false;
+    var isDuyurular = ViewBag.IsDuyurular as bool? ?? false;
+    var isOkulGenelToplantilar = ViewBag.IsOkulGenelToplantilar as bool? ?? false;
+    var isBelgeler = ViewBag.IsBelgeler as bool? ?? false;
+    var isDilekceler = ViewBag.IsDilekceler as bool? ?? false;
+    var isCizelgeler = ViewBag.IsCizelgeler as bool? ?? false;
+    var isAnketler = ViewBag.IsAnketler as bool? ?? false;
+    var isEgitimler = ViewBag.IsEgitimler as bool? ?? false;
+    
+    string baslik = "Dokümanlarım";
+    string kategori = "doküman";
+    string yeniButon = "Doküman";
+    
+    if (isProsedurler)
+    {
+        baslik = "Prosedürlerim";
+        kategori = "prosedür";
+        yeniButon = "Prosedür";
+    }
+    else if (isProsesler)
+    {
+        baslik = "Proseslerim";
+        kategori = "proses";
+        yeniButon = "Proses";
+    }
+    else if (isFormlar)
+    {
+        baslik = "Formlarım";
+        kategori = "form";
+        yeniButon = "Form";
+    }
+    else if (isTalimatlar)
+    {
+        baslik = "Talimatlarım";
+        kategori = "talimat";
+        yeniButon = "Talimat";
+    }
+    else if (isSemalar)
+    {
+        baslik = "Şemalarım";
+        kategori = "şema";
+        yeniButon = "Şema";
+    }
+    else if (isGorevTanimlari)
+    {
+        baslik = "Görev Tanımlarım";
+        kategori = "görev tanımı";
+        yeniButon = "Görev Tanımı";
+    }
+    else if (isPlanlar)
+    {
+        baslik = "Planlarım";
+        kategori = "plan";
+        yeniButon = "Plan";
+    }
+    else if (isRaporlar)
+    {
+        baslik = "Raporlarım";
+        kategori = "rapor";
+        yeniButon = "Rapor";
+    }
+    else if (isTutanaklar)
+    {
+        baslik = "Tutanaklarım";
+        kategori = "tutanak";
+        yeniButon = "Tutanak";
+    }
+    else if (isZumreler)
+    {
+        baslik = "Zümrelerim";
+        kategori = "zümre";
+        yeniButon = "Zümre Toplantısı";
+    }
+    else if (isListeler)
+    {
+        baslik = "Listelerim";
+        kategori = "liste";
+        yeniButon = "Liste";
+    }
+    else if (isGorevTeblig)
+    {
+        baslik = "Görev Tebliğlerim";
+        kategori = "görev tebliği";
+        yeniButon = "Görev Tebliği";
+    }
+    else if (isDuyurular)
+    {
+        baslik = "Duyurularım";
+        kategori = "duyuru";
+        yeniButon = "Duyuru";
+    }
+    else if (isOkulGenelToplantilar)
+    {
+        baslik = "Toplantılarım";
+        kategori = "toplantı";
+        yeniButon = "Toplantı";
+    }
+    else if (isBelgeler)
+    {
+        baslik = "Belgelerim";
+        kategori = "belge";
+        yeniButon = "Belge";
+    }
+    else if (isDilekceler)
+    {
+        baslik = "Dilekçelerim";
+        kategori = "dilekçe";
+        yeniButon = "Dilekçe";
+    }
+    else if (isCizelgeler)
+    {
+        baslik = "Çizelgelerim";
+        kategori = "çizelge";
+        yeniButon = "Çizelge";
+    }
+    else if (isAnketler)
+    {
+        baslik = "Anketlerim";
+        kategori = "anket";
+        yeniButon = "Anket";
+    }
+    else if (isEgitimler)
+    {
+        baslik = "Eğitimlerim";
+        kategori = "eğitim";
+        yeniButon = "Eğitim";
+    }
+    
+    ViewData["Title"] = baslik;
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle me-2"></i>@TempData["InfoMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@baslik</h2>
+            <small class="text-muted">Toplam @Model.TotalCount @kategori</small>
+        </div>
+        <div>
+            <a asp-action="CreateNew" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni @yeniButon
+            </a>
+        </div>
+    </div>
+
+    <!-- Gelişmiş Arama ve Filtreleme -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-funnel me-2"></i>Gelişmiş Arama ve Filtreleme
+                <button class="btn btn-sm btn-link p-0 ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#filtreCollapse" aria-expanded="false" aria-controls="filtreCollapse">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </h5>
+        </div>
+        <div class="collapse @(ViewBag.Arama != null || ViewBag.Durum != null || ViewBag.TipId != null || ViewBag.BaslangicTarihi != null ? "show" : "")" id="filtreCollapse">
+            <div class="card-body">
+                <form method="get" asp-action="Index" id="filtreForm">
+                    @if (ViewBag.IsProsedurler != null && (bool)ViewBag.IsProsedurler)
+                    {
+                        <input type="hidden" name="dokumanTipiId" value="0" />
+                    }
+                    <div class="row g-3">
+                        <!-- Arama Kutusu -->
+                        <div class="col-md-4">
+                            <label class="form-label small">Arama</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" name="arama" class="form-control" placeholder="Başlık, @(isProsedurler ? "Prosedür" : "Doküman") No veya İçerik..." value="@ViewBag.Arama" />
+                            </div>
+                            <small class="text-muted">Başlık, @(isProsedurler ? "prosedür" : "doküman") no veya içerikte arama yapar</small>
+                        </div>
+
+                        <!-- Durum Filtresi -->
+                        <div class="col-md-2">
+                            <label class="form-label small">Durum</label>
+                            <select name="durum" class="form-select">
+                                <option value="">Tümü</option>
+                                <option value="Taslak" selected="@(ViewBag.Durum?.ToString() == "Taslak")">Taslak</option>
+                                <option value="OnayBekliyor" selected="@(ViewBag.Durum?.ToString() == "OnayBekliyor")">Onay Bekliyor</option>
+                                <option value="Onaylandi" selected="@(ViewBag.Durum?.ToString() == "Onaylandi")">Onaylandı</option>
+                                <option value="Yayinda" selected="@(ViewBag.Durum?.ToString() == "Yayinda")">Yayında</option>
+                                <option value="Arşivlendi" selected="@(ViewBag.Durum?.ToString() == "Arşivlendi")">Arşivlendi</option>
+                            </select>
+                        </div>
+
+                        <!-- Doküman Tipi Filtresi -->
+                        <div class="col-md-3">
+                            <label class="form-label small">@(isProsedurler ? "Prosedür Tipi" : "Doküman Tipi")</label>
+                            <select name="tipId" class="form-select">
+                                <option value="">Tüm Tipler</option>
+                                @if (ViewBag.DokumanTipleri != null)
+                                {
+                                    @foreach (var tip in (List<KYSYonetim.EntityLayer.Entities.DokumanTipi>)ViewBag.DokumanTipleri)
+                                    {
+                                        <option value="@tip.DokumanTipiId" selected="@(ViewBag.TipId != null && (int)ViewBag.TipId == tip.DokumanTipiId)">@tip.TipAdi</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Başlangıç Tarihi -->
+                        <div class="col-md-3">
+                            <label class="form-label small">Başlangıç Tarihi</label>
+                            <input type="date" name="baslangicTarihi" class="form-control" value="@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))" />
+                        </div>
+
+                        <!-- Bitiş Tarihi -->
+                        <div class="col-md-3">
+                            <label class="form-label small">Bitiş Tarihi</label>
+                            <input type="date" name="bitisTarihi" class="form-control" value="@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" />
+                        </div>
+
+                        <!-- Butonlar -->
+                        <div class="col-md-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-search me-2"></i>Filtrele
+                                </button>
+                                <a asp-action="Index" asp-route-dokumanTipiId="@(isProsedurler ? 0 : (int?)null)" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-2"></i>Temizle
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Durum Filtreleme (Hızlı Butonlar) -->
+    <div class="mb-3">
+        <div class="btn-group" role="group" aria-label="Durum Filtreleri">
+            <button type="button" class="btn btn-outline-secondary durum-filter active" data-durum="">
+                <i class="bi bi-list-ul me-1"></i>Tümü
+            </button>
+            <button type="button" class="btn btn-outline-secondary durum-filter" data-durum="Taslak">
+                <i class="bi bi-file-earmark me-1"></i>Taslak
+            </button>
+            <button type="button" class="btn btn-outline-warning durum-filter" data-durum="OnayBekliyor">
+                <i class="bi bi-clock-history me-1"></i>Onay Bekliyor
+            </button>
+            <button type="button" class="btn btn-outline-info durum-filter" data-durum="Onaylandi">
+                <i class="bi bi-check-circle me-1"></i>Onaylandı
+            </button>
+            <button type="button" class="btn btn-outline-success durum-filter" data-durum="Yayinda">
+                <i class="bi bi-check2-all me-1"></i>Yayında
+            </button>
+            <button type="button" class="btn btn-outline-secondary durum-filter" data-durum="Arşivlendi">
+                <i class="bi bi-archive me-1"></i>Arşivlendi
+            </button>
+        </div>
+    </div>
+
+    <!-- Skeleton Loader (Sayfa yüklenirken gösterilir) -->
+    <div id="tableSkeleton" class="table-responsive" style="display: none;">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th><div class="skeleton skeleton-text" style="width: 150px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 100px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 120px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 100px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 120px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 120px; height: 20px;"></div></th>
+                    <th><div class="skeleton skeleton-text" style="width: 100px; height: 20px;"></div></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < 5; i++)
+                {
+                    <tr>
+                        <td><div class="skeleton skeleton-text"></div></td>
+                        <td><div class="skeleton skeleton-text" style="width: 80px;"></div></td>
+                        <td><div class="skeleton skeleton-text" style="width: 100px;"></div></td>
+                        <td><div class="skeleton skeleton-text" style="width: 80px;"></div></td>
+                        <td><div class="skeleton skeleton-text" style="width: 100px;"></div></td>
+                        <td><div class="skeleton skeleton-text" style="width: 100px;"></div></td>
+                        <td><div class="skeleton skeleton-button" style="width: 80px;"></div></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tableContent" class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>@(isProsedurler ? "Prosedür Adı" : "Doküman Adı")</th>
+                    <th>Tip</th>
+                    <th>Durum</th>
+                    <th>@(isProsedurler ? "Prosedür No" : "Doküman No")</th>
+                    <th>Yayın Tarihi</th>
+                    <th>Oluşturulma</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items != null && Model.Items.Any())
+                {
+                    @foreach (var dokuman in Model.Items)
+                    {
+                        <tr data-durum="@(dokuman.Durum ?? "Taslak")">
+                            <td>
+                                <strong>@dokuman.DokumanAdi</strong>
+                                @if (!string.IsNullOrEmpty(dokuman.DosyaYolu) && dokuman.Icerik == "[DOSYA_YUKLENDI]")
+                                {
+                                    <span class="badge bg-info ms-2" title="Dosya yüklendi">
+                                        <i class="bi bi-file-earmark-arrow-up"></i> Dosya
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-info">@(dokuman.DokumanTipi?.TipAdi ?? "-")</span>
+                            </td>
+                            <td>
+                                @{
+                                    var durum = dokuman.Durum ?? "Taslak";
+                                    var durumBadgeClass = durum switch
+                                    {
+                                        "Taslak" => "bg-secondary",
+                                        "OnayBekliyor" => "bg-warning",
+                                        "IcTetkikBekliyor" => "bg-info", // HİBRİT SİSTEM: İç Tetkik Görevlisi bekliyor
+                                        "Onaylandi" => "bg-info",
+                                        "Yayinda" => "bg-success",
+                                        "Arşivlendi" => "bg-dark",
+                                        _ => "bg-secondary"
+                                    };
+                                    var durumText = durum switch
+                                    {
+                                        "Taslak" => "Taslak",
+                                        "OnayBekliyor" => "Onay Bekliyor",
+                                        "IcTetkikBekliyor" => "İç Tetkik Görevlisi Bekliyor", // HİBRİT SİSTEM
+                                        "Onaylandi" => "Onaylandı",
+                                        "Yayinda" => "Yayında",
+                                        "Arşivlendi" => "Arşivlendi",
+                                        _ => durum
+                                    };
+                                    
+                                    // İç Tetkik Görevlisi değerlendirme durumu
+                                    var degerlendirmeler = ViewBag.Degerlendirmeler as Dictionary<int, KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme> ?? new Dictionary<int, KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme>();
+                                    var degerlendirme = degerlendirmeler.ContainsKey(dokuman.DokumanId) ? degerlendirmeler[dokuman.DokumanId] : null;
+                                }
+                                <div>
+                                    <div class="mb-1">
+                                        <span class="badge @durumBadgeClass" title="Admin Onay Durumu">
+                                            <i class="bi bi-shield-check me-1"></i>Admin: @durumText
+                                        </span>
+                                    </div>
+                                    @if (degerlendirme != null)
+                                    {
+                                        var icTetkikDurumBadgeClass = degerlendirme.Durum switch
+                                        {
+                                            "Beklemede" => "bg-secondary",
+                                            "İncelendi" => "bg-info",
+                                            "Onaylandi" => "bg-success",
+                                            "Reddedildi" => "bg-danger",
+                                            "DuzeltmeGerekiyor" => "bg-warning",
+                                            _ => "bg-secondary"
+                                        };
+                                        var icTetkikDurumText = degerlendirme.Durum switch
+                                        {
+                                            "Beklemede" => "İT: Beklemede",
+                                            "İncelendi" => "İT: İncelendi",
+                                            "Onaylandi" => "İT: Onaylandı",
+                                            "Reddedildi" => "İT: Reddedildi",
+                                            "DuzeltmeGerekiyor" => "İT: Düzeltme Gerekli",
+                                            _ => $"İT: {degerlendirme.Durum}"
+                                        };
+                                        <div>
+                                            <span class="badge @icTetkikDurumBadgeClass fs-6" title="İç Tetkik Görevlisi Değerlendirme Durumu - @(degerlendirme.DuzeltmeNotlari != null ? degerlendirme.DuzeltmeNotlari : degerlendirme.Notlar ?? "")">
+                                                <i class="bi bi-clipboard-check me-1"></i>@icTetkikDurumText
+                                            </span>
+                                        </div>
+                                        @if (degerlendirme.Durum == "Reddedildi" || degerlendirme.Durum == "DuzeltmeGerekiyor")
+                                        {
+                                            <small class="text-danger mt-1 d-block">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                                @if (!string.IsNullOrEmpty(degerlendirme.DuzeltmeNotlari))
+                                                {
+                                                    <strong>Düzeltme Notları:</strong> @degerlendirme.DuzeltmeNotlari
+                                                }
+                                                else if (!string.IsNullOrEmpty(degerlendirme.Notlar))
+                                                {
+                                                    <strong>Notlar:</strong> @degerlendirme.Notlar
+                                                }
+                                            </small>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div>
+                                            <span class="badge bg-light text-dark fs-6" title="İç Tetkik Görevlisi henüz değerlendirme yapmadı">
+                                                <i class="bi bi-hourglass-split me-1"></i>İT: Değerlendirme Yok
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                            </td>
+                            <td>@(dokuman.DokumanNo ?? "-")</td>
+                            <td>
+                                @if (dokuman.YayinTarihi.HasValue)
+                                {
+                                    @dokuman.YayinTarihi.Value.ToString("dd.MM.yyyy")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@dokuman.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-info me-1">
+                                    <i class="bi bi-eye"></i> Görüntüle
+                                </a>
+                                <a asp-action="DownloadWord" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-success me-1" title="Word İndir">
+                                    <i class="bi bi-file-earmark-word"></i>
+                                </a>
+                                <a asp-action="DownloadPdf" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-danger me-1" title="PDF İndir">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                </a>
+                                @{
+                                    var rol = Context.Session.GetString("Rol");
+                                    var kullaniciIdStr = Context.Session.GetString("KullaniciId");
+                                    int kullaniciId = 0;
+                                    int.TryParse(kullaniciIdStr, out kullaniciId);
+                                    bool silinebilir = true;
+                                    
+                                    // Okul Yetkilisi sadece kendi oluşturduğu ve "Taslak" durumundaki dokümanları silebilir
+                                    if (rol == "OkulYetkilisi")
+                                    {
+                                        if (dokuman.OlusturanKullaniciId != kullaniciId || dokuman.Durum != "Taslak")
+                                        {
+                                            silinebilir = false;
+                                        }
+                                    }
+                                }
+                                @if (silinebilir)
+                                {
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="showDeleteModal(@dokuman.DokumanId, '@dokuman.DokumanAdi.Replace("'", "\\'")')" title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox me-2"></i>Henüz @(isProsedurler ? "prosedür" : "doküman") bulunmamaktadır.
+                            <br />
+                            <a asp-action="CreateNew" class="btn btn-primary btn-sm mt-2">
+                                <i class="bi bi-plus-circle me-2"></i>İlk @(isProsedurler ? "Prosedürünüzü" : "Dokümanınızı") Oluşturun
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Sayfa navigasyonu">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" href="?page=@(Model.PageNumber - 1)&pageSize=@Model.PageSize&dokumanTipiId=@ViewBag.DokumanTipiId&arama=@ViewBag.Arama&durum=@ViewBag.Durum&tipId=@ViewBag.TipId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" aria-label="Önceki">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                @for (int i = Model.StartPage; i <= Model.EndPage; i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" href="?page=@i&pageSize=@Model.PageSize&dokumanTipiId=@ViewBag.DokumanTipiId&arama=@ViewBag.Arama&durum=@ViewBag.Durum&tipId=@ViewBag.TipId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" href="?page=@(Model.PageNumber + 1)&pageSize=@Model.PageSize&dokumanTipiId=@ViewBag.DokumanTipiId&arama=@ViewBag.Arama&durum=@ViewBag.Durum&tipId=@ViewBag.TipId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" aria-label="Sonraki">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Durum filtreleme (Client-side - hızlı butonlar)
+        document.querySelectorAll('.durum-filter').forEach(button => {
+            button.addEventListener('click', function() {
+                const durum = this.getAttribute('data-durum');
+                
+                // Aktif butonu güncelle
+                document.querySelectorAll('.durum-filter').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Tabloyu filtrele
+                const rows = document.querySelectorAll('tbody tr[data-durum]');
+                rows.forEach(row => {
+                    const rowDurum = row.getAttribute('data-durum');
+                    if (durum === '' || rowDurum === durum) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Gelişmiş filtreleme formu - Enter tuşu ile arama
+        document.querySelector('input[name="arama"]')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('filtreForm').submit();
+            }
+        });
+
+        // Filtre paneli açık/kapalı durumunu kontrol et
+        const filtreCollapse = document.getElementById('filtreCollapse');
+        if (filtreCollapse && filtreCollapse.classList.contains('show')) {
+            const toggleBtn = document.querySelector('[data-bs-target="#filtreCollapse"]');
+            if (toggleBtn) {
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-chevron-down');
+                    icon.classList.add('bi-chevron-up');
+                }
+            }
+        }
+
+        // Filtre paneli toggle
+        document.querySelector('[data-bs-target="#filtreCollapse"]')?.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            setTimeout(() => {
+                const isExpanded = document.getElementById('filtreCollapse').classList.contains('show');
+                if (icon) {
+                    if (isExpanded) {
+                        icon.classList.remove('bi-chevron-down');
+                        icon.classList.add('bi-chevron-up');
+                    } else {
+                        icon.classList.remove('bi-chevron-up');
+                        icon.classList.add('bi-chevron-down');
+                    }
+                }
+            }, 100);
+        });
+
+        // Silme modal'ını göster (Yeni sistem)
+        function showDeleteModal(dokumanId, dokumanAdi) {
+            showDeleteConfirm(dokumanAdi, function() {
+                // Form submit
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("Delete", "Dokuman")';
+                
+                // Anti-forgery token
+                const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                if (token) {
+                    const tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = '__RequestVerificationToken';
+                    tokenInput.value = token.value;
+                    form.appendChild(tokenInput);
+                }
+                
+                // ID input
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                idInput.value = dokumanId;
+                form.appendChild(idInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }, '@(isProsedurler ? "prosedür" : "doküman")');
+        }
+
+        // Sayfa yüklendiğinde skeleton loader göster (eğer veri yoksa)
+        document.addEventListener('DOMContentLoaded', function() {
+            const tableSkeleton = document.getElementById('tableSkeleton');
+            const tableContent = document.getElementById('tableContent');
+            
+            // Eğer tablo boşsa veya yükleniyorsa skeleton göster
+            const tbody = tableContent.querySelector('tbody');
+            if (tbody && tbody.children.length === 0) {
+                // Veri yok, skeleton göster
+                if (tableSkeleton) {
+                    tableSkeleton.style.display = 'block';
+                    tableContent.style.display = 'none';
+                    
+                    // 1 saniye sonra skeleton'ı gizle (gerçek uygulamada AJAX tamamlandığında gizlenir)
+                    setTimeout(function() {
+                        if (tableSkeleton) {
+                            tableSkeleton.style.display = 'none';
+                            tableContent.style.display = 'block';
+                        }
+                    }, 1000);
+                }
+            } else {
+                // Veri var, skeleton'ı gizle
+                if (tableSkeleton) {
+                    tableSkeleton.style.display = 'none';
+                }
+            }
+        });
+
+        // Filtre formu submit edildiğinde loading göster
+        const filtreForm = document.getElementById('filtreForm');
+        if (filtreForm) {
+            filtreForm.addEventListener('submit', function() {
+                const submitBtn = filtreForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    setButtonLoading(submitBtn, 'Filtreleniyor...');
+                }
+            });
+        }
+
+        // Silme formu submit edildiğinde loading göster
+        const deleteForm = document.getElementById('deleteForm');
+        if (deleteForm) {
+            deleteForm.addEventListener('submit', function() {
+                const submitBtn = deleteForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    setButtonLoading(submitBtn, 'Siliniyor...');
+                }
+            });
+        }
+    </script>
+}
+
+<!-- Silme Onay Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>@(isProsedurler ? "Prosedür Sil" : "Doküman Sil")
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu @(isProsedurler ? "prosedürü" : "dokümanı") silmek istediğinize emin misiniz?</p>
+                <p class="fw-bold" id="deleteDokumanAdi"></p>
+                <p class="text-danger"><small><i class="bi bi-info-circle me-1"></i>Bu işlem geri alınamaz!</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form id="deleteForm" method="post" asp-action="Delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteDokumanId" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Sil
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

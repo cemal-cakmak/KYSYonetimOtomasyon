@@ -1,0 +1,6 @@
+@KYSYonetimOtomasyonApi_HostAddress = http://localhost:5087
+
+GET {{KYSYonetimOtomasyonApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

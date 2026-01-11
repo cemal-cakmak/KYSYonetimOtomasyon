@@ -1,0 +1,55 @@
+@model List<KYSYonetim.DtoLayer.Dtos.Basvuru.BasvuruGetDto>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-clock-history me-2"></i>Son Başvurular
+        </h5>
+    </div>
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Başvuru No</th>
+                            <th>Okul ID</th>
+                            <th>Tarih</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var basvuru in Model)
+                        {
+                            <tr>
+                                <td>@basvuru.BasvuruNo</td>
+                                <td>@basvuru.OkulId</td>
+                                <td>@basvuru.BasvuruTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (basvuru.Durum == "Onaylandı")
+                                    {
+                                        <span class="badge bg-success">@basvuru.Durum</span>
+                                    }
+                                    else if (basvuru.Durum == "Reddedildi")
+                                    {
+                                        <span class="badge bg-danger">@basvuru.Durum</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">@basvuru.Durum</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Henüz başvuru bulunmamaktadır.</p>
+        }
+    </div>
+</div>
+

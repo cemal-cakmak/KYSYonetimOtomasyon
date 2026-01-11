@@ -1,0 +1,179 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var degerlendirme = ViewBag.Degerlendirme as KYSYonetim.EntityLayer.Entities.OkulIcDisHususDegerlendirme;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulIcDisHususDegerlendirmeDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulIcDisHususDegerlendirmeDetay>();
+    var isEdit = degerlendirme?.OkulIcDisHususDegerlendirmeId > 0;
+    ViewData["Title"] = "İç ve Dış Hususlar Değerlendirme - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = detaylar.Any() ? detaylar.Max(d => d.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IcDisHususDegerlendirme })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "İç ve Dış Hususlar Değerlendirme Düzenle" : "Yeni İç ve Dış Hususlar Değerlendirme Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="IcDisHususDegerlendirme" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="IcDisHususDegerlendirmeSave" method="post" id="degerlendirmeForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="degerlendirme.OkulIcDisHususDegerlendirmeId" value="@(degerlendirme?.OkulIcDisHususDegerlendirmeId ?? 0)" />
+                }
+                <input type="hidden" name="degerlendirme.OkulId" value="@(degerlendirme?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan okulunuzun iç ve dış hususlar değerlendirme bilgilerini ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <div id="degerlendirmeListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.SiraNo))
+                        {
+                            <div class="row mb-3 degerlendirmeItem" data-item-id="@detay.OkulIcDisHususDegerlendirmeDetayId">
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Adı <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasAdi" value="@detay.PaydasAdi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Tipi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasTipi" value="@detay.PaydasTipi" placeholder="İç/Dış Paydaş" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Etkisi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Etkisi" value="@detay.Etkisi" placeholder="Etkisi" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Önem Derecesi</label>
+                                    <input type="number" class="form-control" name="detaylar[@detay.SiraNo].OnemDerecesi" value="@(detay.OnemDerecesi.HasValue ? detay.OnemDerecesi.Value.ToString() : "")" min="1" max="5" placeholder="1-5" />
+                                    <small class="form-text text-muted">1-5 arası değer girin</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Risk/Fırsat</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].RiskFirsat" value="@detay.RiskFirsat" placeholder="Risk veya Fırsat" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Alınacak Aksiyon</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].AlinacakAksiyon" value="@detay.AlinacakAksiyon" placeholder="Alınacak aksiyon" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Sorumlu</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Sorumlu" value="@detay.Sorumlu" placeholder="Sorumlu kişi/birim" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">İlgili Standart</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IlgiliStandart" value="@detay.IlgiliStandart" placeholder="İlgili standart" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm degerlendirmeSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.SiraNo].OkulIcDisHususDegerlendirmeDetayId" value="@detay.OkulIcDisHususDegerlendirmeDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="degerlendirmeEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Kayıt Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="IcDisHususDegerlendirme" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var siraNo = @baslangicSiraNo;
+
+            $('#degerlendirmeEkle').click(function() {
+                var yeniItem = `
+                    <div class="row mb-3 degerlendirmeItem">
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasAdi" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Tipi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasTipi" placeholder="İç/Dış Paydaş" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Etkisi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Etkisi" placeholder="Etkisi" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Önem Derecesi</label>
+                            <input type="number" class="form-control" name="detaylar[${siraNo}].OnemDerecesi" min="1" max="5" placeholder="1-5" />
+                            <small class="form-text text-muted">1-5 arası değer girin</small>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Risk/Fırsat</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].RiskFirsat" placeholder="Risk veya Fırsat" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Alınacak Aksiyon</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].AlinacakAksiyon" placeholder="Alınacak aksiyon" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Sorumlu</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Sorumlu" placeholder="Sorumlu kişi/birim" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">İlgili Standart</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].IlgiliStandart" placeholder="İlgili standart" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm degerlendirmeSil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="detaylar[${siraNo}].SiraNo" value="${siraNo}" />
+                    </div>
+                `;
+                $('#degerlendirmeListesi').append(yeniItem);
+                siraNo++;
+            });
+
+            $(document).on('click', '.degerlendirmeSil', function() {
+                $(this).closest('.degerlendirmeItem').remove();
+            });
+        });
+    </script>
+}
+

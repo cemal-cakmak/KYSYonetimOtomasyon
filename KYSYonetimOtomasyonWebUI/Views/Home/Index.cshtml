@@ -1,0 +1,328 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="modal fade" id="okulSecimUyariModal" tabindex="-1" aria-labelledby="okulSecimUyariModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="okulSecimUyariModalLabel">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Okul Seçimi Gerekli
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">@TempData["WarningMessage"]</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Tamam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+    </h2>
+    <div>
+        <span class="text-muted">@DateTime.Now.ToString("dd MMMM yyyy, dddd")</span>
+    </div>
+</div>
+
+@await Component.InvokeAsync("DashboardStats")
+
+<!-- Doküman Grafikleri -->
+<div class="dashboard-widgets dashboard-grid mb-4">
+    <div class="card border-0 shadow-sm h-100" data-widget-id="dokumanDurumPieChart">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-pie-chart me-2"></i>Doküman Durumları
+            </h5>
+        </div>
+        <div class="card-body widget-content">
+            <canvas id="dokumanDurumPieChart" height="250"></canvas>
+        </div>
+    </div>
+</div>
+
+@if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+{
+    <div class="dashboard-widgets dashboard-grid mb-4">
+        <div class="card border-0 shadow-sm" data-widget-id="okulBarChart">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>Okul Bazında Başvuru İstatistikleri (Top 10)
+                </h5>
+            </div>
+            <div class="card-body widget-content">
+                <canvas id="okulBarChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="dashboard-widgets dashboard-grid mb-4">
+    <div class="card border-0 shadow-sm" data-widget-id="sonDokumanlar">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i>Son Eklenen Dokümanlar
+            </h5>
+        </div>
+        <div class="card-body widget-content">
+            @await Component.InvokeAsync("SonDokumanlar")
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm" data-widget-id="sonAktiviteler">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-clock-history me-2"></i>Son Aktiviteler
+            </h5>
+        </div>
+        <div class="card-body widget-content">
+            @await Component.InvokeAsync("SonAktiviteler")
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (Context.Session.GetString("Rol") == "Admin")
+    {
+        <div class="col-md-12">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 py-3">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-lightning-charge me-2"></i>Hızlı İşlemler
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a asp-controller="Okul" asp-action="Create" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Yeni Okul Ekle
+                                </a>
+                                <a asp-controller="Basvuru" asp-action="Create" class="btn btn-info">
+                                    <i class="bi bi-plus-circle me-2"></i>Yeni Başvuru Ekle
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 py-3">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-bell me-2"></i>Bildirim Merkezi
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a asp-controller="Basvuru" asp-action="Index" class="btn btn-outline-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Onay Bekleyen Başvurular
+                                </a>
+                                <a asp-controller="Basvuru" asp-action="Index" class="btn btn-outline-info">
+                                    <i class="bi bi-info-circle me-2"></i>Tüm Başvurular
+                                </a>
+                                <a asp-controller="Okul" asp-action="Index" class="btn btn-outline-primary">
+                                    <i class="bi bi-building me-2"></i>Okul Listesi
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 py-3">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-download me-2"></i>Raporlar
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="bi bi-file-earmark-excel me-2"></i>Excel Raporlar
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Export" asp-action="ExportBasvurularExcel">
+                                            <i class="bi bi-file-earmark-text me-2"></i>Başvurular
+                                        </a></li>
+                                        <li><a class="dropdown-item" asp-controller="Export" asp-action="ExportOkullarExcel">
+                                            <i class="bi bi-building me-2"></i>Okullar
+                                        </a></li>
+                                    </ul>
+                                </div>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-danger dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="bi bi-file-earmark-pdf me-2"></i>PDF Raporlar
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Export" asp-action="ExportBasvurularPdf">
+                                            <i class="bi bi-file-earmark-text me-2"></i>Başvurular
+                                        </a></li>
+                                        <li><a class="dropdown-item" asp-controller="Export" asp-action="ExportOkullarPdf">
+                                            <i class="bi bi-building me-2"></i>Okullar
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Okul seçim uyarı modal'ını otomatik göster
+        $(document).ready(function() {
+            var okulSecimModal = document.getElementById('okulSecimUyariModal');
+            if (okulSecimModal) {
+                // Modal'ı body'ye taşı (eğer wrapper içindeyse)
+                if (okulSecimModal.parentElement && !okulSecimModal.parentElement.isSameNode(document.body)) {
+                    document.body.appendChild(okulSecimModal);
+                }
+                
+                var modal = new bootstrap.Modal(okulSecimModal);
+                
+                // Modal kapandığında temizle
+                okulSecimModal.addEventListener('hidden.bs.modal', function() {
+                    var backdrop = document.querySelector('.modal-backdrop');
+                    if (backdrop) {
+                        backdrop.remove();
+                    }
+                });
+                
+                modal.show();
+            }
+        });
+        
+        // Tema kontrolü
+        const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDarkMode ? '#e0e0e0' : '#666';
+        const gridColor = isDarkMode ? '#444' : '#dee2e6';
+        const borderColor = isDarkMode ? '#333' : '#fff';
+
+        // Chart.js default ayarları
+        Chart.defaults.color = textColor;
+        Chart.defaults.borderColor = gridColor;
+
+        // Chart instance'larını sakla (gerçek zamanlı güncelleme için)
+        window.chartInstances = {};
+
+        // Grafik verilerini yükle (sadece Okul İstatistikleri için)
+        @if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+        {
+            <text>
+            fetch('@Url.Action("GetChartData", "Home")')
+                .then(response => response.json())
+                .then(data => {
+                    // Bar Chart - Okul İstatistikleri
+                    const okulCtx = document.getElementById('okulBarChart').getContext('2d');
+                    window.chartInstances.okulBarChart = new Chart(okulCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.okulIstatistikleri.map(o => o.okulAdi.length > 20 ? o.okulAdi.substring(0, 20) + '...' : o.okulAdi),
+                            datasets: [{
+                                label: 'Başvuru Sayısı',
+                                data: data.okulIstatistikleri.map(o => o.sayi),
+                                backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                                borderColor: 'rgba(52, 152, 219, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1,
+                                        color: textColor
+                                    },
+                                    grid: {
+                                        color: gridColor
+                                    }
+                                },
+                                x: {
+                                    ticks: {
+                                        color: textColor
+                                    },
+                                    grid: {
+                                        color: gridColor
+                                    }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Grafik verileri yüklenirken hata:', error);
+                });
+            </text>
+        }
+
+        // Doküman grafik verilerini yükle
+        fetch('@Url.Action("GetDokumanChartData", "Home")')
+            .then(response => response.json())
+            .then(data => {
+                // Pie Chart - Doküman Durumları
+                const dokumanDurumCtx = document.getElementById('dokumanDurumPieChart').getContext('2d');
+                window.chartInstances.dokumanDurumPieChart = new Chart(dokumanDurumCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: data.durumlar.map(d => d.durum),
+                        datasets: [{
+                            data: data.durumlar.map(d => d.sayi),
+                            backgroundColor: [
+                                'rgba(108, 117, 125, 0.8)',  // Gri - Taslak
+                                'rgba(255, 193, 7, 0.8)',    // Sarı - Onay Bekliyor
+                                'rgba(13, 202, 240, 0.8)',   // Mavi - Onaylandı
+                                'rgba(40, 167, 69, 0.8)',   // Yeşil - Yayında
+                                'rgba(33, 37, 41, 0.8)'      // Koyu - Arşivlendi
+                            ],
+                            borderWidth: 2,
+                            borderColor: borderColor
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Doküman grafik verileri yüklenirken hata:', error);
+            });
+    </script>
+}

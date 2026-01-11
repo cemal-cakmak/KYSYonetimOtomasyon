@@ -1,0 +1,128 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Tatbikat";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var tatbikat = ViewBag.Tatbikat as KYSYonetim.EntityLayer.Entities.OkulTatbikat;
+    var detaylar = tatbikat?.OkulTatbikatDetaylar?.OrderBy(d => d.OkulTatbikatDetayId).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulTatbikatDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.Tatbikat })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Tatbikat</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (tatbikat == null)
+        {
+            <a asp-action="TatbikatCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="TatbikatEdit" asp-route-id="@(tatbikat?.OkulTatbikatId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (tatbikat == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz tatbikat bilgisi eklenmemiş. <a asp-action="TatbikatCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Tatbikat Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Tatbikat No</th>
+                                    <th>Tatbikat Türü</th>
+                                    <th>Tarih</th>
+                                    <th>Katılan Öğretmen Sayısı</th>
+                                    <th>Katılan Öğrenci Sayısı</th>
+                                    <th>Birim / Görev</th>
+                                    <th>Katılım Durumu</th>
+                                    <th>Tatbikat Sonucu</th>
+                                    <th>Sorumlu Birim / Kişi</th>
+                                    <th>Tatbikat Notları</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@(detay.TatbikatNo ?? "-")</td>
+                                        <td>
+                                            @if (detay.TatbikatTuru == "Yangın")
+                                            {
+                                                <span class="badge bg-danger">Yangın</span>
+                                            }
+                                            else if (detay.TatbikatTuru == "Deprem")
+                                            {
+                                                <span class="badge bg-warning">Deprem</span>
+                                            }
+                                            else if (detay.TatbikatTuru == "Tahliye")
+                                            {
+                                                <span class="badge bg-info">Tahliye</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.TatbikatTuru ?? "-")</span>
+                                            }
+                                        </td>
+                                        <td>@(detay.Tarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(detay.KatilanOgretmenSayisi?.ToString() ?? "-")</td>
+                                        <td>@(detay.KatilanOgrenciSayisi?.ToString() ?? "-")</td>
+                                        <td>@(detay.BirimGorev ?? "-")</td>
+                                        <td>@(detay.KatilimDurumu ?? "-")</td>
+                                        <td>@(detay.TatbikatSonucu ?? "-")</td>
+                                        <td>@(detay.SorumluBirimKisi ?? "-")</td>
+                                        <td>@(detay.TatbikatNotlari ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

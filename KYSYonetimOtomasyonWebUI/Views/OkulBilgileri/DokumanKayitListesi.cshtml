@@ -1,0 +1,126 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Doküman ve Kayıt Listesi";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var liste = ViewBag.Liste as KYSYonetim.EntityLayer.Entities.OkulDokumanKayitListesi;
+    var detaylar = liste?.OkulDokumanKayitListesiDetaylar?.OrderBy(d => d.OkulDokumanKayitListesiDetayId).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulDokumanKayitListesiDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.DokumanKayitListesi })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Doküman ve Kayıt Listesi</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (liste == null)
+        {
+            <a asp-action="DokumanKayitListesiCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="DokumanKayitListesiEdit" asp-route-id="@(liste?.OkulDokumanKayitListesiId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (liste == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz doküman ve kayıt listesi eklenmemiş. <a asp-action="DokumanKayitListesiCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Doküman ve Kayıt Listesi Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Doküman / Kayıt Adı</th>
+                                    <th>Doküman Kodu</th>
+                                    <th>Revizyon No</th>
+                                    <th>Yayın Tarihi</th>
+                                    <th>Sorumlu Birim / Kişi</th>
+                                    <th>Saklama Süresi</th>
+                                    <th>Saklama Yeri</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@(detay.No ?? "-")</td>
+                                        <td>@(detay.DokumanKayitAdi ?? "-")</td>
+                                        <td>@(detay.DokumanKodu ?? "-")</td>
+                                        <td>@(detay.RevizyonNo ?? "-")</td>
+                                        <td>@(detay.YayinTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(detay.SorumluBirimKisi ?? "-")</td>
+                                        <td>@(detay.SaklamaSuresi ?? "-")</td>
+                                        <td>@(detay.SaklamaYeri ?? "-")</td>
+                                        <td>
+                                            @if (detay.Durum == "Aktif")
+                                            {
+                                                <span class="badge bg-success">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "Arşiv")
+                                            {
+                                                <span class="badge bg-secondary">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "İptal")
+                                            {
+                                                <span class="badge bg-danger">@detay.Durum</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.Durum ?? "-")</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

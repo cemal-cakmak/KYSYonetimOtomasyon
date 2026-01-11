@@ -1,0 +1,187 @@
+/* Summernote Bootstrap 5 Uyumluluk CSS - Tüm Summernote kullanılan sayfalarda kullanılacak */
+
+/* Temel editor stilleri */
+.note-editor {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.note-editable {
+    min-height: 200px;
+}
+
+.note-editable table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+}
+
+.note-editable table td,
+.note-editable table th {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.note-editable table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+/* Toolbar düzenlemeleri */
+.note-toolbar {
+    z-index: 1 !important;
+    position: relative !important;
+    background: #f8f9fa !important;
+    border-bottom: 1px solid #dee2e6 !important;
+    padding: 0.5rem !important;
+}
+
+.note-toolbar .note-btn-group {
+    position: relative !important;
+    display: inline-block !important;
+    margin-right: 0.25rem !important;
+}
+
+/* Bootstrap 5 dropdown çakışmasını önle - ÇİFT OK SORUNUNU ÇÖZER */
+.note-toolbar .dropdown-toggle::after,
+.note-toolbar [data-bs-toggle="dropdown"]::after,
+.note-toolbar button::after {
+    display: none !important;
+    content: none !important;
+}
+
+.note-toolbar .note-btn-group .note-btn::after,
+.note-toolbar .note-btn::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Buton stilleri */
+.note-toolbar button,
+.note-toolbar .note-btn {
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    border: 1px solid #dee2e6 !important;
+    background: white !important;
+    padding: 0.375rem 0.75rem !important;
+    margin: 0 !important;
+    color: #212529 !important;
+}
+
+.note-toolbar .note-btn-group .note-btn:hover,
+.note-toolbar .note-btn-group .note-btn:focus {
+    background: #e9ecef !important;
+    border-color: #adb5bd !important;
+    color: #212529 !important;
+}
+
+.note-toolbar .note-btn-group .note-btn.active {
+    background: #0d6efd !important;
+    color: white !important;
+    border-color: #0d6efd !important;
+}
+
+/* Dropdown menü düzenlemeleri */
+.note-toolbar .note-dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    z-index: 1052 !important;
+    display: none !important;
+    min-width: 160px !important;
+    max-height: 200px !important;
+    overflow-y: auto !important;
+    background: white !important;
+    border: 1px solid #dee2e6 !important;
+    border-radius: 0.25rem !important;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    margin-top: 0.125rem !important;
+}
+
+.note-toolbar .note-btn-group.open .note-dropdown-menu {
+    display: block !important;
+}
+
+.note-toolbar .note-dropdown-menu .note-dropdown-item {
+    display: block !important;
+    padding: 0.5rem 1rem !important;
+    cursor: pointer !important;
+    clear: both !important;
+    font-weight: 400 !important;
+    color: #212529 !important;
+    text-align: inherit !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    background-color: transparent !important;
+    border: 0 !important;
+}
+
+.note-toolbar .note-dropdown-menu .note-dropdown-item:hover {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+}
+
+/* Fontname ve Fontsize dropdown'ları için özel düzenlemeler */
+.note-toolbar .note-fontname,
+.note-toolbar .note-fontsize {
+    position: relative !important;
+}
+
+.note-toolbar .note-fontname .note-dropdown-menu,
+.note-toolbar .note-fontsize .note-dropdown-menu {
+    max-height: 200px !important;
+    overflow-y: auto !important;
+    z-index: 1053 !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    display: none !important;
+}
+
+/* Dropdown açık olduğunda görünür yap */
+.note-toolbar .note-btn-group.open .note-dropdown-menu {
+    display: block !important;
+}
+
+/* Fontname ve Fontsize butonları için özel stiller */
+.note-toolbar .note-fontname .note-btn,
+.note-toolbar .note-fontsize .note-btn {
+    position: relative !important;
+    cursor: pointer !important;
+}
+
+/* Dropdown menü item'ları için hover efekti */
+.note-toolbar .note-dropdown-menu .note-dropdown-item {
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+.note-toolbar .note-dropdown-menu .note-dropdown-item:hover {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+}
+
+/* Popover düzeltmeleri */
+.note-popover {
+    z-index: 1051 !important;
+}
+
+.note-popover .popover {
+    z-index: 1051 !important;
+    position: absolute !important;
+}
+
+/* Bootstrap 5 dropdown çakışmasını önle */
+.note-editor .dropdown-menu {
+    z-index: 1051 !important;
+}
+
+.note-editor .note-dropdown-menu {
+    z-index: 1052 !important;
+}
+

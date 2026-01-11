@@ -1,0 +1,148 @@
+@model KYSYonetim.DtoLayer.Dtos.Kullanici.KullaniciCreateDto
+@{
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <h2>Yeni Kullanıcı Ekle</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <!-- Şifre Bilgilendirme Mesajı -->
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Şifre Gereksinimleri:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>En az 8 karakter</li>
+                        <li>En az bir büyük harf (A-Z)</li>
+                        <li>En az bir küçük harf (a-z)</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="KullaniciAdi" class="form-label">Kullanıcı Adı *</label>
+                        <input asp-for="KullaniciAdi" class="form-control" placeholder="Kullanıcı adını giriniz" />
+                        <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">Email *</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="Email adresini giriniz" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Sifre" class="form-label">Şifre *</label>
+                        <input asp-for="Sifre" type="password" class="form-control" placeholder="Şifreyi giriniz (min. 8 karakter)" id="sifre" />
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SifreTekrar" class="form-label">Şifre Tekrar *</label>
+                        <input asp-for="SifreTekrar" type="password" class="form-control" placeholder="Şifreyi tekrar giriniz" id="sifreTekrar" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Rol" class="form-label">Rol *</label>
+                        <select asp-for="Rol" class="form-select" id="rolSelect">
+                            <option value="">Rol Seçiniz</option>
+                            <option value="Admin">Admin</option>
+                            <option value="OkulYetkilisi">Okul Yetkilisi</option>
+                        </select>
+                        <span asp-validation-for="Rol" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Ad" class="form-label">Ad</label>
+                        <input asp-for="Ad" class="form-control" placeholder="Adını giriniz" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Soyad" class="form-label">Soyad</label>
+                        <input asp-for="Soyad" class="form-control" placeholder="Soyadını giriniz" />
+                        <span asp-validation-for="Soyad" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3" id="okulSelectDiv" style="display: none;">
+                        <label asp-for="OkulId" class="form-label">Okul *</label>
+                        <select asp-for="OkulId" class="form-select" id="okulSelect">
+                            <option value="">Okul Seçiniz</option>
+                            @foreach (var okul in ViewBag.Okullar as List<KYSYonetim.EntityLayer.Entities.Okul> ?? new List<KYSYonetim.EntityLayer.Entities.Okul>())
+                            {
+                                <option value="@okul.OkulId">@okul.OkulAdi @(string.IsNullOrEmpty(okul.KurumKodu) ? "" : $"({okul.KurumKodu})")</option>
+                            }
+                        </select>
+                        <small class="form-text text-muted">Okul Yetkilisi için okul seçimi zorunludur</small>
+                        <span asp-validation-for="OkulId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check mt-4">
+                            <input asp-for="AktifMi" class="form-check-input" type="checkbox" checked />
+                            <label asp-for="AktifMi" class="form-check-label">
+                                Aktif
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Rol seçimine göre okul seçimini göster/gizle
+        document.getElementById('rolSelect').addEventListener('change', function() {
+            var okulSelectDiv = document.getElementById('okulSelectDiv');
+            var okulSelect = document.getElementById('okulSelect');
+            if (this.value === 'OkulYetkilisi') {
+                okulSelectDiv.style.display = 'block';
+                okulSelect.setAttribute('required', 'required');
+            } else {
+                okulSelectDiv.style.display = 'none';
+                okulSelect.removeAttribute('required');
+                okulSelect.value = '';
+            }
+        });
+
+        // Şifre eşleşme kontrolü
+        document.getElementById('sifreTekrar').addEventListener('input', function() {
+            const sifre = document.getElementById('sifre').value;
+            const sifreTekrar = this.value;
+            
+            if (sifre !== sifreTekrar && sifreTekrar.length > 0) {
+                this.setCustomValidity('Şifreler eşleşmiyor');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    </script>
+}
+

@@ -1,0 +1,241 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var disPaydas = ViewBag.DisPaydas as KYSYonetim.EntityLayer.Entities.OkulDisPaydas;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulDisPaydasDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulDisPaydasDetay>();
+    var isEdit = disPaydas?.OkulDisPaydasId > 0;
+    ViewData["Title"] = "Dış Paydaş Bilgileri - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = detaylar.Any() ? detaylar.Max(d => d.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.DisPaydas })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Dış Paydaş Bilgilerini Düzenle" : "Yeni Dış Paydaş Bilgisi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="DisPaydas" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="DisPaydasSave" method="post" id="disPaydasForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="disPaydas.OkulDisPaydasId" value="@(disPaydas?.OkulDisPaydasId ?? 0)" />
+                }
+                <input type="hidden" name="disPaydas.OkulId" value="@(disPaydas?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-info-circle me-2"></i>
+                        Aşağıdaki formdan okulunuzun dış paydaşlarını ekleyebilir veya düzenleyebilirsiniz.
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary" id="sablonGetirBtn">
+                        <i class="bi bi-file-earmark-text me-2"></i>Örnek Şablonu Getir
+                    </button>
+                </div>
+
+                <div id="disPaydasListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.SiraNo))
+                        {
+                            <div class="row mb-3 disPaydasItem" data-item-id="@detay.OkulDisPaydasDetayId">
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Adı</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasAdi" value="@detay.PaydasAdi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Paydaş Tipi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].PaydasTipi" value="@detay.PaydasTipi" placeholder="Belediye, STK, vb." />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Etkisi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Etkisi" value="@detay.Etkisi" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">İlgili Standart</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IlgiliStandart" value="@detay.IlgiliStandart" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Açıklama</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Aciklama" value="@detay.Aciklama" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">İletişim</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].IletisimBilgisi" value="@detay.IletisimBilgisi" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm disPaydasSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.SiraNo].OkulDisPaydasDetayId" value="@detay.OkulDisPaydasDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="disPaydasEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Paydaş Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="DisPaydas" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var siraNo = @baslangicSiraNo;
+
+            $('#disPaydasEkle').click(function() {
+                var yeniItem = `
+                    <div class="row mb-3 disPaydasItem">
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Adı</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasAdi" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Paydaş Tipi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].PaydasTipi" placeholder="Belediye, STK, vb." />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Etkisi</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Etkisi" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">İlgili Standart</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].IlgiliStandart" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Açıklama</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Aciklama" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">İletişim</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].IletisimBilgisi" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm disPaydasSil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="detaylar[${siraNo}].SiraNo" value="${siraNo}" />
+                    </div>
+                `;
+                $('#disPaydasListesi').append(yeniItem);
+                siraNo++;
+            });
+
+            $(document).on('click', '.disPaydasSil', function() {
+                $(this).closest('.disPaydasItem').remove();
+            });
+
+            // Örnek Şablonu Getir butonu
+            $('#sablonGetirBtn').click(function() {
+                var btn = $(this);
+                var originalText = btn.html();
+                
+                // Loading state
+                btn.prop('disabled', true);
+                btn.html('<i class="bi bi-hourglass-split me-2"></i>Yükleniyor...');
+                
+                // Doküman tipi adı
+                var tipAdi = 'F-04-01 İç ve Dış Hususlar Belirleme Formu';
+                
+                // AJAX isteği - Doküman tipi adından ID bul ve şablon getir
+                $.ajax({
+                    url: '@Url.Action("GetSablonIcerikByTipAdi", "Dokuman")',
+                    type: 'GET',
+                    data: { tipAdi: tipAdi },
+                    success: function(response) {
+                        if (response.success && response.icerik) {
+                            // Şablon içeriğini modal'da göster
+                            var modalHtml = `
+                                <div class="modal fade" id="sablonModal" tabindex="-1" aria-labelledby="sablonModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-xl">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title" id="sablonModalLabel">
+                                                    <i class="bi bi-file-earmark-text me-2"></i>Örnek Şablon: ${tipAdi}
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                                                <div class="border p-3 bg-light">
+                                                    ${response.icerik}
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                                                <a href="@Url.Action("Create", "Dokuman", new { tipAdi = "F-04-01 İç ve Dış Hususlar Belirleme Formu" })" class="btn btn-primary">
+                                                    <i class="bi bi-file-earmark-plus me-2"></i>Bu Şablondan Doküman Oluştur
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            // Eski modal'ı kaldır
+                            $('#sablonModal').remove();
+                            
+                            // Yeni modal'ı ekle
+                            $('body').append(modalHtml);
+                            
+                            // Modal'ı göster
+                            var modal = new bootstrap.Modal(document.getElementById('sablonModal'));
+                            modal.show();
+                            
+                            // Modal kapandığında temizle
+                            $('#sablonModal').on('hidden.bs.modal', function() {
+                                $(this).remove();
+                            });
+                        } else {
+                            alert(response.message || 'Şablon bulunamadı. Bu doküman tipi için henüz bir şablon oluşturulmamış.');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX hatası:', error);
+                        alert('Şablon yüklenirken bir hata oluştu.');
+                    },
+                    complete: function() {
+                        btn.prop('disabled', false);
+                        btn.html(originalText);
+                    }
+                });
+            });
+        });
+    </script>
+}
+

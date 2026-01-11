@@ -1,0 +1,440 @@
+@model List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>
+@{
+    ViewData["Title"] = "Atanan Okullar";
+    Layout = "_AdminLayout";
+    var okulIstatistikleri = ViewBag.OkulIstatistikleri as Dictionary<int, (int toplamDokuman, int degerlendirilenDokuman, int bekleyenDokuman, bool yeniAtama)>;
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* Breadcrumb Navigasyonu *@
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="bi bi-building me-1"></i>Atanan Okullar
+            </li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Atanan Okullar</h2>
+            <small class="text-muted">Değerlendirme yapabileceğiniz okullar</small>
+        </div>
+    </div>
+
+    @* İstatistik Kartları *@
+    @{
+        var toplamOkul = ViewBag.ToplamOkul ?? 0;
+        var bekleyenDegerlendirme = ViewBag.BekleyenDegerlendirme ?? 0;
+        var tamamlananDegerlendirme = ViewBag.TamamlananDegerlendirme ?? 0;
+        var buAyDegerlendirme = ViewBag.BuAyDegerlendirme ?? 0;
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 stats-card stats-card-primary">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon stats-icon-primary">
+                                <i class="bi bi-building"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Toplam Atanan Okul</h6>
+                            <h3 class="mb-0 fw-bold stats-number">@toplamOkul</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 stats-card stats-card-warning">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon stats-icon-warning">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Bekleyen Değerlendirme</h6>
+                            <h3 class="mb-0 fw-bold stats-number">@bekleyenDegerlendirme</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 stats-card stats-card-success">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon stats-icon-success">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Tamamlanan Değerlendirme</h6>
+                            <h3 class="mb-0 fw-bold stats-number">@tamamlananDegerlendirme</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 stats-card stats-card-info">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon stats-icon-info">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Bu Ay Yapılan</h6>
+                            <h3 class="mb-0 fw-bold stats-number">@buAyDegerlendirme</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var atama in Model)
+            {
+                var istatistik = okulIstatistikleri?.ContainsKey(atama.OkulId) == true 
+                    ? okulIstatistikleri[atama.OkulId] 
+                    : (toplamDokuman: 0, degerlendirilenDokuman: 0, bekleyenDokuman: 0, yeniAtama: false);
+                
+                var yuzde = istatistik.toplamDokuman > 0 
+                    ? (int)Math.Round((double)istatistik.degerlendirilenDokuman / istatistik.toplamDokuman * 100) 
+                    : 0;
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 okul-kart" style="transition: all 0.3s ease;">
+                        <div class="card-header bg-primary text-white position-relative">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-building me-2"></i>@atama.Okul?.OkulAdi
+                            </h5>
+                            @* Durum Rozetleri *@
+                            <div class="position-absolute top-0 end-0 p-2">
+                                @if (istatistik.yeniAtama)
+                                {
+                                    <span class="badge bg-warning text-dark" title="Yeni atanan okul">
+                                        <i class="bi bi-star-fill me-1"></i>Yeni
+                                    </span>
+                                }
+                                @if (istatistik.bekleyenDokuman > 0)
+                                {
+                                    <span class="badge bg-info" title="Bekleyen değerlendirme var">
+                                        <i class="bi bi-clock me-1"></i>Beklemede
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            @* İlerleme Göstergesi *@
+                            @if (istatistik.toplamDokuman > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">Değerlendirme İlerlemesi</small>
+                                        <strong class="text-primary">@yuzde%</strong>
+                                    </div>
+                                    <div class="progress" style="height: 20px; border-radius: 10px;">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                                             role="progressbar" 
+                                             style="width: @yuzde%" 
+                                             aria-valuenow="@yuzde" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            @if (yuzde > 10)
+                                            {
+                                                <small class="text-white fw-bold">@yuzde%</small>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-check-circle text-success me-1"></i>
+                                            Değerlendirilen: <strong>@istatistik.degerlendirilenDokuman</strong>
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="bi bi-file-text me-1"></i>
+                                            Toplam: <strong>@istatistik.toplamDokuman</strong>
+                                        </small>
+                                    </div>
+                                </div>
+                                <hr />
+                            }
+                            else
+                            {
+                                <div class="alert alert-info mb-3 py-2">
+                                    <small><i class="bi bi-info-circle me-1"></i>Henüz değerlendirilecek doküman bulunmamaktadır.</small>
+                                </div>
+                            }
+
+                            @* Okul Bilgileri *@
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Kurum Kodu:</small>
+                                <strong>@(atama.Okul?.KurumKodu ?? "-")</strong>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted d-block">İlçe:</small>
+                                <strong>@(atama.Okul?.Ilce?.IlceAdi ?? "-")</strong>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Atama Tarihi:</small>
+                                <strong>@atama.AtamaTarihi.ToString("dd.MM.yyyy")</strong>
+                            </div>
+                            
+                            @* Hover'da Gösterilecek Ek Bilgiler *@
+                            <div class="okul-ek-bilgi" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dee2e6;">
+                                @if (!string.IsNullOrEmpty(atama.Aciklama))
+                                {
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Açıklama:</small>
+                                        <p class="mb-0 small">@atama.Aciklama</p>
+                                    </div>
+                                }
+                                @if (istatistik.bekleyenDokuman > 0)
+                                {
+                                    <div class="alert alert-warning mb-0 py-2">
+                                        <small>
+                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                            <strong>@istatistik.bekleyenDokuman</strong> doküman değerlendirme bekliyor.
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <a asp-action="OkulDetay" asp-route-okulId="@atama.OkulId" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-2"></i>Okul Detayları
+                                </a>
+                                <a asp-action="DokumanListesi" asp-route-okulId="@atama.OkulId" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-file-text me-2"></i>Dokümanları İncele
+                                    @if (istatistik.bekleyenDokuman > 0)
+                                    {
+                                        <span class="badge bg-danger ms-2">@istatistik.bekleyenDokuman</span>
+                                    }
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 d-block text-muted mb-3"></i>
+            <h4 class="text-muted">Henüz atanmış okulunuz bulunmamaktadır</h4>
+            <p class="text-muted">Size atanan okullar burada görüntülenecektir.</p>
+        </div>
+    }
+</div>
+
+<style>
+    /* Breadcrumb Stilleri */
+    .breadcrumb {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .breadcrumb-item a {
+        color: #0d6efd;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    
+    .breadcrumb-item a:hover {
+        color: #0a58ca;
+        text-decoration: underline;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        color: #6c757d;
+        padding: 0 0.5rem;
+    }
+
+    /* İstatistik Kartları */
+    .stats-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-left: 4px solid transparent !important;
+        background: #fff;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+    }
+    
+    .stats-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        line-height: 1.2;
+    }
+    
+    /* Primary - Mavi */
+    .stats-card-primary {
+        border-left-color: #0d6efd !important;
+    }
+    .stats-card-primary:hover {
+        background: linear-gradient(to right, rgba(13, 110, 253, 0.02), transparent);
+    }
+    .stats-icon-primary {
+        background: linear-gradient(135deg, #e7f1ff 0%, #cfe2ff 100%);
+        color: #0d6efd;
+    }
+    
+    /* Success - Yeşil */
+    .stats-card-success {
+        border-left-color: #198754 !important;
+    }
+    .stats-card-success:hover {
+        background: linear-gradient(to right, rgba(25, 135, 84, 0.02), transparent);
+    }
+    .stats-icon-success {
+        background: linear-gradient(135deg, #d1e7dd 0%, #a3cfbb 100%);
+        color: #198754;
+    }
+    
+    /* Warning - Sarı */
+    .stats-card-warning {
+        border-left-color: #ffc107 !important;
+    }
+    .stats-card-warning:hover {
+        background: linear-gradient(to right, rgba(255, 193, 7, 0.02), transparent);
+    }
+    .stats-icon-warning {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+        color: #ffc107;
+    }
+    
+    /* Info - Açık Mavi */
+    .stats-card-info {
+        border-left-color: #0dcaf0 !important;
+    }
+    .stats-card-info:hover {
+        background: linear-gradient(to right, rgba(13, 202, 240, 0.02), transparent);
+    }
+    .stats-icon-info {
+        background: linear-gradient(135deg, #cff4fc 0%, #9eeaf9 100%);
+        color: #0dcaf0;
+    }
+
+    /* Okul Kartları */
+    .okul-kart {
+        cursor: pointer;
+        overflow: hidden;
+    }
+    
+    .okul-kart:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .okul-kart .card-header {
+        transition: all 0.3s ease;
+    }
+    
+    .okul-kart:hover .card-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%) !important;
+    }
+    
+    .okul-ek-bilgi {
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .progress-bar {
+        transition: width 0.6s ease;
+    }
+    
+    .badge {
+        animation: pulse 2s infinite;
+    }
+    
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.8;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Hover efekti - Ek bilgileri göster/gizle
+            $('.okul-kart').hover(
+                function() {
+                    $(this).find('.okul-ek-bilgi').slideDown(300);
+                },
+                function() {
+                    $(this).find('.okul-ek-bilgi').slideUp(200);
+                }
+            );
+        });
+    </script>
+}
+

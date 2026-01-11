@@ -1,0 +1,118 @@
+@{
+    ViewData["Title"] = "Şifre Değiştir";
+    Layout = "_AdminLayout";
+    var zorunlu = ViewBag.Zorunlu as bool? ?? false;
+    var mesaj = ViewBag.Mesaj as string;
+    var sifreGereksinimleri = ViewBag.SifreGereksinimleri as string;
+}
+
+<div class="mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-key me-2"></i>Şifre Değiştir
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (zorunlu && !string.IsNullOrEmpty(mesaj))
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>@mesaj
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <!-- Şifre Bilgilendirme Mesajı -->
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Şifre Gereksinimleri:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>En az 8 karakter</li>
+                            <li>En az bir büyük harf (A-Z)</li>
+                            <li>En az bir küçük harf (a-z)</li>
+                        </ul>
+                    </div>
+
+                    @if (sifreGereksinimleri != null)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Hata:</strong>
+                            <pre class="mb-0 mt-2 small">@sifreGereksinimleri</pre>
+                        </div>
+                    }
+
+                    <form asp-action="SifreDegistir" method="post">
+                        @if (!zorunlu)
+                        {
+                            <div class="mb-3">
+                                <label for="mevcutSifre" class="form-label">Mevcut Şifre</label>
+                                <input type="password" class="form-control" id="mevcutSifre" name="mevcutSifre" required>
+                                @if (ViewData.ModelState["mevcutSifre"]?.Errors.Count > 0)
+                                {
+                                    <div class="text-danger small">@ViewData.ModelState["mevcutSifre"].Errors[0].ErrorMessage</div>
+                                }
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="yeniSifre" class="form-label">Yeni Şifre *</label>
+                            <input type="password" class="form-control" id="yeniSifre" name="yeniSifre" required>
+                            @if (ViewData.ModelState["yeniSifre"]?.Errors.Count > 0)
+                            {
+                                <div class="text-danger small">@ViewData.ModelState["yeniSifre"].Errors[0].ErrorMessage</div>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="yeniSifreTekrar" class="form-label">Yeni Şifre Tekrar *</label>
+                            <input type="password" class="form-control" id="yeniSifreTekrar" name="yeniSifreTekrar" required>
+                            @if (ViewData.ModelState["yeniSifreTekrar"]?.Errors.Count > 0)
+                            {
+                                <div class="text-danger small">@ViewData.ModelState["yeniSifreTekrar"].Errors[0].ErrorMessage</div>
+                            }
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Şifreyi Değiştir
+                            </button>
+                            @if (!zorunlu)
+                            {
+                                <a asp-controller="Kullanici" asp-action="Profil" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i>İptal
+                                </a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Şifre eşleşme kontrolü
+        document.getElementById('yeniSifreTekrar').addEventListener('input', function() {
+            const yeniSifre = document.getElementById('yeniSifre').value;
+            const yeniSifreTekrar = this.value;
+            
+            if (yeniSifre !== yeniSifreTekrar && yeniSifreTekrar.length > 0) {
+                this.setCustomValidity('Şifreler eşleşmiyor');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    </script>
+}
+

@@ -1,0 +1,294 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var egitimIhtiyac = ViewBag.EgitimIhtiyac as KYSYonetim.EntityLayer.Entities.OkulEgitimIhtiyac;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulEgitimIhtiyacDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulEgitimIhtiyacDetay>();
+    var isEdit = egitimIhtiyac?.OkulEgitimIhtiyacId > 0;
+    ViewData["Title"] = "Eğitim İhtiyaç - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.EgitimIhtiyac })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Eğitim İhtiyacını Düzenle" : "Yeni Eğitim İhtiyaç Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="EgitimIhtiyac" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="EgitimIhtiyacSave" method="post" id="egitimIhtiyacForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="egitimIhtiyac.OkulEgitimIhtiyacId" value="@(egitimIhtiyac?.OkulEgitimIhtiyacId ?? 0)" />
+                }
+                <input type="hidden" name="egitimIhtiyac.OkulId" value="@(egitimIhtiyac?.OkulId ?? 0)" />
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Hazırlayan</label>
+                        <input type="text" class="form-control" name="egitimIhtiyac.Hazirlayan" value="@(egitimIhtiyac?.Hazirlayan ?? "")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Onaylayan</label>
+                        <input type="text" class="form-control" name="egitimIhtiyac.Onaylayan" value="@(egitimIhtiyac?.Onaylayan ?? "")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Durum</label>
+                        <select class="form-select" name="egitimIhtiyac.Durum">
+                            @if (egitimIhtiyac?.Durum == "Taslak")
+                            {
+                                <option value="Taslak" selected>Taslak</option>
+                            }
+                            else
+                            {
+                                <option value="Taslak">Taslak</option>
+                            }
+                            @if (egitimIhtiyac?.Durum == "Onaylandı")
+                            {
+                                <option value="Onaylandı" selected>Onaylandı</option>
+                            }
+                            else
+                            {
+                                <option value="Onaylandı">Onaylandı</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan eğitim ihtiyaç bilgilerini ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <div id="detayListesi">
+                    @if (detaylar.Any())
+                    {
+                        var detayIndex = 0;
+                        @foreach (var detay in detaylar.OrderBy(d => d.OkulEgitimIhtiyacDetayId))
+                        {
+                            <div class="row mb-3 detayItem align-items-end" data-item-id="@detay.OkulEgitimIhtiyacDetayId">
+                                <div class="col-md-2">
+                                    <label class="form-label">Eğitim Kitlesi <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detayIndex].EgitimKitlesi" value="@detay.EgitimKitlesi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Görev Tanımı</label>
+                                    <input type="text" class="form-control" name="detaylar[@detayIndex].GorevTanimi" value="@detay.GorevTanimi" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Alınacak Eğitim</label>
+                                    <input type="text" class="form-control" name="detaylar[@detayIndex].AlinacakEgitim" value="@detay.AlinacakEgitim" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Eğitim Türü</label>
+                                    <select class="form-select" name="detaylar[@detayIndex].EgitimTuru">
+                                        <option value="">Seçiniz</option>
+                                        @if (detay.EgitimTuru == "İç")
+                                        {
+                                            <option value="İç" selected>İç</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="İç">İç</option>
+                                        }
+                                        @if (detay.EgitimTuru == "Dış")
+                                        {
+                                            <option value="Dış" selected>Dış</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Dış">Dış</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Öncelik</label>
+                                    <select class="form-select" name="detaylar[@detayIndex].Oncelik">
+                                        <option value="">Seçiniz</option>
+                                        @if (detay.Oncelik == "Düşük")
+                                        {
+                                            <option value="Düşük" selected>Düşük</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Düşük">Düşük</option>
+                                        }
+                                        @if (detay.Oncelik == "Orta")
+                                        {
+                                            <option value="Orta" selected>Orta</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Orta">Orta</option>
+                                        }
+                                        @if (detay.Oncelik == "Yüksek")
+                                        {
+                                            <option value="Yüksek" selected>Yüksek</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Yüksek">Yüksek</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Tarih</label>
+                                    <input type="date" class="form-control" name="detaylar[@detayIndex].Tarih" value="@(detay.Tarih?.ToString("yyyy-MM-dd") ?? "")" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Sorumlu Kişi</label>
+                                    <input type="text" class="form-control" name="detaylar[@detayIndex].SorumluKisi" value="@detay.SorumluKisi" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Durum</label>
+                                    <select class="form-select" name="detaylar[@detayIndex].Durum">
+                                        <option value="">Seçiniz</option>
+                                        @if (detay.Durum == "Planlandı")
+                                        {
+                                            <option value="Planlandı" selected>Planlandı</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Planlandı">Planlandı</option>
+                                        }
+                                        @if (detay.Durum == "Devam Ediyor")
+                                        {
+                                            <option value="Devam Ediyor" selected>Devam Ediyor</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Devam Ediyor">Devam Ediyor</option>
+                                        }
+                                        @if (detay.Durum == "Tamamlandı")
+                                        {
+                                            <option value="Tamamlandı" selected>Tamamlandı</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Tamamlandı">Tamamlandı</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                                    <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            detayIndex++;
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="detayEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Kayıt Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="EgitimIhtiyac" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var detayIndex = @(detaylar.Any() ? detaylar.Count : 0);
+
+            // Yeni detay ekle
+            $('#detayEkle').on('click', function () {
+                var detayHtml = `
+                    <div class="row mb-3 detayItem align-items-end" data-item-id="new-${detayIndex}">
+                        <div class="col-md-2">
+                            <label class="form-label">Eğitim Kitlesi <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].EgitimKitlesi" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Görev Tanımı</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].GorevTanimi" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Alınacak Eğitim</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].AlinacakEgitim" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Eğitim Türü</label>
+                            <select class="form-select" name="detaylar[${detayIndex}].EgitimTuru">
+                                <option value="">Seçiniz</option>
+                                <option value="İç">İç</option>
+                                <option value="Dış">Dış</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Öncelik</label>
+                            <select class="form-select" name="detaylar[${detayIndex}].Oncelik">
+                                <option value="">Seçiniz</option>
+                                <option value="Düşük">Düşük</option>
+                                <option value="Orta">Orta</option>
+                                <option value="Yüksek">Yüksek</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Tarih</label>
+                            <input type="date" class="form-control" name="detaylar[${detayIndex}].Tarih" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Sorumlu Kişi</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].SorumluKisi" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Durum</label>
+                            <select class="form-select" name="detaylar[${detayIndex}].Durum">
+                                <option value="">Seçiniz</option>
+                                <option value="Planlandı">Planlandı</option>
+                                <option value="Devam Ediyor">Devam Ediyor</option>
+                                <option value="Tamamlandı">Tamamlandı</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                            <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                $('#detayListesi').append(detayHtml);
+                detayIndex++;
+            });
+
+            // Detay sil
+            $(document).on('click', '.detaySil', function () {
+                if (confirm('Bu kaydı silmek istediğinizden emin misiniz?')) {
+                    $(this).closest('.detayItem').remove();
+                }
+            });
+        });
+    </script>
+}
+

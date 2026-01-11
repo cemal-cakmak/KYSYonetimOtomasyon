@@ -1,0 +1,67 @@
+@model KYSYonetim.DtoLayer.Dtos.Basvuru.BasvuruUpdateDto
+@{
+    ViewData["Title"] = "Başvuru Düzenle";
+    Layout = "_AdminLayout";
+    var okullar = ViewBag.Okullar as List<KYSYonetim.EntityLayer.Entities.Okul>;
+}
+
+<div class="mt-4">
+    <h2>Başvuru Düzenle</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                <input type="hidden" asp-for="BasvuruId" />
+
+                <div class="mb-3">
+                    <label asp-for="OkulId" class="form-label">Okul *</label>
+                    <select asp-for="OkulId" class="form-select">
+                        <option value="">Seçiniz</option>
+                        @if (okullar != null)
+                        {
+                            @foreach (var okul in okullar)
+                            {
+                                <option value="@okul.OkulId">@okul.OkulAdi</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="OkulId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="BasvuruNo" class="form-label">Başvuru No</label>
+                    <input asp-for="BasvuruNo" class="form-control" />
+                    <span asp-validation-for="BasvuruNo" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Durum" class="form-label">Durum</label>
+                    <select asp-for="Durum" class="form-select">
+                        <option value="Beklemede">Beklemede</option>
+                        <option value="Onaylandı">Onaylandı</option>
+                        <option value="Reddedildi">Reddedildi</option>
+                    </select>
+                    <span asp-validation-for="Durum" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Notlar" class="form-label">Notlar</label>
+                    <textarea asp-for="Notlar" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Notlar" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

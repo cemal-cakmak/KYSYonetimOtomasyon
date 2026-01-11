@@ -1,0 +1,128 @@
+@model KYSYonetim.EntityLayer.Entities.Okul
+@{
+    ViewData["Title"] = "İç Tetkik Görevlisi Atama";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var gorevliler = ViewBag.Gorevliler as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi>();
+    var mevcutAtama = ViewBag.MevcutAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">İç Tetkik Görevlisi Atama</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="Detail" asp-route-id="@okul?.OkulId" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-check me-2"></i>Görevli Seçimi</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="IcTetkikGorevlisiAtama" method="post" id="atamaForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="okulId" value="@okul?.OkulId" />
+
+                        @if (mevcutAtama != null)
+                        {
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Mevcut Atama:</strong> @($"{mevcutAtama.IcTetkikGorevlisi?.Ad} {mevcutAtama.IcTetkikGorevlisi?.Soyad}")
+                                <br />
+                                <small>Yeni bir görevli seçerseniz, mevcut atama sonlandırılacak ve yeni atama oluşturulacaktır.</small>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="icTetkikGorevlisiId" class="form-label">İç Tetkik Görevlisi *</label>
+                            <select name="icTetkikGorevlisiId" id="icTetkikGorevlisiId" class="form-select" required>
+                                <option value="">Görevli Seçiniz</option>
+                                @foreach (var gorevlisi in gorevliler)
+                                {
+                                    var secili = mevcutAtama != null && mevcutAtama.IcTetkikGorevlisiId == gorevlisi.IcTetkikGorevlisiId;
+                                    if (secili)
+                                    {
+                                        <option value="@gorevlisi.IcTetkikGorevlisiId" selected>
+                                            @($"{gorevlisi.Ad} {gorevlisi.Soyad}") 
+                                            @if (gorevlisi.IcTetkikGorevlisiBelgeler != null && gorevlisi.IcTetkikGorevlisiBelgeler.Any())
+                                            {
+                                                <text> - @gorevlisi.IcTetkikGorevlisiBelgeler.Count belge</text>
+                                            }
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@gorevlisi.IcTetkikGorevlisiId">
+                                            @($"{gorevlisi.Ad} {gorevlisi.Soyad}") 
+                                            @if (gorevlisi.IcTetkikGorevlisiBelgeler != null && gorevlisi.IcTetkikGorevlisiBelgeler.Any())
+                                            {
+                                                <text> - @gorevlisi.IcTetkikGorevlisiBelgeler.Count belge</text>
+                                            }
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <small class="form-text text-muted">Bu okula atanacak iç tetkik görevlisini seçiniz</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bitisTarihi" class="form-label">Bitiş Tarihi (Opsiyonel)</label>
+                            <input type="date" name="bitisTarihi" id="bitisTarihi" class="form-control" value="@(mevcutAtama?.BitisTarihi?.ToString("yyyy-MM-dd") ?? "")" />
+                            <small class="form-text text-muted">Atamanın bitiş tarihini belirleyebilirsiniz. Boş bırakılırsa süresiz olur.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="aciklama" class="form-label">Açıklama</label>
+                            <textarea name="aciklama" id="aciklama" class="form-control" rows="3" placeholder="Atama ile ilgili açıklama giriniz">@(mevcutAtama?.Aciklama ?? "")</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Detail" asp-route-id="@okul?.OkulId" class="btn btn-secondary">İptal</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Bilgilendirme</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small">
+                        <strong>İç Tetkik Görevlisi:</strong> Okulun dokümanlarını değerlendirmek ve iç tetkik yapmakla görevlidir.
+                    </p>
+                    <p class="small">
+                        <strong>Atama:</strong> Bir okula sadece bir aktif iç tetkik görevlisi atanabilir.
+                    </p>
+                    <p class="small">
+                        <strong>Değiştirme:</strong> Yeni bir görevli atandığında, mevcut atama otomatik olarak sonlandırılır.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Görevli seçildiğinde belgelerini göster (opsiyonel - gelecekte eklenebilir)
+            $('#icTetkikGorevlisiId').on('change', function() {
+                var gorevlisiId = $(this).val();
+                // Burada AJAX ile görevli bilgilerini getirebilirsiniz
+            });
+        });
+    </script>
+}
+

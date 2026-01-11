@@ -1,0 +1,55 @@
+@model KYSYonetim.EntityLayer.Entities.MenuAciklama
+@{
+    ViewData["Title"] = "Açıklama Önizleme";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-eye me-2"></i>Açıklama Önizleme
+            </h2>
+            <small class="text-muted">Okul Yetkilisi görünümü</small>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">@Model.MenuAdi - Önizleme</h5>
+            </div>
+            <div class="card-body">
+                @await Component.InvokeAsync("MenuAciklama", new { menuKey = Model.MenuKey })
+                
+                <hr>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Menü Key:</strong> @Model.MenuKey<br>
+                        <strong>Ana Menü:</strong> @Model.AnaMenuAdi<br>
+                        <strong>Durum:</strong> 
+                        @if (Model.AktifMi)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Pasif</span>
+                        }
+                    </small>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>Açıklama bulunamadı.
+        </div>
+    }
+</div>
+

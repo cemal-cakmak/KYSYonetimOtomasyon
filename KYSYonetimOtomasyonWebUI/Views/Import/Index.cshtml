@@ -1,0 +1,177 @@
+@{
+    ViewData["Title"] = "Toplu İçe Aktar";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <h2>
+        <i class="bi bi-upload me-2"></i>Toplu İçe Aktar
+    </h2>
+    <hr />
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@Html.Raw(TempData["SuccessMessage"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@Html.Raw(TempData["WarningMessage"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@Html.Raw(TempData["ErrorMessage"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ImportErrors"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <h6><i class="bi bi-info-circle me-2"></i>Hata Detayları:</h6>
+            <div class="small">@Html.Raw(TempData["ImportErrors"])</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-building me-2"></i>Okul İçe Aktar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="ImportOkullar" method="post" enctype="multipart/form-data" id="importForm">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Excel Dosyası Seçiniz</label>
+                            <div class="drop-zone border border-2 border-dashed rounded p-5 text-center" id="dropZone" style="cursor: pointer; transition: all 0.3s;">
+                                <i class="bi bi-cloud-upload fs-1 text-muted d-block mb-2"></i>
+                                <p class="mb-2">Dosyayı buraya sürükleyip bırakın veya</p>
+                                <input type="file" class="form-control d-none" id="file" name="file" accept=".xlsx,.xls" required />
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('file').click()">
+                                    <i class="bi bi-folder2-open me-2"></i>Dosya Seç
+                                </button>
+                                <div id="fileName" class="mt-2 text-muted small"></div>
+                            </div>
+                            <small class="form-text text-muted mt-2">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Sadece .xlsx veya .xls formatında Excel dosyaları yüklenebilir.
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-upload me-2"></i>Yükle ve İçe Aktar
+                            </button>
+                            <a asp-action="DownloadOkulTemplate" class="btn btn-outline-secondary">
+                                <i class="bi bi-download me-2"></i>Şablon İndir
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Bilgilendirme
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>Excel Formatı:</h6>
+                    <ul class="small">
+                        <li>İlk satır başlık satırıdır</li>
+                        <li>ID kolonu boş bırakılmalıdır (otomatik oluşturulur)</li>
+                        <li>İlçe adı mevcut ilçelerden biri olmalıdır</li>
+                        <li>Durum: "Aktif" veya "Pasif" olmalıdır</li>
+                    </ul>
+                    <hr />
+                    <h6>Gerekli Kolonlar:</h6>
+                    <ol class="small">
+                        <li>ID (boş)</li>
+                        <li>Okul Adı *</li>
+                        <li>Kurum Kodu</li>
+                        <li>İlçe</li>
+                        <li>Adres</li>
+                        <li>Telefon</li>
+                        <li>Email</li>
+                        <li>Çalışan Sayısı</li>
+                        <li>Müdür Adı</li>
+                        <li>Müdür Soyadı</li>
+                        <li>Durum (Aktif/Pasif)</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('file');
+        const fileName = document.getElementById('fileName');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('border-primary', 'bg-light');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('border-primary', 'bg-light');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateFileName(files[0].name);
+            }
+        }
+
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                updateFileName(this.files[0].name);
+            }
+        });
+
+        function updateFileName(name) {
+            fileName.textContent = 'Seçilen dosya: ' + name;
+            fileName.classList.remove('d-none');
+        }
+
+        // Form submit
+        document.getElementById('importForm').addEventListener('submit', function() {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Yükleniyor...';
+        });
+    </script>
+}
+

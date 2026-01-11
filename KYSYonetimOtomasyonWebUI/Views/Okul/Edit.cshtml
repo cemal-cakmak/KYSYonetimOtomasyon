@@ -1,0 +1,118 @@
+@model KYSYonetim.DtoLayer.Dtos.Okul.OkulUpdateDto
+@{
+    ViewData["Title"] = "Okul Düzenle";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <h2>Okul Düzenle</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                <input type="hidden" asp-for="OkulId" />
+
+                <div class="mb-3">
+                    <label asp-for="OkulAdi" class="form-label">Okul Adı *</label>
+                    <input asp-for="OkulAdi" class="form-control" />
+                    <span asp-validation-for="OkulAdi" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="KurumKodu" class="form-label">Kurum Kodu</label>
+                        <input asp-for="KurumKodu" class="form-control" />
+                        <span asp-validation-for="KurumKodu" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IlceId" class="form-label">İlçe</label>
+                        <select asp-for="IlceId" class="form-select">
+                            <option value="">İlçe Seçiniz</option>
+                            @foreach (var ilce in ViewBag.Ilceler as List<KYSYonetim.EntityLayer.Entities.Ilce> ?? new List<KYSYonetim.EntityLayer.Entities.Ilce>())
+                            {
+                                @if (Model.IlceId == ilce.IlceId)
+                                {
+                                    <option value="@ilce.IlceId" selected>@ilce.IlceAdi</option>
+                                }
+                                else
+                                {
+                                    <option value="@ilce.IlceId">@ilce.IlceAdi</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="IlceId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Adres" class="form-label">Adres</label>
+                    <textarea asp-for="Adres" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Adres" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Telefon" class="form-label">Telefon</label>
+                        <input asp-for="Telefon" class="form-control" />
+                        <span asp-validation-for="Telefon" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CalisanSayisi" class="form-label">Çalışan Sayısı</label>
+                        <input asp-for="CalisanSayisi" type="number" class="form-control" />
+                        <span asp-validation-for="CalisanSayisi" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MudurAdi" class="form-label">Müdür Adı</label>
+                        <input asp-for="MudurAdi" class="form-control" />
+                        <span asp-validation-for="MudurAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MudurSoyadi" class="form-label">Müdür Soyadı</label>
+                        <input asp-for="MudurSoyadi" class="form-control" />
+                        <span asp-validation-for="MudurSoyadi" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="KysTemsilcisi" class="form-label">KYS Temsilcisi</label>
+                    <input asp-for="KysTemsilcisi" class="form-control" placeholder="KYS Temsilcisi adı ve soyadı" />
+                    <span asp-validation-for="KysTemsilcisi" class="text-danger"></span>
+                    <small class="form-text text-muted">Bu okul için oluşturulan tüm dokümanların PDF alt antetinde görünecek KYS Temsilcisi adı</small>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input asp-for="Durum" class="form-check-input" type="checkbox" />
+                        <label asp-for="Durum" class="form-check-label">Aktif</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

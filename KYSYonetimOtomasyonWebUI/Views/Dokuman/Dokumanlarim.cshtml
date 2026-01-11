@@ -1,0 +1,278 @@
+@model List<KYSYonetim.EntityLayer.Entities.Dokuman>
+@{
+    ViewData["Title"] = $"Madde {ViewBag.Madde} - Dokümanlar";
+    Layout = "_AdminLayout";
+    var dokumanlar = ViewBag.Dokumanlar as List<KYSYonetim.EntityLayer.Entities.Dokuman> ?? new List<KYSYonetim.EntityLayer.Entities.Dokuman>();
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var madde = ViewBag.Madde as int? ?? 4;
+}
+<style>
+    .table td:last-child {
+        white-space: nowrap;
+        width: 150px;
+        min-width: 150px;
+    }
+    .table td:last-child .d-flex {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+    }
+</style>
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle me-2"></i>@TempData["InfoMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-files me-2"></i>@(madde == 0 ? "Diğer Dokümanlar" : $"Madde {madde} - Dokümanlar")
+            </h2>
+            @if (okul != null)
+            {
+                <small class="text-muted">@okul.OkulAdi</small>
+            }
+        </div>
+    </div>
+
+    @if (dokumanlar.Any())
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" style="table-layout: auto;">
+                        <thead>
+                            <tr>
+                                <th>Doküman Adı</th>
+                                <th>Doküman Tipi</th>
+                                <th>Durum</th>
+                                <th>Oluşturma Tarihi</th>
+                                <th style="width: 150px; min-width: 150px;">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var dokuman in dokumanlar)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@dokuman.DokumanAdi</strong>
+                                        @if (!string.IsNullOrEmpty(dokuman.DokumanNo))
+                                        {
+                                            <br /><small class="text-muted">No: @dokuman.DokumanNo</small>
+                                        }
+                                    </td>
+                                    <td>@(dokuman.DokumanTipi?.TipAdi ?? "Bilinmiyor")</td>
+                                    <td>
+                                        @if (dokuman.Durum == "Taslak")
+                                        {
+                                            <span class="badge bg-secondary">Taslak</span>
+                                        }
+                                        else if (dokuman.Durum == "Onay Bekliyor")
+                                        {
+                                            <span class="badge bg-warning">Onay Bekliyor</span>
+                                        }
+                                        else if (dokuman.Durum == "Onaylandi")
+                                        {
+                                            <span class="badge bg-success">Onaylandı</span>
+                                        }
+                                        else if (dokuman.Durum == "Reddedildi")
+                                        {
+                                            <span class="badge bg-danger">Reddedildi</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@dokuman.Durum</span>
+                                        }
+                                    </td>
+                                    <td>@dokuman.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        @{
+                                            var rol = ViewBag.Rol as string ?? "";
+                                        }
+                                        @if (rol == "Admin")
+                                        {
+                                            @* Tüm dokümanlar için aynı butonlar: Görüntüle, Sil *@
+                                            <a asp-action="Details" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-info">
+                                                <i class="bi bi-eye me-1"></i>Görüntüle
+                                            </a>
+                                            @if (dokuman.Durum == "Taslak" || dokuman.Durum == "Reddedildi")
+                                            {
+                                                <button type="button" class="btn btn-sm btn-danger" onclick="sil(@dokuman.DokumanId, '@dokuman.DokumanAdi')">
+                                                    <i class="bi bi-trash me-1"></i>Sil
+                                                </button>
+                                            }
+                                            @* Onay Bekliyor durumunda Details sayfasında Onayla/Reddet butonları olacak *@
+                                        }
+                                        else if (rol == "OkulYetkilisi")
+                                        {
+                                            @* Tüm dokümanlar için aynı butonlar: Görüntüle, PDF, Sil *@
+                                            <div class="d-flex gap-1" style="flex-wrap: nowrap;">
+                                                <a asp-action="Details" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-info" title="Görüntüle">
+                                                    <i class="bi bi-eye"></i> Görüntüle
+                                                </a>
+                                                <a asp-action="DownloadPdf" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-danger" title="PDF İndir">
+                                                    <i class="bi bi-file-earmark-pdf"></i>
+                                                </a>
+                                                @if (dokuman.Durum == "Taslak" || dokuman.Durum == "Reddedildi")
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-danger" onclick="sil(@dokuman.DokumanId, '@dokuman.DokumanAdi')" title="Sil">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            @{
+                var rol = ViewBag.Rol as string ?? "";
+            }
+            @if (rol == "Admin")
+            {
+                <text>Bu madde için henüz onaya sunulmuş doküman bulunmamaktadır.</text>
+            }
+            else
+            {
+                <text>Bu madde için henüz doküman bulunmamaktadır.</text>
+            }
+        </div>
+    }
+</div>
+
+<!-- Onay Modal -->
+<div class="modal fade" id="onayModal" tabindex="-1" aria-labelledby="onayModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="onayModalLabel">Dokümanı Onayla</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="onayForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="onayDokumanId" name="dokumanId" />
+                    <p>Bu dokümanı onaylamak istediğinize emin misiniz?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-success">Onayla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Red Modal -->
+<div class="modal fade" id="redModal" tabindex="-1" aria-labelledby="redModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="redModalLabel">Dokümanı Reddet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="redForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="redDokumanId" name="dokumanId" />
+                    <div class="mb-3">
+                        <label for="redNedeni" class="form-label">Red Nedeni <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="redNedeni" name="aciklama" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-danger">Reddet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Sil Modal -->
+<div class="modal fade" id="silModal" tabindex="-1" aria-labelledby="silModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="silModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Dokümanı Sil
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="silForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="silDokumanId" name="id" />
+                    <p>Bu dokümanı silmek istediğinize emin misiniz?</p>
+                    <p class="fw-bold" id="silDokumanAdi"></p>
+                    <p class="text-danger"><small><i class="bi bi-info-circle me-1"></i>Bu işlem geri alınamaz!</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Sil
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function onayla(dokumanId) {
+            document.getElementById('onayDokumanId').value = dokumanId;
+            document.getElementById('onayForm').action = '@Url.Action("Onayla", "Dokuman")';
+            var modal = new bootstrap.Modal(document.getElementById('onayModal'));
+            modal.show();
+        }
+
+        function reddet(dokumanId) {
+            document.getElementById('redDokumanId').value = dokumanId;
+            document.getElementById('redForm').action = '@Url.Action("Reddet", "Dokuman")';
+            var modal = new bootstrap.Modal(document.getElementById('redModal'));
+            modal.show();
+        }
+
+        function sil(dokumanId, dokumanAdi) {
+            document.getElementById('silDokumanId').value = dokumanId;
+            document.getElementById('silDokumanAdi').textContent = dokumanAdi;
+            document.getElementById('silForm').action = '@Url.Action("Delete", "Dokuman")';
+            
+            var modalElement = document.getElementById('silModal');
+            
+            // Modal'ı body'ye taşı (eğer wrapper içindeyse)
+            if (modalElement && modalElement.parentElement && !modalElement.parentElement.isSameNode(document.body)) {
+                document.body.appendChild(modalElement);
+            }
+            
+            var modal = new bootstrap.Modal(modalElement);
+            modal.show();
+        }
+    </script>
+}
+

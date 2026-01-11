@@ -1,0 +1,562 @@
+@model KYSYonetim.EntityLayer.Entities.Dokuman
+@{
+    var dokumanTipleri = ViewBag.DokumanTipleri as List<KYSYonetim.EntityLayer.Entities.DokumanTipi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanTipi>();
+    var tumDokumanTipleri = ViewBag.TumDokumanTipleri as List<KYSYonetim.EntityLayer.Entities.DokumanTipi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanTipi>();
+    var otomatikAlanlar = ViewBag.OtomatikAlanlar as Dictionary<string, string> ?? new Dictionary<string, string>();
+    var otomatikAlan = ViewBag.OtomatikAlan as KYSYonetim.EntityLayer.Entities.OtomatikAlan;
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var dokumanTipi = ViewBag.DokumanTipi as KYSYonetim.EntityLayer.Entities.DokumanTipi;
+    var isProsedurler = ViewBag.IsProsedurler as bool? ?? false;
+    var seciliMadde = ViewBag.SeciliMadde as int?;
+    var showMaddeVeTipSecimi = ViewBag.ShowMaddeVeTipSecimi as bool? ?? true; // Varsayılan olarak görünür
+    
+    // Başlık dinamik olacak: DKM.01 El Kitabı Oluştur, PR.01 Doküman ve Kayıtların Kontrolü Prosedürü Oluştur, vs.
+    var baslik = "Yeni Doküman Oluştur";
+    if (isProsedurler)
+    {
+        baslik = "Yeni Prosedür Oluştur";
+    }
+    else if (dokumanTipi != null)
+    {
+        // Aciklama'da "DKM.01 El Kitabı" veya "PR.01 Doküman ve Kayıtların Kontrolü Prosedürü" formatında bilgi var, onu kullan
+        if (!string.IsNullOrEmpty(dokumanTipi.Aciklama) && (dokumanTipi.Aciklama.StartsWith("DKM.") || dokumanTipi.Aciklama.StartsWith("PR.")))
+        {
+            baslik = $"{dokumanTipi.Aciklama} Oluştur";
+        }
+        else
+        {
+            baslik = $"{dokumanTipi.TipAdi} Oluştur";
+        }
+    }
+    ViewData["Title"] = baslik;
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@baslik</h2>
+            <small class="text-muted">@(okul?.OkulAdi ?? "Okul") için @(isProsedurler ? "yeni prosedür" : "yeni doküman") oluşturun</small>
+            @{
+                var sablon = ViewBag.Sablon as KYSYonetim.EntityLayer.Entities.DokumanSablon;
+                if (sablon != null)
+                {
+                    <div class="alert alert-info mt-2 mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Şablondan oluşturuluyor:</strong> @sablon.SablonAdi
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="dokumanForm" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="OkulId" />
+        <input type="hidden" asp-for="DokumanTipiId" id="dokumanTipiIdHidden" />
+        <input type="hidden" id="selectedMadde" name="madde" value="@(seciliMadde?.ToString() ?? "")" />
+
+        <!-- Antet Bölümü -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Antet Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row border p-3" style="border: 1px solid #dee2e6 !important;">
+                    <!-- Sol: Logo -->
+                    <div class="col-md-2 text-center border-end" style="min-height: 150px; display: flex; align-items: center; justify-content: center;">
+                        @if (!string.IsNullOrEmpty(otomatikAlan?.LogoYolu))
+                        {
+                            <img src="@otomatikAlan.LogoYolu" alt="Logo" style="max-width: 100%; max-height: 150px; object-fit: contain;" />
+                        }
+                        else
+                        {
+                            <small class="text-muted">Logo yok</small>
+                        }
+                    </div>
+                    
+                    <!-- Orta: Kaymakamlık, Okul Adı, Doküman Adı -->
+                    <div class="col-md-6 border-end px-3">
+                        <div class="text-center mb-2">
+                            <strong>@(otomatikAlan?.Kaymakamlik ?? "KAYMAKAMLIĞI")</strong>
+                        </div>
+                        <div class="text-center mb-2">
+                            <strong>@(otomatikAlan?.OkulAdi ?? okul?.OkulAdi ?? "Okul Adı")</strong>
+                        </div>
+                        <div class="text-center">
+                            <label asp-for="DokumanAdi" class="form-label small">@(isProsedurler ? "Prosedür Adı" : "Doküman Adı") <span class="text-danger">*</span></label>
+                            <input asp-for="DokumanAdi" class="form-control form-control-sm" placeholder="@(isProsedurler ? "Prosedür adı" : "Doküman adı")" required />
+                            <span asp-validation-for="DokumanAdi" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Sağ: Doküman Bilgileri -->
+                    <div class="col-md-4 px-3">
+                        <div class="mb-2">
+                            <label asp-for="DokumanNo" class="form-label small mb-0">@(isProsedurler ? "Prosedür No:" : "Doküman No:")</label>
+                            <input asp-for="DokumanNo" class="form-control form-control-sm" placeholder="@(isProsedurler ? "Prosedür numarası" : "Doküman numarası")" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="YayinNo" class="form-label small mb-0">Yayın No:</label>
+                            <input asp-for="YayinNo" class="form-control form-control-sm" placeholder="Yayın numarası" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="YayinTarihi" class="form-label small mb-0">Yayın Tarihi:</label>
+                            <input asp-for="YayinTarihi" type="date" class="form-control form-control-sm" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="RevizyonTarihi" class="form-label small mb-0">Revizyon Tarihi:</label>
+                            <input asp-for="RevizyonTarihi" type="date" class="form-control form-control-sm" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="RevizyonSayisi" class="form-label small mb-0">Revizyon Sayısı:</label>
+                            <input asp-for="RevizyonSayisi" class="form-control form-control-sm" placeholder="Örn: 1, 2, 3" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="KurumKodu" class="form-label small mb-0">Kurum Kodu:</label>
+                            <input asp-for="KurumKodu" class="form-control form-control-sm" value="@(otomatikAlan?.KurumKodu ?? "")" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <hr class="my-4" />
+        <h5 class="mb-3">@(isProsedurler ? "Prosedür İçeriği" : "Doküman İçeriği")</h5>
+        
+        @if (dokumanTipi != null && (dokumanTipi.TipAdi == "El Kitabı" || dokumanTipi.TipAdi == "Briffing Dosyası"))
+        {
+            <!-- El Kitabı ve Briffing Dosyası için dosya yükleme -->
+            <div class="mb-3">
+                <label for="dosyaYukle" class="form-label">Dosya Yükle <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" id="dosyaYukle" name="dosyaYukle" accept=".pdf,.doc,.docx" required />
+                <small class="form-text text-muted">PDF, DOC veya DOCX formatında dosya yükleyebilirsiniz. Maksimum dosya boyutu: 50 MB</small>
+                <div id="dosyaBilgisi" class="mt-2"></div>
+            </div>
+            <input type="hidden" asp-for="Icerik" value="[DOSYA_YUKLENDI]" />
+        }
+        else
+        {
+            <!-- Diğer doküman tipleri için metin editörü -->
+            <div class="card mb-4">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">İçerik</h5>
+                    <button type="button" class="btn btn-sm btn-primary" id="sablonGetirBtn" style="box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <i class="bi bi-file-earmark-text me-2"></i>Örnek Şablonu Getir
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Kullanılabilir Placeholder'lar:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach (var alan in otomatikAlanlar.Keys)
+                            {
+                                <li><code>@alan</code> → @(otomatikAlanlar[alan] ?? "Değer yok")</li>
+                            }
+                        </ul>
+                    </div>
+                    <textarea asp-for="Icerik" name="Icerik" id="icerikEditor" class="form-control">@Model.Icerik</textarea>
+                    <span asp-validation-for="Icerik" class="text-danger"></span>
+                    <small class="form-text text-muted">İçerikte {OkulAdi}, {MudurAdi}, {Tarih} gibi placeholder'ları kullanabilirsiniz. Bu değerler otomatik olarak değiştirilecektir. Tablo eklemek için toolbar'daki "Tablo Ekle" butonunu veya toolbar'daki tablo ikonunu kullanabilirsiniz.</small>
+                    <div class="alert alert-info mt-2">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Alt Antet Bilgileri:</strong> PDF'in alt antetinde görünecek KYS Temsilcisi ve Okul Müdürü bilgileri okul tanımından otomatik olarak alınacaktır. Bu bilgileri okul düzenleme sayfasından değiştirebilirsiniz.
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Tablo Ekleme Modal -->
+        <div class="modal fade" id="tabloEkleModal" tabindex="-1" aria-labelledby="tabloEkleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="tabloEkleModalLabel">
+                            <i class="bi bi-table me-2"></i>Tablo Ekle
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info mb-3">
+                            <small><i class="bi bi-info-circle me-1"></i>Summernote'un toolbar'ında tablo ikonu da var. İsterseniz oradan da tablo ekleyebilirsiniz.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tabloSatirSayisi" class="form-label">Satır Sayısı</label>
+                            <input type="number" class="form-control" id="tabloSatirSayisi" min="1" max="20" value="3">
+                        </div>
+                        <div class="mb-3">
+                            <label for="tabloSutunSayisi" class="form-label">Sütun Sayısı</label>
+                            <input type="number" class="form-control" id="tabloSutunSayisi" min="1" max="10" value="3">
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tabloBaslikSatiri" checked>
+                                <label class="form-check-label" for="tabloBaslikSatiri">
+                                    Başlık satırı ekle
+                                </label>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mb-0">
+                            <small><i class="bi bi-info-circle me-1"></i>Tablo eklendikten sonra içeriğini düzenleyebilirsiniz.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                        <button type="button" class="btn btn-primary" id="tabloEkleBtn">
+                            <i class="bi bi-check-lg me-2"></i>Tablo Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Kaydet
+            </button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>İptal
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Tüm doküman tiplerini JavaScript'e aktar
+        var tumDokumanTipleri = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(tumDokumanTipleri.Select(dt => new { dt.DokumanTipiId, dt.TipAdi })));
+    </script>
+    
+    <!-- Summernote CSS (Bootstrap 4 versiyonu - Bootstrap 5 ile daha uyumlu) -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
+    
+    <!-- Summernote JS (jQuery'den sonra yüklenmeli) -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.js"></script>
+    
+    <!-- Summernote Türkçe dil dosyası -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-tr-TR.min.js"></script>
+    
+    <!-- Summernote Bootstrap 5 Uyumluluk CSS -->
+    <link href="~/css/summernote-fix.css" rel="stylesheet" asp-append-version="true" />
+    
+    <script>
+        $(document).ready(function () {
+            var isDosyaYukleme = @((dokumanTipi != null && (dokumanTipi.TipAdi == "El Kitabı" || dokumanTipi.TipAdi == "Briffing Dosyası")) ? "true" : "false");
+            
+            if (isDosyaYukleme) {
+                // Dosya yükleme kontrolü (El Kitabı için)
+                $('#dosyaYukle').on('change', function() {
+                    var dosya = this.files[0];
+                    if (dosya) {
+                        var dosyaBoyutu = (dosya.size / 1024 / 1024).toFixed(2); // MB
+                        var dosyaAdi = dosya.name;
+                        var dosyaTipi = dosya.type;
+                        
+                        if (dosya.size > 50 * 1024 * 1024) { // 50 MB
+                            alert('Dosya boyutu 50 MB\'dan büyük olamaz!');
+                            $(this).val('');
+                            $('#dosyaBilgisi').html('');
+                            return;
+                        }
+                        
+                        var bilgiHtml = '<div class="alert alert-info">' +
+                            '<i class="bi bi-file-earmark me-2"></i>' +
+                            '<strong>Seçilen dosya:</strong> ' + dosyaAdi + ' (' + dosyaBoyutu + ' MB)' +
+                            '</div>';
+                        $('#dosyaBilgisi').html(bilgiHtml);
+                    } else {
+                        $('#dosyaBilgisi').html('');
+                    }
+                });
+            } else {
+                // Summernote Editor'ı başlat
+                $('#icerikEditor').summernote({
+                height: 400,
+                lang: 'tr-TR',
+                focus: true,
+                disableDragAndDrop: false,
+                dialogsInBody: true,
+                dialogsFade: false,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                popover: {
+                    image: [
+                        ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                        ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                        ['remove', ['removeMedia']]
+                    ],
+                    link: [
+                        ['link', ['linkDialogShow', 'unlink']]
+                    ],
+                    table: [
+                        ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                        ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                    ]
+                },
+                placeholder: '@(isProsedurler ? "Prosedür içeriğini buraya yazın. Placeholder\'ları kullanabilirsiniz (örn: {OkulAdi}, {MudurAdi}, {Tarih})" : "Doküman içeriğini buraya yazın. Placeholder\'ları kullanabilirsiniz (örn: {OkulAdi}, {MudurAdi}, {Tarih})")'
+            });
+            
+            console.log('Summernote başlatıldı');
+            
+            // Bootstrap 5'in Summernote toolbar butonlarına müdahale etmesini engelle
+            setTimeout(function() {
+                var $toolbar = $('.note-toolbar');
+                if ($toolbar.length > 0) {
+                    console.log('Toolbar bulundu, buton sayısı:', $toolbar.find('button').length);
+                    
+                    // Bootstrap 5 dropdown'larını devre dışı bırak (Summernote kendi dropdown'ını kullanıyor)
+                    $toolbar.find('[data-bs-toggle="dropdown"]').each(function() {
+                        $(this).off('click.bs.dropdown');
+                        $(this).removeAttr('data-bs-toggle');
+                    });
+                    
+                    // Tüm butonlarda pointer-events'i aktif et
+                    $toolbar.find('button, .note-btn').css({
+                        'pointer-events': 'auto',
+                        'cursor': 'pointer'
+                    });
+                    
+                    // Click event'lerini doğrudan ekle
+                    $toolbar.find('button, .note-btn').on('click', function(e) {
+                        e.stopPropagation();
+                        var $btn = $(this);
+                        console.log('Buton tıklandı:', $btn.attr('data-original-title') || $btn.attr('title') || $btn.text());
+                        
+                        // Eğer dropdown butonu ise, Summernote'un kendi handler'ını çalıştır
+                        if ($btn.hasClass('dropdown-toggle') || $btn.parent().hasClass('note-btn-group')) {
+                            // Summernote'un kendi dropdown handler'ını tetikle
+                            var $group = $btn.closest('.note-btn-group');
+                            if ($group.length) {
+                                $group.toggleClass('open');
+                            }
+                        }
+                    });
+                } else {
+                    console.error('Toolbar bulunamadı!');
+                }
+            }, 1000);
+
+                // Tablo ekle butonu event listener
+                var tabloEkleBtn = document.getElementById('tabloEkleBtn');
+                if (tabloEkleBtn) {
+                    tabloEkleBtn.addEventListener('click', function() {
+                        var satirSayisi = parseInt(document.getElementById('tabloSatirSayisi').value) || 3;
+                        var sutunSayisi = parseInt(document.getElementById('tabloSutunSayisi').value) || 3;
+                        var hasHeader = document.getElementById('tabloBaslikSatiri').checked;
+
+                        // Tablo HTML'ini oluştur
+                        var table = '<table class="table table-bordered">';
+                        
+                        if (hasHeader) {
+                            table += '<thead><tr>';
+                            for (var c = 0; c < sutunSayisi; c++) {
+                                table += '<th>Başlık ' + (c + 1) + '</th>';
+                            }
+                            table += '</tr></thead>';
+                        }
+                        
+                        table += '<tbody>';
+                        for (var r = 0; r < satirSayisi; r++) {
+                            table += '<tr>';
+                            for (var c = 0; c < sutunSayisi; c++) {
+                                table += '<td>Hücre ' + (r + 1) + ',' + (c + 1) + '</td>';
+                            }
+                            table += '</tr>';
+                        }
+                        table += '</tbody></table>';
+
+                        // Tabloyu editor'a ekle
+                        $('#icerikEditor').summernote('pasteHTML', table);
+
+                        // Modal'ı kapat
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('tabloEkleModal'));
+                        if (modal) {
+                            modal.hide();
+                        }
+                    });
+                }
+
+                // Form submit edildiğinde Summernote içeriğini textarea'ya aktar
+                $('#dokumanForm').on('submit', function (e) {
+                    // Summernote otomatik olarak textarea'yı güncelliyor, ekstra işlem gerekmiyor
+                    var content = $('#icerikEditor').summernote('code');
+                    console.log('Form submit - İçerik uzunluğu:', content.length);
+                });
+
+                // Şablon Getir butonu event listener
+                var sablonGetirBtn = document.getElementById('sablonGetirBtn');
+                console.log('sablonGetirBtn kontrolü:', sablonGetirBtn);
+                if (sablonGetirBtn) {
+                    console.log('Buton bulundu, event listener ekleniyor...');
+                    sablonGetirBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log('Buton tıklandı!');
+                        var dokumanTipiId = @(ViewBag.DokumanTipiId ?? 0);
+                        console.log('Şablon Getir butonu tıklandı. DokumanTipiId:', dokumanTipiId);
+                        
+                        // Eğer dokumanTipiId yoksa, model'den almayı dene
+                        if (dokumanTipiId === 0) {
+                            var hiddenDokumanTipiId = document.querySelector('input[name="DokumanTipiId"]');
+                            if (hiddenDokumanTipiId && hiddenDokumanTipiId.value) {
+                                dokumanTipiId = parseInt(hiddenDokumanTipiId.value) || 0;
+                                console.log('Hidden input\'dan alınan DokumanTipiId:', dokumanTipiId);
+                            }
+                        }
+                        
+                        if (dokumanTipiId === 0) {
+                            console.error('DokumanTipiId bulunamadı!');
+                            showToast('Doküman tipi bulunamadı. Lütfen doküman tipini seçin.', 'error');
+                            return;
+                        }
+
+                        // Loading state
+                        setButtonLoading(sablonGetirBtn, 'Yükleniyor...');
+                        sablonGetirBtn.disabled = true;
+
+                        var ajaxUrl = '@Url.Action("GetSablonIcerik", "Dokuman")';
+                        console.log('AJAX isteği gönderiliyor. URL:', ajaxUrl, 'DokumanTipiId:', dokumanTipiId);
+
+                        // AJAX isteği
+                        $.ajax({
+                            url: ajaxUrl,
+                            type: 'GET',
+                            data: { dokumanTipiId: dokumanTipiId },
+                            success: function(response) {
+                                console.log('AJAX başarılı. Response:', response);
+                                if (response && response.success && response.icerik) {
+                                    // Summernote editörüne içeriği yükle
+                                    $('#icerikEditor').summernote('code', response.icerik);
+                                    // Başarı mesajı
+                                    showToast('Şablon içeriği başarıyla yüklendi.', 'success');
+                                } else {
+                                    var errorMsg = response && response.message ? response.message : 'Şablon bulunamadı. Bu doküman tipi için henüz bir şablon oluşturulmamış.';
+                                    console.warn('Şablon bulunamadı:', errorMsg);
+                                    showToast(errorMsg, 'error');
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('AJAX hatası detayları:');
+                                console.error('Status:', status);
+                                console.error('Error:', error);
+                                console.error('Response Text:', xhr.responseText);
+                                console.error('Status Code:', xhr.status);
+                                
+                                var errorMessage = 'Şablon yüklenirken bir hata oluştu.';
+                                if (xhr.responseJSON && xhr.responseJSON.message) {
+                                    errorMessage = xhr.responseJSON.message;
+                                } else if (xhr.responseText) {
+                                    try {
+                                        var errorObj = JSON.parse(xhr.responseText);
+                                        if (errorObj.message) {
+                                            errorMessage = errorObj.message;
+                                        }
+                                    } catch (e) {
+                                        // JSON parse edilemezse responseText'i göster
+                                        errorMessage = 'Sunucu hatası: ' + xhr.status + ' - ' + xhr.statusText;
+                                    }
+                                }
+                                
+                                showToast(errorMessage, 'error');
+                            },
+                            complete: function() {
+                                removeButtonLoading(sablonGetirBtn);
+                                sablonGetirBtn.disabled = false;
+                            }
+                        });
+                    });
+                } else {
+                    console.warn('sablonGetirBtn bulunamadı!');
+                }
+            }
+
+            // Summernote dropdown'larını Bootstrap 5 çakışmasından koru
+            function fixSummernoteDropdowns() {
+                // Tüm Summernote editor'ları için dropdown düzeltmesi
+                $('.note-editor').each(function() {
+                    var $editor = $(this);
+                    
+                    // TÜM dropdown butonlarını yakala (fontname, fontsize, color, table, para, style)
+                    var dropdownSelectors = '.note-fontname, .note-fontsize, .note-color, .note-table, .note-para, .note-style';
+                    
+                    // Mevcut handler'ları temizle ve yeni handler ekle
+                    $editor.find(dropdownSelectors).off('click.bs.dropdown').on('click', function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        var $btnGroup = $(this).closest('.note-btn-group');
+                        var $menu = $btnGroup.find('.note-dropdown-menu');
+                        
+                        // Diğer açık dropdown'ları kapat
+                        $('.note-btn-group.open').not($btnGroup).removeClass('open');
+                        
+                        // Bu dropdown'ı aç/kapat
+                        $btnGroup.toggleClass('open');
+                        
+                        // Dropdown dışına tıklandığında kapat
+                        if ($btnGroup.hasClass('open')) {
+                            setTimeout(function() {
+                                $(document).one('click', function(e) {
+                                    if (!$(e.target).closest($btnGroup).length) {
+                                        $btnGroup.removeClass('open');
+                                    }
+                                });
+                            }, 10);
+                        }
+                    });
+                    
+                    // Dropdown menü item'larına tıklandığında
+                    $editor.find('.note-dropdown-menu .note-dropdown-item').off('click.summernote-fix').on('click.summernote-fix', function(e) {
+                        // Bootstrap'in müdahalesini engelle ama Summernote'un kendi handler'ının çalışmasına izin ver
+                        var $item = $(this);
+                        var $btnGroup = $item.closest('.note-btn-group');
+                        
+                        // Dropdown'ı kapat (Summernote'un kendi handler'ı çalıştıktan sonra)
+                        setTimeout(function() {
+                            $btnGroup.removeClass('open');
+                        }, 150);
+                    });
+                });
+            }
+
+            // Summernote başlatıldıktan sonra dropdown'ları düzelt
+            setTimeout(function() {
+                fixSummernoteDropdowns();
+            }, 500);
+
+            // Yeni editor eklendiğinde de düzelt
+            $(document).on('summernote.init', function() {
+                setTimeout(fixSummernoteDropdowns, 100);
+            });
+        });
+    </script>
+}
+

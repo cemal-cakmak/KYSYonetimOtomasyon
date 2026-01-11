@@ -1,0 +1,401 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var isgAlan = ViewBag.İSGAlan as KYSYonetim.EntityLayer.Entities.OkulİSGAlan;
+    var riskliAlanlar = ViewBag.RiskliAlanlar as List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanRiskliAlan> ?? new List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanRiskliAlan>();
+    var acilDurumlar = ViewBag.AcilDurumlar as List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanAcilDurum> ?? new List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanAcilDurum>();
+    var ilkyardimcilar = ViewBag.Ilkyardimcilar as List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanIlkyardimci> ?? new List<KYSYonetim.EntityLayer.Entities.OkulİSGAlanIlkyardimci>();
+    var isEdit = isgAlan?.OkulİSGAlanId > 0;
+    ViewData["Title"] = "İSG Alan Bilgileri - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    
+    var riskliAlanBaslangicSira = riskliAlanlar.Any() ? riskliAlanlar.Max(r => r.SiraNo) + 1 : 1;
+    var acilDurumBaslangicSira = acilDurumlar.Any() ? acilDurumlar.Max(a => a.SiraNo) + 1 : 1;
+    var ilkyardimciBaslangicSira = ilkyardimcilar.Any() ? ilkyardimcilar.Max(i => i.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.ISGAlan })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "İSG Alan Bilgilerini Düzenle" : "Yeni İSG Alan Bilgisi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="İSGAlan" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="İSGAlanSave" method="post" id="isgAlanForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="isgAlan.OkulİSGAlanId" value="@(isgAlan?.OkulİSGAlanId ?? 0)" />
+                }
+                <input type="hidden" name="isgAlan.OkulId" value="@(isgAlan?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan okulunuzun İSG (İş Sağlığı ve Güvenliği) ile ilgili bilgileri ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <!-- Riskli Alanlar -->
+                <h5 class="mb-3"><i class="bi bi-exclamation-triangle me-2"></i>Riskli Alanlar</h5>
+                <div id="riskliAlanlarListesi" class="mb-4">
+                    @if (riskliAlanlar.Any())
+                    {
+                        @foreach (var riskliAlan in riskliAlanlar.OrderBy(r => r.SiraNo))
+                        {
+                            <div class="card mb-3 riskliAlanItem" data-item-id="@riskliAlan.OkulİSGAlanRiskliAlanId">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Alan Adı</label>
+                                            <input type="text" class="form-control" name="riskliAlanlar[@riskliAlan.SiraNo].AlanAdi" value="@riskliAlan.AlanAdi" required />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Risk Seviyesi</label>
+                                            <select class="form-select" name="riskliAlanlar[@riskliAlan.SiraNo].RiskSeviyesi">
+                                                <option value="">Seçiniz...</option>
+                                                @if (riskliAlan.RiskSeviyesi == "Düşük")
+                                                {
+                                                    <option value="Düşük" selected>Düşük</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="Düşük">Düşük</option>
+                                                }
+                                                @if (riskliAlan.RiskSeviyesi == "Orta")
+                                                {
+                                                    <option value="Orta" selected>Orta</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="Orta">Orta</option>
+                                                }
+                                                @if (riskliAlan.RiskSeviyesi == "Yüksek")
+                                                {
+                                                    <option value="Yüksek" selected>Yüksek</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="Yüksek">Yüksek</option>
+                                                }
+                                                @if (riskliAlan.RiskSeviyesi == "Çok Yüksek")
+                                                {
+                                                    <option value="Çok Yüksek" selected>Çok Yüksek</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="Çok Yüksek">Çok Yüksek</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Açıklama</label>
+                                            <input type="text" class="form-control" name="riskliAlanlar[@riskliAlan.SiraNo].Aciklama" value="@riskliAlan.Aciklama" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Alınacak Önlemler</label>
+                                            <input type="text" class="form-control" name="riskliAlanlar[@riskliAlan.SiraNo].AlinacakOnlemler" value="@riskliAlan.AlinacakOnlemler" />
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end">
+                                            <button type="button" class="btn btn-danger btn-sm riskliAlanSil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="riskliAlanlar[@riskliAlan.SiraNo].SiraNo" value="@riskliAlan.SiraNo" />
+                                        @if (isEdit)
+                                        {
+                                            <input type="hidden" name="riskliAlanlar[@riskliAlan.SiraNo].OkulİSGAlanRiskliAlanId" value="@riskliAlan.OkulİSGAlanRiskliAlanId" />
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="riskliAlanEkle">
+                    <i class="bi bi-plus-circle me-2"></i>Yeni Riskli Alan Ekle
+                </button>
+
+                <!-- Acil Durumlar -->
+                <h5 class="mb-3"><i class="bi bi-exclamation-circle me-2"></i>Acil Durumlar</h5>
+                <div id="acilDurumlarListesi" class="mb-4">
+                    @if (acilDurumlar.Any())
+                    {
+                        @foreach (var acilDurum in acilDurumlar.OrderBy(a => a.SiraNo))
+                        {
+                            <div class="card mb-3 acilDurumItem" data-item-id="@acilDurum.OkulİSGAlanAcilDurumId">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Acil Durum Adı</label>
+                                            <input type="text" class="form-control" name="acilDurumlar[@acilDurum.SiraNo].AcilDurumAdi" value="@acilDurum.AcilDurumAdi" required />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Açıklama</label>
+                                            <input type="text" class="form-control" name="acilDurumlar[@acilDurum.SiraNo].Aciklama" value="@acilDurum.Aciklama" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Yapılacak İşlemler</label>
+                                            <input type="text" class="form-control" name="acilDurumlar[@acilDurum.SiraNo].YapilacakIslemler" value="@acilDurum.YapilacakIslemler" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">İletişim Bilgisi</label>
+                                            <input type="text" class="form-control" name="acilDurumlar[@acilDurum.SiraNo].IletisimBilgisi" value="@acilDurum.IletisimBilgisi" />
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end">
+                                            <button type="button" class="btn btn-danger btn-sm acilDurumSil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="acilDurumlar[@acilDurum.SiraNo].SiraNo" value="@acilDurum.SiraNo" />
+                                        @if (isEdit)
+                                        {
+                                            <input type="hidden" name="acilDurumlar[@acilDurum.SiraNo].OkulİSGAlanAcilDurumId" value="@acilDurum.OkulİSGAlanAcilDurumId" />
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="acilDurumEkle">
+                    <i class="bi bi-plus-circle me-2"></i>Yeni Acil Durum Ekle
+                </button>
+
+                <!-- İlk Yardımcılar -->
+                <h5 class="mb-3"><i class="bi bi-heart-pulse me-2"></i>İlk Yardımcılar</h5>
+                <div id="ilkyardimcilarListesi" class="mb-4">
+                    @if (ilkyardimcilar.Any())
+                    {
+                        @foreach (var ilkyardimci in ilkyardimcilar.OrderBy(i => i.SiraNo))
+                        {
+                            <div class="card mb-3 ilkyardimciItem" data-item-id="@ilkyardimci.OkulİSGAlanIlkyardimciId">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <label class="form-label">Adı</label>
+                                            <input type="text" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].Adi" value="@ilkyardimci.Adi" required />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Soyadı</label>
+                                            <input type="text" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].Soyadi" value="@ilkyardimci.Soyadi" required />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Ünvanı</label>
+                                            <input type="text" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].Unvani" value="@ilkyardimci.Unvani" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Telefon</label>
+                                            <input type="text" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].Telefon" value="@ilkyardimci.Telefon" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">E-posta</label>
+                                            <input type="email" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].Email" value="@ilkyardimci.Email" />
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end">
+                                            <button type="button" class="btn btn-danger btn-sm ilkyardimciSil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Sertifika No</label>
+                                            <input type="text" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].SertifikaNo" value="@ilkyardimci.SertifikaNo" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Sertifika Geçerlilik Tarihi</label>
+                                            <input type="date" class="form-control" name="ilkyardimcilar[@ilkyardimci.SiraNo].SertifikaGecerlilikTarihi" value="@(ilkyardimci.SertifikaGecerlilikTarihi?.ToString("yyyy-MM-dd"))" />
+                                        </div>
+                                        <input type="hidden" name="ilkyardimcilar[@ilkyardimci.SiraNo].SiraNo" value="@ilkyardimci.SiraNo" />
+                                        @if (isEdit)
+                                        {
+                                            <input type="hidden" name="ilkyardimcilar[@ilkyardimci.SiraNo].OkulİSGAlanIlkyardimciId" value="@ilkyardimci.OkulİSGAlanIlkyardimciId" />
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="ilkyardimciEkle">
+                    <i class="bi bi-plus-circle me-2"></i>Yeni İlk Yardımcı Ekle
+                </button>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="İSGAlan" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var riskliAlanSiraNo = @riskliAlanBaslangicSira;
+            var acilDurumSiraNo = @acilDurumBaslangicSira;
+            var ilkyardimciSiraNo = @ilkyardimciBaslangicSira;
+
+            // Riskli Alan Ekle
+            $('#riskliAlanEkle').click(function() {
+                var yeniItem = `
+                    <div class="card mb-3 riskliAlanItem">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Alan Adı</label>
+                                    <input type="text" class="form-control" name="riskliAlanlar[${riskliAlanSiraNo}].AlanAdi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Risk Seviyesi</label>
+                                    <select class="form-select" name="riskliAlanlar[${riskliAlanSiraNo}].RiskSeviyesi">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="Düşük">Düşük</option>
+                                        <option value="Orta">Orta</option>
+                                        <option value="Yüksek">Yüksek</option>
+                                        <option value="Çok Yüksek">Çok Yüksek</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Açıklama</label>
+                                    <input type="text" class="form-control" name="riskliAlanlar[${riskliAlanSiraNo}].Aciklama" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Alınacak Önlemler</label>
+                                    <input type="text" class="form-control" name="riskliAlanlar[${riskliAlanSiraNo}].AlinacakOnlemler" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm riskliAlanSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="riskliAlanlar[${riskliAlanSiraNo}].SiraNo" value="${riskliAlanSiraNo}" />
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#riskliAlanlarListesi').append(yeniItem);
+                riskliAlanSiraNo++;
+            });
+
+            // Acil Durum Ekle
+            $('#acilDurumEkle').click(function() {
+                var yeniItem = `
+                    <div class="card mb-3 acilDurumItem">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Acil Durum Adı</label>
+                                    <input type="text" class="form-control" name="acilDurumlar[${acilDurumSiraNo}].AcilDurumAdi" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Açıklama</label>
+                                    <input type="text" class="form-control" name="acilDurumlar[${acilDurumSiraNo}].Aciklama" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Yapılacak İşlemler</label>
+                                    <input type="text" class="form-control" name="acilDurumlar[${acilDurumSiraNo}].YapilacakIslemler" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">İletişim Bilgisi</label>
+                                    <input type="text" class="form-control" name="acilDurumlar[${acilDurumSiraNo}].IletisimBilgisi" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm acilDurumSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="acilDurumlar[${acilDurumSiraNo}].SiraNo" value="${acilDurumSiraNo}" />
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#acilDurumlarListesi').append(yeniItem);
+                acilDurumSiraNo++;
+            });
+
+            // İlk Yardımcı Ekle
+            $('#ilkyardimciEkle').click(function() {
+                var yeniItem = `
+                    <div class="card mb-3 ilkyardimciItem">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <label class="form-label">Adı</label>
+                                    <input type="text" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].Adi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Soyadı</label>
+                                    <input type="text" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].Soyadi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Ünvanı</label>
+                                    <input type="text" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].Unvani" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Telefon</label>
+                                    <input type="text" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].Telefon" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">E-posta</label>
+                                    <input type="email" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].Email" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm ilkyardimciSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-3">
+                                    <label class="form-label">Sertifika No</label>
+                                    <input type="text" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].SertifikaNo" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Sertifika Geçerlilik Tarihi</label>
+                                    <input type="date" class="form-control" name="ilkyardimcilar[${ilkyardimciSiraNo}].SertifikaGecerlilikTarihi" />
+                                </div>
+                                <input type="hidden" name="ilkyardimcilar[${ilkyardimciSiraNo}].SiraNo" value="${ilkyardimciSiraNo}" />
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#ilkyardimcilarListesi').append(yeniItem);
+                ilkyardimciSiraNo++;
+            });
+
+            // Sil butonları
+            $(document).on('click', '.riskliAlanSil', function() {
+                $(this).closest('.riskliAlanItem').remove();
+            });
+
+            $(document).on('click', '.acilDurumSil', function() {
+                $(this).closest('.acilDurumItem').remove();
+            });
+
+            $(document).on('click', '.ilkyardimciSil', function() {
+                $(this).closest('.ilkyardimciItem').remove();
+            });
+        });
+    </script>
+}
+

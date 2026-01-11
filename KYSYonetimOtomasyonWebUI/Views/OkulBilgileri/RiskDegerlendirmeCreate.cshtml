@@ -1,0 +1,320 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var degerlendirme = ViewBag.Degerlendirme as KYSYonetim.EntityLayer.Entities.OkulRiskDegerlendirme;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulRiskDegerlendirmeDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulRiskDegerlendirmeDetay>();
+    var isEdit = degerlendirme?.OkulRiskDegerlendirmeId > 0;
+    ViewData["Title"] = "Risk Değerlendirme - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicRiskNo = detaylar.Any() ? detaylar.Max(d => d.RiskNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.RiskDegerlendirme })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Risk Değerlendirmesini Düzenle" : "Yeni Risk Değerlendirmesi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="RiskDegerlendirme" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="RiskDegerlendirmeSave" method="post" id="degerlendirmeForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="degerlendirme.OkulRiskDegerlendirmeId" value="@(degerlendirme?.OkulRiskDegerlendirmeId ?? 0)" />
+                }
+                <input type="hidden" name="degerlendirme.OkulId" value="@(degerlendirme?.OkulId ?? 0)" />
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Hazırlayan</label>
+                        <input type="text" class="form-control" name="degerlendirme.Hazirlayan" value="@(degerlendirme?.Hazirlayan ?? "")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Onaylayan</label>
+                        <input type="text" class="form-control" name="degerlendirme.Onaylayan" value="@(degerlendirme?.Onaylayan ?? "")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Durum</label>
+                        <select class="form-select" name="degerlendirme.Durum">
+                            @if (degerlendirme?.Durum == "Taslak")
+                            {
+                                <option value="Taslak" selected>Taslak</option>
+                            }
+                            else
+                            {
+                                <option value="Taslak">Taslak</option>
+                            }
+                            @if (degerlendirme?.Durum == "Onaylandı")
+                            {
+                                <option value="Onaylandı" selected>Onaylandı</option>
+                            }
+                            else
+                            {
+                                <option value="Onaylandı">Onaylandı</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan risk değerlendirme bilgilerini ekleyebilir veya düzenleyebilirsiniz. Olasılık ve Şiddet seçildiğinde Risk Puanı otomatik hesaplanacaktır.
+                </div>
+
+                <div id="detayListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.RiskNo))
+                        {
+                            <div class="row mb-3 detayItem align-items-end" data-item-id="@detay.OkulRiskDegerlendirmeDetayId">
+                                <div class="col-md-1">
+                                    <label class="form-label">Risk No</label>
+                                    <input type="text" class="form-control risk-no" value="@detay.RiskNo" readonly style="background-color: #e9ecef;" />
+                                    <input type="hidden" name="detaylar[@detay.RiskNo].RiskNo" value="@detay.RiskNo" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Bölüm/Birim <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.RiskNo].BolumBirim" value="@detay.BolumBirim" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tehlike Kaynağı</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.RiskNo].TehlikeKaynagi" value="@detay.TehlikeKaynagi" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tehlike</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.RiskNo].Tehlike" value="@detay.Tehlike" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tespit Edilen Risk</label>
+                                    <textarea class="form-control" name="detaylar[@detay.RiskNo].TespitEdilenRisk" rows="2">@detay.TespitEdilenRisk</textarea>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Olasılık</label>
+                                    <select class="form-select olasilik-select" name="detaylar[@detay.RiskNo].Olasilik">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            @if (detay.Olasilik == i)
+                                            {
+                                                <option value="@i" selected>@i</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@i">@i</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Şiddet</label>
+                                    <select class="form-select siddet-select" name="detaylar[@detay.RiskNo].Siddet">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            @if (detay.Siddet == i)
+                                            {
+                                                <option value="@i" selected>@i</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@i">@i</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Risk Puanı</label>
+                                    <input type="text" class="form-control risk-puani" value="@detay.RiskPuani" readonly style="background-color: #e9ecef; font-weight: bold;" />
+                                    <input type="hidden" name="detaylar[@detay.RiskNo].RiskPuani" value="@detay.RiskPuani" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                                    <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <label class="form-label">Alınacak Önlemler</label>
+                                    <textarea class="form-control" name="detaylar[@detay.RiskNo].AlinacakOnlemler" rows="2">@detay.AlinacakOnlemler</textarea>
+                                </div>
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.RiskNo].OkulRiskDegerlendirmeDetayId" value="@detay.OkulRiskDegerlendirmeDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="detayEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Kayıt Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="RiskDegerlendirme" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var detayIndex = @baslangicRiskNo;
+
+            // Risk Puanı hesaplama ve renk skalası uygulama
+            function calculateRiskPuani(item) {
+                var olasilik = parseInt($(item).find('.olasilik-select').val()) || 1;
+                var siddet = parseInt($(item).find('.siddet-select').val()) || 1;
+                var riskPuani = olasilik * siddet;
+                
+                $(item).find('.risk-puani').val(riskPuani);
+                $(item).find('input[name*=".RiskPuani"]').val(riskPuani);
+                
+                // Renk skalası uygula
+                var row = $(item).closest('.detayItem');
+                row.removeClass('table-danger table-warning table-success');
+                
+                if (riskPuani > 15) {
+                    row.addClass('table-danger'); // Kırmızı
+                } else if (riskPuani >= 6) {
+                    row.addClass('table-warning'); // Sarı
+                } else {
+                    row.addClass('table-success'); // Yeşil
+                }
+            }
+
+            // Olasılık veya Şiddet değiştiğinde Risk Puanını hesapla
+            $(document).on('change', '.olasilik-select, .siddet-select', function () {
+                var item = $(this).closest('.detayItem');
+                calculateRiskPuani(item);
+            });
+
+            // Yeni detay ekle
+            $('#detayEkle').on('click', function () {
+                var detayHtml = `
+                    <div class="row mb-3 detayItem align-items-end" data-item-id="new-${detayIndex}">
+                        <div class="col-md-1">
+                            <label class="form-label">Risk No</label>
+                            <input type="text" class="form-control risk-no" value="${detayIndex}" readonly style="background-color: #e9ecef;" />
+                            <input type="hidden" name="detaylar[${detayIndex}].RiskNo" value="${detayIndex}" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Bölüm/Birim <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].BolumBirim" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Tehlike Kaynağı</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].TehlikeKaynagi" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Tehlike</label>
+                            <input type="text" class="form-control" name="detaylar[${detayIndex}].Tehlike" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Tespit Edilen Risk</label>
+                            <textarea class="form-control" name="detaylar[${detayIndex}].TespitEdilenRisk" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Olasılık</label>
+                            <select class="form-select olasilik-select" name="detaylar[${detayIndex}].Olasilik">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Şiddet</label>
+                            <select class="form-select siddet-select" name="detaylar[${detayIndex}].Siddet">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Risk Puanı</label>
+                            <input type="text" class="form-control risk-puani" value="1" readonly style="background-color: #e9ecef; font-weight: bold;" />
+                            <input type="hidden" name="detaylar[${detayIndex}].RiskPuani" value="1" />
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label d-block" style="visibility: hidden;">Sil</label>
+                            <button type="button" class="btn btn-danger btn-sm w-100 detaySil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <label class="form-label">Alınacak Önlemler</label>
+                            <textarea class="form-control" name="detaylar[${detayIndex}].AlinacakOnlemler" rows="2"></textarea>
+                        </div>
+                    </div>
+                `;
+                $('#detayListesi').append(detayHtml);
+                
+                // Yeni eklenen item için renk skalası uygula
+                var newItem = $('#detayListesi .detayItem').last();
+                calculateRiskPuani(newItem);
+                
+                detayIndex++;
+            });
+
+            // Detay sil
+            $(document).on('click', '.detaySil', function () {
+                if (confirm('Bu kaydı silmek istediğinizden emin misiniz?')) {
+                    $(this).closest('.detayItem').remove();
+                    // Risk No'larını yeniden düzenle
+                    updateRiskNumbers();
+                }
+            });
+
+            // Risk No'larını güncelle
+            function updateRiskNumbers() {
+                $('#detayListesi .detayItem').each(function (index) {
+                    var newRiskNo = index + 1;
+                    $(this).find('.risk-no').val(newRiskNo);
+                    $(this).find('input[name*=".RiskNo"]').val(newRiskNo);
+                    $(this).find('input, textarea, select').each(function () {
+                        var name = $(this).attr('name');
+                        if (name) {
+                            var oldIndex = name.match(/\[(\d+)\]/);
+                            if (oldIndex) {
+                                var newName = name.replace(/\[\d+\]/, '[' + newRiskNo + ']');
+                                $(this).attr('name', newName);
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Sayfa yüklendiğinde mevcut kayıtlar için renk skalası uygula
+            $('#detayListesi .detayItem').each(function () {
+                calculateRiskPuani(this);
+            });
+        });
+    </script>
+}
+

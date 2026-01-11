@@ -1,0 +1,101 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var fizikiYapi = ViewBag.FizikiYapi as KYSYonetim.EntityLayer.Entities.OkulFizikiYapi;
+    var isEdit = fizikiYapi?.OkulFizikiYapiId > 0;
+    ViewData["Title"] = "Fiziki Yapı Bilgileri - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.FizikiYapi })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Fiziki Yapı Bilgilerini Düzenle" : "Yeni Fiziki Yapı Bilgisi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="FizikiYapi" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="FizikiYapiSave" method="post">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="OkulFizikiYapiId" value="@(fizikiYapi?.OkulFizikiYapiId ?? 0)" />
+                }
+                <input type="hidden" name="OkulId" value="@(fizikiYapi?.OkulId ?? 0)" />
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Bina Sayısı</label>
+                        <input type="number" class="form-control" name="BinaSayisi" value="@fizikiYapi?.BinaSayisi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Kat Sayısı</label>
+                        <input type="number" class="form-control" name="KatSayisi" value="@fizikiYapi?.KatSayisi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Sınıf Sayısı</label>
+                        <input type="number" class="form-control" name="SinifSayisi" value="@fizikiYapi?.SinifSayisi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Otopark Kapasitesi</label>
+                        <input type="number" class="form-control" name="OtoparkKapasitesi" value="@fizikiYapi?.OtoparkKapasitesi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Bahçe Alanı (m²)</label>
+                        <input type="text" class="form-control" name="BahceAlani" value="@fizikiYapi?.BahceAlani" maxlength="200" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Laboratuvar Sayısı</label>
+                        <input type="number" class="form-control" name="LaboratuvarSayisi" value="@fizikiYapi?.LaboratuvarSayisi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Kütüphane Sayısı</label>
+                        <input type="number" class="form-control" name="KutuphaneSayisi" value="@fizikiYapi?.KutuphaneSayisi" min="0" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" name="YemekhaneVarMi" id="YemekhaneVarMi" value="true" @(fizikiYapi?.YemekhaneVarMi == true ? "checked" : "") />
+                            <label class="form-check-label" for="YemekhaneVarMi">Yemekhane Var</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" name="KantinVarMi" id="KantinVarMi" value="true" @(fizikiYapi?.KantinVarMi == true ? "checked" : "") />
+                            <label class="form-check-label" for="KantinVarMi">Kantin Var</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" name="SporSalonuVarMi" id="SporSalonuVarMi" value="true" @(fizikiYapi?.SporSalonuVarMi == true ? "checked" : "") />
+                            <label class="form-check-label" for="SporSalonuVarMi">Spor Salonu Var</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="FizikiYapi" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

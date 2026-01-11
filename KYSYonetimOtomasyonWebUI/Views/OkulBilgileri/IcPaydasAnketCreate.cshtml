@@ -1,0 +1,202 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var anket = ViewBag.Anket as KYSYonetim.EntityLayer.Entities.OkulIcPaydasAnket;
+    var sorular = ViewBag.Sorular as List<KYSYonetim.EntityLayer.Entities.OkulIcPaydasAnketSoru> ?? new List<KYSYonetim.EntityLayer.Entities.OkulIcPaydasAnketSoru>();
+    var isEdit = anket?.OkulIcPaydasAnketId > 0;
+    ViewData["Title"] = "İç Paydaş Anketi - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = sorular.Any() ? sorular.Max(s => s.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IcPaydasAnket })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "İç Paydaş Anketini Düzenle" : "Yeni İç Paydaş Anketi Oluştur")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="IcPaydasAnket" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="IcPaydasAnketSave" method="post" id="anketForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="anket.OkulIcPaydasAnketId" value="@(anket?.OkulIcPaydasAnketId ?? 0)" />
+                }
+                <input type="hidden" name="anket.OkulId" value="@(anket?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan anket sorularınızı ekleyebilir veya düzenleyebilirsiniz. Her soru için 5 maddelik Likert ölçeği (1-5 arası) kullanılacaktır.
+                </div>
+
+                <div id="soruListesi">
+                    @if (sorular.Any())
+                    {
+                        @foreach (var soru in sorular.OrderBy(s => s.SiraNo))
+                        {
+                            <div class="card mb-3 soruItem" data-item-id="@soru.OkulIcPaydasAnketSoruId">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Soru @soru.SiraNo</h6>
+                                    <button type="button" class="btn btn-danger btn-sm soruSil">
+                                        <i class="bi bi-trash"></i> Sil
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Soru Metni</label>
+                                        <textarea class="form-control" name="sorular[@soru.SiraNo].SoruMetni" rows="2" required>@soru.SoruMetni</textarea>
+                                    </div>
+                                    <input type="hidden" name="sorular[@soru.SiraNo].SiraNo" value="@soru.SiraNo" />
+                                    @if (isEdit)
+                                    {
+                                        <input type="hidden" name="sorular[@soru.SiraNo].OkulIcPaydasAnketSoruId" value="@soru.OkulIcPaydasAnketSoruId" />
+                                    }
+                                    
+                                    <!-- Likert Ölçeği Önizleme -->
+                                    <div class="mt-3 p-3 bg-light rounded">
+                                        <small class="text-muted d-block mb-2"><strong>Bu soru için Likert ölçeği:</strong></small>
+                                        <table class="table table-bordered table-sm mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style="width: 20%; text-align: center;">1</th>
+                                                    <th style="width: 20%; text-align: center;">2</th>
+                                                    <th style="width: 20%; text-align: center;">3</th>
+                                                    <th style="width: 20%; text-align: center;">4</th>
+                                                    <th style="width: 20%; text-align: center;">5</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td style="text-align: center; font-size: 0.85rem;">Kesinlikle Katılmıyorum</td>
+                                                    <td style="text-align: center; font-size: 0.85rem;">Katılmıyorum</td>
+                                                    <td style="text-align: center; font-size: 0.85rem;">Kararsızım</td>
+                                                    <td style="text-align: center; font-size: 0.85rem;">Katılıyorum</td>
+                                                    <td style="text-align: center; font-size: 0.85rem;">Kesinlikle Katılıyorum</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="soruEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Soru Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="IcPaydasAnket" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var soruIndex = @baslangicSiraNo;
+
+            // Yeni soru ekle
+            $('#soruEkle').on('click', function () {
+                var soruHtml = `
+                    <div class="card mb-3 soruItem" data-item-id="new-${soruIndex}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">Soru ${soruIndex}</h6>
+                            <button type="button" class="btn btn-danger btn-sm soruSil">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Soru Metni</label>
+                                <textarea class="form-control" name="sorular[${soruIndex}].SoruMetni" rows="2" required></textarea>
+                            </div>
+                            <input type="hidden" name="sorular[${soruIndex}].SiraNo" value="${soruIndex}" />
+                            
+                            <!-- Likert Ölçeği Önizleme -->
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <small class="text-muted d-block mb-2"><strong>Bu soru için Likert ölçeği:</strong></small>
+                                <table class="table table-bordered table-sm mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 20%; text-align: center;">1</th>
+                                            <th style="width: 20%; text-align: center;">2</th>
+                                            <th style="width: 20%; text-align: center;">3</th>
+                                            <th style="width: 20%; text-align: center;">4</th>
+                                            <th style="width: 20%; text-align: center;">5</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: center; font-size: 0.85rem;">Kesinlikle Katılmıyorum</td>
+                                            <td style="text-align: center; font-size: 0.85rem;">Katılmıyorum</td>
+                                            <td style="text-align: center; font-size: 0.85rem;">Kararsızım</td>
+                                            <td style="text-align: center; font-size: 0.85rem;">Katılıyorum</td>
+                                            <td style="text-align: center; font-size: 0.85rem;">Kesinlikle Katılıyorum</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#soruListesi').append(soruHtml);
+                soruIndex++;
+            });
+
+            // Soru sil
+            $(document).on('click', '.soruSil', function () {
+                if (confirm('Bu soruyu silmek istediğinizden emin misiniz?')) {
+                    $(this).closest('.soruItem').remove();
+                    // Sıra numaralarını yeniden düzenle
+                    updateSiraNumbers();
+                }
+            });
+
+            // Sıra numaralarını güncelle
+            function updateSiraNumbers() {
+                $('#soruListesi .soruItem').each(function (index) {
+                    var newSiraNo = index + 1;
+                    $(this).find('.card-header h6').text('Soru ' + newSiraNo);
+                    $(this).find('input[name*=".SiraNo"]').val(newSiraNo);
+                    $(this).find('textarea, input').each(function () {
+                        var name = $(this).attr('name');
+                        if (name) {
+                            var oldIndex = name.match(/\[(\d+)\]/);
+                            if (oldIndex) {
+                                var newName = name.replace(/\[\d+\]/, '[' + newSiraNo + ']');
+                                $(this).attr('name', newName);
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+}
+

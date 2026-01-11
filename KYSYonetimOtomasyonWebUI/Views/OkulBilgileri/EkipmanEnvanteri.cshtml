@@ -1,0 +1,126 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Ekipman Envanteri";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var envanter = ViewBag.Envanter as KYSYonetim.EntityLayer.Entities.OkulEkipmanEnvanteri;
+    var detaylar = envanter?.OkulEkipmanEnvanteriDetaylar?.OrderBy(d => d.OkulEkipmanEnvanteriDetayId).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulEkipmanEnvanteriDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.EkipmanEnvanteri })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Ekipman Envanteri</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (envanter == null)
+        {
+            <a asp-action="EkipmanEnvanteriCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="EkipmanEnvanteriEdit" asp-route-id="@(envanter?.OkulEkipmanEnvanteriId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (envanter == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz ekipman envanteri eklenmemiş. <a asp-action="EkipmanEnvanteriCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Ekipman Envanteri Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Envanter No</th>
+                                    <th>Ekipman / Donanım Adı</th>
+                                    <th>Marka / Model</th>
+                                    <th>Adet</th>
+                                    <th>Kullanım Yeri</th>
+                                    <th>Sorumlu Birim / Kişi</th>
+                                    <th>Bakım Periyodu</th>
+                                    <th>Son Bakım Tarihi</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@(detay.EnvanterNo ?? "-")</td>
+                                        <td>@(detay.EkipmanDonanimAdi ?? "-")</td>
+                                        <td>@(detay.MarkaModel ?? "-")</td>
+                                        <td>@(detay.Adet?.ToString() ?? "-")</td>
+                                        <td>@(detay.KullanimYeri ?? "-")</td>
+                                        <td>@(detay.SorumluBirimKisi ?? "-")</td>
+                                        <td>@(detay.BakimPeriyodu ?? "-")</td>
+                                        <td>@(detay.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>
+                                            @if (detay.Durum == "Aktif")
+                                            {
+                                                <span class="badge bg-success">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "Bakımda")
+                                            {
+                                                <span class="badge bg-warning">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "Arızalı")
+                                            {
+                                                <span class="badge bg-danger">@detay.Durum</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.Durum ?? "-")</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

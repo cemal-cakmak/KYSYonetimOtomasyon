@@ -1,0 +1,647 @@
+@model KYSYonetim.EntityLayer.Entities.DokumanSablon
+@{
+    ViewData["Title"] = "Şablon Düzenle";
+    Layout = "_AdminLayout";
+    var dokumanTipleri = ViewBag.DokumanTipleri as List<KYSYonetim.EntityLayer.Entities.DokumanTipi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanTipi>();
+    var okullar = ViewBag.Okullar as List<KYSYonetim.EntityLayer.Entities.Okul> ?? new List<KYSYonetim.EntityLayer.Entities.Okul>();
+    var seciliOkulIds = ViewBag.SeciliOkulIds as List<int> ?? new List<int>();
+    var isGlobal = seciliOkulIds == null || !seciliOkulIds.Any();
+    var okulBilgileri = ViewBag.OkulBilgileri as List<KeyValuePair<string, string>> ?? new List<KeyValuePair<string, string>>();
+}
+
+<div class="mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Şablon Düzenle</h2>
+            <small class="text-muted">@Model.SablonAdi</small>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Geri Dön
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" id="sablonForm">
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="SablonId" />
+        <input type="hidden" asp-for="OlusturanKullaniciId" />
+        <input type="hidden" asp-for="OlusturmaTarihi" />
+
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Şablon Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="SablonAdi" class="form-label">Şablon Adı <span class="text-danger">*</span></label>
+                        <input asp-for="SablonAdi" class="form-control" placeholder="Örn: DKM.01 El Kitabı Şablonu" required />
+                        <span asp-validation-for="SablonAdi" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DokumanTipiId" class="form-label">Doküman Tipi <span class="text-danger">*</span></label>
+                        <select asp-for="DokumanTipiId" class="form-select" required>
+                            <option value="">Seçiniz...</option>
+                            @foreach (var tip in dokumanTipleri)
+                            {
+                                <option value="@tip.DokumanTipiId" selected="@(Model.DokumanTipiId == tip.DokumanTipiId)">@tip.TipAdi</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DokumanTipiId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Şablon hakkında açıklama...">@Model.Aciklama</textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Okul Seçimi</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Bilgi:</strong> "Tüm Okullar (Global)" seçilirse şablon tüm okullar için geçerli olur. 
+                    Belirli okullar seçilirse sadece seçili okullar bu şablonu görebilir.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Şablonun Geçerli Olduğu Okullar <span class="text-danger">*</span></label>
+                    @if (okullar != null && okullar.Any())
+                    {
+                        <select name="seciliOkulIds" id="okulSelect" class="form-select" multiple size="@(Math.Min(okullar.Count + 1, 15))" style="height: 300px; overflow-y: auto; display: block;">
+                            @if (isGlobal)
+                            {
+                                <option value="0" id="tumOkullarOption" selected>Tüm Okullar (Global Şablon)</option>
+                            }
+                            else
+                            {
+                                <option value="0" id="tumOkullarOption">Tüm Okullar (Global Şablon)</option>
+                            }
+                            @foreach (var okul in okullar)
+                            {
+                                var isSecili = seciliOkulIds.Contains(okul.OkulId);
+                                if (isSecili)
+                                {
+                                    <option value="@okul.OkulId" class="okul-option" selected>
+                                        @okul.OkulAdi
+                                        @if (!string.IsNullOrEmpty(okul.KurumKodu))
+                                        {
+                                            <text> (@okul.KurumKodu)</text>
+                                        }
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@okul.OkulId" class="okul-option">
+                                        @okul.OkulAdi
+                                        @if (!string.IsNullOrEmpty(okul.KurumKodu))
+                                        {
+                                            <text> (@okul.KurumKodu)</text>
+                                        }
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <small class="text-muted">Çoklu seçim için Ctrl (veya Cmd) tuşuna basılı tutarak tıklayın. Toplam @(okullar.Count) okul listeleniyor.</small>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Sistemde kayıtlı aktif okul bulunamadı.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Varsayılan Değerler</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="VarsayilanDokumanNo" class="form-label">Varsayılan Doküman No</label>
+                        <input asp-for="VarsayilanDokumanNo" class="form-control" placeholder="Örn: DKM.01" />
+                        <span asp-validation-for="VarsayilanDokumanNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="VarsayilanYayinNo" class="form-label">Varsayılan Yayın No</label>
+                        <input asp-for="VarsayilanYayinNo" class="form-control" placeholder="Örn: 001" />
+                        <span asp-validation-for="VarsayilanYayinNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="VarsayilanKurumKodu" class="form-label">Varsayılan Kurum Kodu</label>
+                        <input asp-for="VarsayilanKurumKodu" class="form-control" placeholder="Örn: 123456" />
+                        <span asp-validation-for="VarsayilanKurumKodu" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Şablon İçeriği</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="Icerik" class="form-label">İçerik <span class="text-danger">*</span></label>
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Kullanılabilir Placeholder'lar:</strong>
+                        <ul class="mb-0 mt-2">
+                            @if (ViewBag.OkulBilgileri != null)
+                            {
+                                @foreach (var bilgi in ViewBag.OkulBilgileri as List<KeyValuePair<string, string>>)
+                                {
+                                    <li><code>{{@bilgi.Key}}</code> - @bilgi.Value</li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="okulBilgisiEkleBtn">
+                            <i class="bi bi-plus-circle me-2"></i>Okul Bilgisi Ekle
+                        </button>
+                    </div>
+                    <textarea asp-for="Icerik" name="Icerik" id="icerikEditor" class="form-control" required>@Model.Icerik</textarea>
+                    <span asp-validation-for="Icerik" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="form-check">
+                    <input asp-for="AktifMi" class="form-check-input" type="checkbox" />
+                    <label asp-for="AktifMi" class="form-check-label">
+                        Şablon aktif olsun
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>İptal
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle me-2"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    #icerikEditor {
+        min-height: 400px;
+    }
+    .note-editor {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .note-editable {
+        min-height: 400px;
+    }
+    #okulSelect {
+        display: block !important;
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        background-color: #fff;
+    }
+    #okulSelect option {
+        padding: 0.5rem;
+        cursor: pointer;
+    }
+    #okulSelect option:hover {
+        background-color: #f8f9fa;
+    }
+    
+    /* Placeholder dropdown stilleri */
+    .placeholder-dropdown {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        z-index: 10000;
+        max-height: 300px;
+        overflow-y: auto;
+        min-width: 220px;
+    }
+    .placeholder-item {
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+        font-size: 14px;
+    }
+    .placeholder-item:hover {
+        background-color: #e9ecef !important;
+    }
+    .placeholder-item:last-child {
+        border-bottom: none !important;
+    }
+    .placeholder-header {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #ddd;
+        font-weight: 600;
+        font-size: 12px;
+        color: #495057;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <!-- Summernote CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
+    
+    <!-- jQuery (Summernote için gerekli) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Summernote JS -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.js"></script>
+    
+    <!-- Summernote Türkçe dil dosyası -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-tr-TR.min.js"></script>
+    
+    <!-- Summernote Bootstrap 5 Uyumluluk CSS -->
+    <link href="~/css/summernote-fix.css" rel="stylesheet" asp-append-version="true" />
+    
+    <script>
+        $(document).ready(function () {
+            // Okul bilgileri listesi
+            var okulBilgileri = @Html.Raw(Json.Serialize(okulBilgileri.Select(kv => new { key = kv.Key, value = kv.Value })));
+            
+            // Seçili okulun iç/dış paydaşları (eğer varsa)
+            var seciliOkulIcPaydaslar = '@(Html.Raw(ViewBag.SeciliOkulIcPaydaslar ?? ""))';
+            var seciliOkulDisPaydaslar = '@(Html.Raw(ViewBag.SeciliOkulDisPaydaslar ?? ""))';
+            var seciliOkulIcDisHususIzleme = '@(Html.Raw(ViewBag.SeciliOkulIcDisHususIzleme ?? ""))';
+            var seciliOkulIcDisHususDegerlendirme = '@(Html.Raw(ViewBag.SeciliOkulIcDisHususDegerlendirme ?? ""))';
+            var seciliOkulIcPaydasAnket = '@(Html.Raw(ViewBag.SeciliOkulIcPaydasAnket ?? ""))';
+            var seciliOkulDisPaydasAnket = '@(Html.Raw(ViewBag.SeciliOkulDisPaydasAnket ?? ""))';
+            var seciliOkulIlgiliTarafAnalizi = '@(Html.Raw(ViewBag.SeciliOkulIlgiliTarafAnalizi ?? ""))';
+            var seciliOkulRiskDegerlendirme = '@(Html.Raw(ViewBag.SeciliOkulRiskDegerlendirme ?? ""))';
+            var seciliOkulDegisiklikDegerlendirme = '@(Html.Raw(ViewBag.SeciliOkulDegisiklikDegerlendirme ?? ""))';
+            var seciliOkulKaynakPlanlama = '@(Html.Raw(ViewBag.SeciliOkulKaynakPlanlama ?? ""))';
+            var seciliOkulEkipmanEnvanteri = '@(Html.Raw(ViewBag.SeciliOkulEkipmanEnvanteri ?? ""))';
+            var seciliOkulEgitimIhtiyac = '@(Html.Raw(ViewBag.SeciliOkulEgitimIhtiyac ?? ""))';
+            var seciliOkulIletisim = '@(Html.Raw(ViewBag.SeciliOkulIletisim ?? ""))';
+            var seciliOkulDokumanKayitListesi = '@(Html.Raw(ViewBag.SeciliOkulDokumanKayitListesi ?? ""))';
+            var seciliOkulTatbikat = '@(Html.Raw(ViewBag.SeciliOkulTatbikat ?? ""))';
+            var seciliOkulUygunsuzluk = '@(Html.Raw(ViewBag.SeciliOkulUygunsuzluk ?? ""))';
+            
+            // ÖNEMLİ NOT: "Okul Bilgisi Ekle" butonu ve imleç pozisyonuna ekleme özelliği korunmalı!
+            // Bu buton, Summernote editor'ünde cursor pozisyonuna placeholder ekler.
+            // Kod: satır 350-448 arası (yaklaşık)
+            
+            // Summernote Editor'ı başlat
+            $('#icerikEditor').summernote({
+                height: 400,
+                lang: 'tr-TR',
+                focus: true,
+                disableDragAndDrop: false,
+                dialogsInBody: true,
+                dialogsFade: false,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                popover: {
+                    image: [
+                        ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                        ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                        ['remove', ['removeMedia']]
+                    ],
+                    link: [
+                        ['link', ['linkDialogShow', 'unlink']]
+                    ],
+                    table: [
+                        ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                        ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                    ]
+                },
+                placeholder: 'Şablon içeriğini buraya yazın. "Okul Bilgisi Ekle" butonunu kullanarak placeholder\'ları ekleyebilirsiniz.'
+            });
+            
+            // Cursor pozisyonunu saklamak için değişken
+            var savedRange = null;
+            
+            // Editor'de her değişiklikte cursor pozisyonunu kaydet
+            $('#icerikEditor').on('summernote.keyup summernote.mouseup summernote.click', function() {
+                var $editor = $('#icerikEditor');
+                var $noteEditable = $editor.next('.note-editor').find('.note-editable');
+                if ($noteEditable.length > 0) {
+                    try {
+                        var selection = window.getSelection();
+                        if (selection.rangeCount > 0) {
+                            savedRange = selection.getRangeAt(0).cloneRange();
+                        }
+                    } catch(e) {
+                        savedRange = null;
+                    }
+                }
+            });
+            
+            // "Okul Bilgisi Ekle" butonu click eventi
+            $('#okulBilgisiEkleBtn').on('mousedown', function(e) {
+                // Butona tıklanmadan ÖNCE cursor pozisyonunu kaydet
+                var $editor = $('#icerikEditor');
+                var $noteEditable = $editor.next('.note-editor').find('.note-editable');
+                if ($noteEditable.length > 0) {
+                    try {
+                        var selection = window.getSelection();
+                        if (selection.rangeCount > 0) {
+                            savedRange = selection.getRangeAt(0).cloneRange();
+                        }
+                    } catch(e) {
+                        savedRange = null;
+                    }
+                }
+            });
+            
+            $('#okulBilgisiEkleBtn').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                var $editor = $('#icerikEditor');
+                var $noteEditable = $editor.next('.note-editor').find('.note-editable');
+                
+                // Mevcut dropdown'u kapat
+                $('.placeholder-dropdown').remove();
+                
+                // Dropdown menü oluştur
+                var dropdown = $('<div class="placeholder-dropdown"></div>');
+                
+                // Başlık ekle
+                var header = $('<div class="placeholder-header">Okul Bilgisi Seçin</div>');
+                dropdown.append(header);
+                
+                // Okul bilgileri listesini ekle
+                okulBilgileri.forEach(function(bilgi) {
+                    var item = $('<div class="placeholder-item">' + bilgi.value + '</div>');
+                    item.on('click', function() {
+                        var placeholder = '{{' + bilgi.key + '}}';
+                        var eklenecekIcerik = placeholder;
+                        
+                        // Eğer İç Paydaşlar, Dış Paydaşlar veya İç ve Dış Hususlar İzleme seçildiyse, seçili okulun paydaşlarını da ekle
+                        if (bilgi.key === 'IcPaydaslar' && seciliOkulIcPaydaslar && seciliOkulIcPaydaslar.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIcPaydaslar;
+                        } else if (bilgi.key === 'DisPaydaslar' && seciliOkulDisPaydaslar && seciliOkulDisPaydaslar.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulDisPaydaslar;
+                        } else if (bilgi.key === 'IcDisHususIzleme' && seciliOkulIcDisHususIzleme && seciliOkulIcDisHususIzleme.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIcDisHususIzleme;
+                        } else if (bilgi.key === 'IcDisHususDegerlendirme' && seciliOkulIcDisHususDegerlendirme && seciliOkulIcDisHususDegerlendirme.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIcDisHususDegerlendirme;
+                        } else if (bilgi.key === 'IcPaydasAnket' && seciliOkulIcPaydasAnket && seciliOkulIcPaydasAnket.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIcPaydasAnket;
+                        } else if (bilgi.key === 'DisPaydasAnket' && seciliOkulDisPaydasAnket && seciliOkulDisPaydasAnket.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulDisPaydasAnket;
+                        } else if (bilgi.key === 'IlgiliTarafAnalizi' && seciliOkulIlgiliTarafAnalizi && seciliOkulIlgiliTarafAnalizi.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIlgiliTarafAnalizi;
+                        } else if (bilgi.key === 'RiskDegerlendirme' && seciliOkulRiskDegerlendirme && seciliOkulRiskDegerlendirme.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulRiskDegerlendirme;
+                        } else if (bilgi.key === 'DegisiklikDegerlendirme' && seciliOkulDegisiklikDegerlendirme && seciliOkulDegisiklikDegerlendirme.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulDegisiklikDegerlendirme;
+                        } else if (bilgi.key === 'KaynakPlanlama' && seciliOkulKaynakPlanlama && seciliOkulKaynakPlanlama.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulKaynakPlanlama;
+                        } else if (bilgi.key === 'EkipmanEnvanteri' && seciliOkulEkipmanEnvanteri && seciliOkulEkipmanEnvanteri.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulEkipmanEnvanteri;
+                        } else if (bilgi.key === 'EgitimIhtiyac' && seciliOkulEgitimIhtiyac && seciliOkulEgitimIhtiyac.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulEgitimIhtiyac;
+                        } else if (bilgi.key === 'Iletisim' && seciliOkulIletisim && seciliOkulIletisim.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulIletisim;
+                        } else if (bilgi.key === 'DokumanKayitListesi' && seciliOkulDokumanKayitListesi && seciliOkulDokumanKayitListesi.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulDokumanKayitListesi;
+                        } else if (bilgi.key === 'Tatbikat' && seciliOkulTatbikat && seciliOkulTatbikat.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulTatbikat;
+                        } else if (bilgi.key === 'Uygunsuzluk' && seciliOkulUygunsuzluk && seciliOkulUygunsuzluk.trim() !== '') {
+                            eklenecekIcerik = placeholder + '<br/>' + seciliOkulUygunsuzluk;
+                        }
+
+                        // Editor'e focus yap ve cursor pozisyonunu geri yükle
+                        $noteEditable.focus();
+                        
+                        // Kaydedilen cursor pozisyonunu geri yükle
+                        if (savedRange && $noteEditable.length > 0) {
+                            try {
+                                var selection = window.getSelection();
+                                selection.removeAllRanges();
+                                selection.addRange(savedRange);
+                                
+                                // Cursor pozisyonuna metni ekle
+                                var range = selection.getRangeAt(0);
+                                range.deleteContents();
+                                
+                                if (eklenecekIcerik === placeholder) {
+                                    // Sadece placeholder ise, text node ekle (eski çalışan yöntem)
+                                    var textNode = document.createTextNode(placeholder);
+                                    range.insertNode(textNode);
+                                    
+                                    // Cursor'u eklenen metnin sonuna taşı
+                                    range.setStartAfter(textNode);
+                                    range.collapse(true);
+                                    selection.removeAllRanges();
+                                    selection.addRange(range);
+                                    
+                                    // Summernote'a değişikliği bildir
+                                    $editor.summernote('code', $noteEditable.html());
+                                } else {
+                                    // HTML içerik varsa (paydaşlar listesi)
+                                    var tempDiv = document.createElement('div');
+                                    tempDiv.innerHTML = eklenecekIcerik;
+                                    var fragment = document.createDocumentFragment();
+                                    while (tempDiv.firstChild) {
+                                        fragment.appendChild(tempDiv.firstChild);
+                                    }
+                                    range.insertNode(fragment);
+                                    
+                                    // Cursor'u eklenen metnin sonuna taşı
+                                    range.setStartAfter(fragment.lastChild || fragment);
+                                    range.collapse(true);
+                                    selection.removeAllRanges();
+                                    selection.addRange(range);
+                                    
+                                    // Summernote'a değişikliği bildir
+                                    $editor.summernote('code', $noteEditable.html());
+                                }
+                            } catch(e) {
+                                // Hata durumunda Summernote API'sini kullan
+                                if (eklenecekIcerik === placeholder) {
+                                    $editor.summernote('insertText', placeholder);
+                                } else {
+                                    $editor.summernote('pasteHTML', eklenecekIcerik);
+                                }
+                            }
+                        } else {
+                            // Cursor pozisyonu kaydedilmemişse Summernote API'sini kullan
+                            if (eklenecekIcerik === placeholder) {
+                                $editor.summernote('insertText', placeholder);
+                            } else {
+                                $editor.summernote('pasteHTML', eklenecekIcerik);
+                            }
+                        }
+                        
+                        // Dropdown'u kapat
+                        dropdown.remove();
+                    });
+                    dropdown.append(item);
+                });
+                
+                // Dropdown'ı ekranın uygun yerine yerleştir
+                var buttonOffset = $('#okulBilgisiEkleBtn').offset();
+                dropdown.css({
+                    top: (buttonOffset.top + $('#okulBilgisiEkleBtn').outerHeight() + 5) + 'px',
+                    left: buttonOffset.left + 'px'
+                });
+                
+                $('body').append(dropdown);
+                
+                // Dışarı tıklanınca kapat
+                setTimeout(function() {
+                    $(document).on('click.placeholder-dropdown', function(e) {
+                        if (!dropdown.is(e.target) && dropdown.has(e.target).length === 0 && 
+                            !$('#okulBilgisiEkleBtn').is(e.target) && $('#okulBilgisiEkleBtn').has(e.target).length === 0) {
+                            dropdown.remove();
+                            $(document).off('click.placeholder-dropdown');
+                        }
+                    });
+                }, 100);
+            });
+
+            // Form submit
+            $('#sablonForm').on('submit', function (e) {
+                // Summernote içeriği zaten textarea'da, ek işlem gerekmez
+            });
+
+            // Okul seçimi dropdown kontrolü
+            var okulSelect = document.getElementById('okulSelect');
+            var tumOkullarOption = document.getElementById('tumOkullarOption');
+            var okulOptions = document.querySelectorAll('.okul-option');
+
+            if (okulSelect) {
+                okulSelect.addEventListener('change', function() {
+                    var selectedOptions = Array.from(this.selectedOptions);
+                    var isTumOkullarSelected = selectedOptions.some(opt => opt.value === '0');
+                    
+                    if (isTumOkullarSelected) {
+                        // "Tüm Okullar" seçildiyse diğer seçimleri temizle
+                        okulOptions.forEach(function(opt) {
+                            opt.selected = false;
+                        });
+                        tumOkullarOption.selected = true;
+                    } else {
+                        // Okul seçildiyse "Tüm Okullar" seçimini kaldır
+                        if (tumOkullarOption.selected) {
+                            tumOkullarOption.selected = false;
+                        }
+                    }
+                });
+
+                // Form submit edilirken "Tüm Okullar" seçiliyse seciliOkulIds'i boş gönder
+                var form = document.getElementById('sablonForm');
+                if (form) {
+                    form.addEventListener('submit', function(e) {
+                        var selectedOptions = Array.from(okulSelect.selectedOptions);
+                        var isTumOkullarSelected = selectedOptions.some(opt => opt.value === '0');
+                        
+                        if (isTumOkullarSelected) {
+                            // "Tüm Okullar" seçiliyse tüm option'ları temizle
+                            Array.from(okulSelect.options).forEach(function(opt) {
+                                opt.selected = false;
+                            });
+                        }
+                    });
+                }
+            }
+
+            // Summernote dropdown'larını Bootstrap 5 çakışmasından koru
+            function fixSummernoteDropdowns() {
+                // Tüm Summernote editor'ları için dropdown düzeltmesi
+                $('.note-editor').each(function() {
+                    var $editor = $(this);
+                    
+                    // TÜM dropdown butonlarını yakala (fontname, fontsize, color, table, para, style)
+                    var dropdownSelectors = '.note-fontname, .note-fontsize, .note-color, .note-table, .note-para, .note-style';
+                    
+                    // Mevcut handler'ları temizle ve yeni handler ekle
+                    $editor.find(dropdownSelectors).off('click.bs.dropdown').on('click', function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        var $btnGroup = $(this).closest('.note-btn-group');
+                        var $menu = $btnGroup.find('.note-dropdown-menu');
+                        
+                        // Diğer açık dropdown'ları kapat
+                        $('.note-btn-group.open').not($btnGroup).removeClass('open');
+                        
+                        // Bu dropdown'ı aç/kapat
+                        $btnGroup.toggleClass('open');
+                        
+                        // Dropdown dışına tıklandığında kapat
+                        if ($btnGroup.hasClass('open')) {
+                            setTimeout(function() {
+                                $(document).one('click', function(e) {
+                                    if (!$(e.target).closest($btnGroup).length) {
+                                        $btnGroup.removeClass('open');
+                                    }
+                                });
+                            }, 10);
+                        }
+                    });
+                    
+                    // Dropdown menü item'larına tıklandığında
+                    $editor.find('.note-dropdown-menu .note-dropdown-item').off('click.summernote-fix').on('click.summernote-fix', function(e) {
+                        // Bootstrap'in müdahalesini engelle ama Summernote'un kendi handler'ının çalışmasına izin ver
+                        var $item = $(this);
+                        var $btnGroup = $item.closest('.note-btn-group');
+                        
+                        // Dropdown'ı kapat (Summernote'un kendi handler'ı çalıştıktan sonra)
+                        setTimeout(function() {
+                            $btnGroup.removeClass('open');
+                        }, 150);
+                    });
+                });
+            }
+
+            // Summernote başlatıldıktan sonra dropdown'ları düzelt
+            setTimeout(function() {
+                fixSummernoteDropdowns();
+            }, 500);
+
+            // Yeni editor eklendiğinde de düzelt
+            $(document).on('summernote.init', function() {
+                setTimeout(fixSummernoteDropdowns, 100);
+            });
+        });
+    </script>
+}
+

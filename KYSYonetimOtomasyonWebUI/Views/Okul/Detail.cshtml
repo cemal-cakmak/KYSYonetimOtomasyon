@@ -1,0 +1,302 @@
+@model KYSYonetim.EntityLayer.Entities.Okul
+@{
+    ViewData["Title"] = "Okul Detay";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@Model.OkulAdi</h2>
+            <small class="text-muted">Okul Detay Bilgileri</small>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Geri Dön
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.OkulId" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        </div>
+    </div>
+
+    <!-- Okul Bilgileri -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Genel Bilgiler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">Okul Adı:</th>
+                            <td>@Model.OkulAdi</td>
+                        </tr>
+                        <tr>
+                            <th>Kurum Kodu:</th>
+                            <td>@(Model.KurumKodu ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>İlçe:</th>
+                            <td>@(Model.Ilce?.IlceAdi ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Adres:</th>
+                            <td>@(Model.Adres ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Telefon:</th>
+                            <td>@(Model.Telefon ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>@(Model.Email ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Çalışan Sayısı:</th>
+                            <td>@(Model.CalisanSayisi?.ToString() ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Müdür:</th>
+                            <td>@(Model.MudurAdi ?? "") @(Model.MudurSoyadi ?? "")</td>
+                        </tr>
+                        <tr>
+                            <th>Durum:</th>
+                            <td>
+                                @if (Model.Durum)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Pasif</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Oluşturma Tarihi:</th>
+                            <td>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Başvuru İstatistikleri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <div class="fs-2 fw-bold text-primary">@ViewBag.ToplamBasvuru</div>
+                                <div class="small text-muted">Toplam Başvuru</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <div class="fs-2 fw-bold text-success">@ViewBag.OnaylananBasvuru</div>
+                                <div class="small text-muted">Onaylanan</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <div class="fs-2 fw-bold text-warning">@ViewBag.BekleyenBasvuru</div>
+                                <div class="small text-muted">Beklemede</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <div class="fs-2 fw-bold text-danger">@ViewBag.ReddedilenBasvuru</div>
+                                <div class="small text-muted">Reddedilen</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Başvurular Listesi -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i>İlgili Başvurular
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Basvurular != null && ((List<KYSYonetim.EntityLayer.Entities.Basvuru>)ViewBag.Basvurular).Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Başvuru No</th>
+                                <th>Tarih</th>
+                                <th>Durum</th>
+                                <th>Notlar</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var basvuru in (List<KYSYonetim.EntityLayer.Entities.Basvuru>)ViewBag.Basvurular)
+                            {
+                                <tr>
+                                    <td>@(basvuru.BasvuruNo ?? basvuru.BasvuruId.ToString())</td>
+                                    <td>@basvuru.BasvuruTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        @if (basvuru.Durum == "Onaylandı")
+                                        {
+                                            <span class="badge bg-success">@basvuru.Durum</span>
+                                        }
+                                        else if (basvuru.Durum == "Reddedildi")
+                                        {
+                                            <span class="badge bg-danger">@basvuru.Durum</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">@basvuru.Durum</span>
+                                        }
+                                    </td>
+                                    <td>@(basvuru.Notlar?.Length > 50 ? basvuru.Notlar.Substring(0, 50) + "..." : basvuru.Notlar ?? "-")</td>
+                                    <td>
+                                        <a asp-controller="Basvuru" asp-action="Detail" asp-route-id="@basvuru.BasvuruId" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye me-1"></i>Detay
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <p>Bu okula ait başvuru bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- İç Tetkik Görevlisi Atama -->
+    @{
+        var rol = Context.Session.GetString("Rol");
+        var aktifAtama = ViewBag.AktifAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
+        var atamalar = ViewBag.Atamalar as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>();
+    }
+    @if (rol == "Admin")
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-check me-2"></i>İç Tetkik Görevlisi Atama
+                </h5>
+                <a asp-action="IcTetkikGorevlisiAtama" asp-route-okulId="@Model.OkulId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle me-2"></i>@(aktifAtama != null ? "Atamayı Değiştir" : "Görevli Ata")
+                </a>
+            </div>
+            <div class="card-body">
+                @if (aktifAtama != null)
+                {
+                    <div class="alert alert-success">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="alert-heading">
+                                    <i class="bi bi-check-circle me-2"></i>Aktif Atama
+                                </h6>
+                                <p class="mb-1">
+                                    <strong>Görevli:</strong> @($"{aktifAtama.IcTetkikGorevlisi?.Ad} {aktifAtama.IcTetkikGorevlisi?.Soyad}")
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Atama Tarihi:</strong> @aktifAtama.AtamaTarihi.ToString("dd.MM.yyyy")
+                                </p>
+                                @if (aktifAtama.BitisTarihi.HasValue)
+                                {
+                                    <p class="mb-1">
+                                        <strong>Bitiş Tarihi:</strong> @aktifAtama.BitisTarihi.Value.ToString("dd.MM.yyyy")
+                                    </p>
+                                }
+                                @if (!string.IsNullOrEmpty(aktifAtama.Aciklama))
+                                {
+                                    <p class="mb-0">
+                                        <strong>Açıklama:</strong> @aktifAtama.Aciklama
+                                    </p>
+                                }
+                            </div>
+                            <form asp-action="IcTetkikGorevlisiAtamaIptal" method="post" class="d-inline" onsubmit="return confirm('Bu atamayı iptal etmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="okulId" value="@Model.OkulId" />
+                                <input type="hidden" name="atamaId" value="@aktifAtama.AtamaId" />
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-circle me-1"></i>İptal Et
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Bu okula henüz iç tetkik görevlisi atanmamış.
+                    </div>
+                }
+
+                @if (atamalar.Any())
+                {
+                    <hr />
+                    <h6 class="mb-3">Atama Geçmişi</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Görevli</th>
+                                    <th>Atama Tarihi</th>
+                                    <th>Bitiş Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>Açıklama</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var atama in atamalar.OrderByDescending(a => a.AtamaTarihi))
+                                {
+                                    <tr>
+                                        <td>@($"{atama.IcTetkikGorevlisi?.Ad} {atama.IcTetkikGorevlisi?.Soyad}")</td>
+                                        <td>@atama.AtamaTarihi.ToString("dd.MM.yyyy")</td>
+                                        <td>@(atama.BitisTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>
+                                            @if (atama.Durum == "Aktif")
+                                            {
+                                                <span class="badge bg-success">@atama.Durum</span>
+                                            }
+                                            else if (atama.Durum == "Tamamlandi")
+                                            {
+                                                <span class="badge bg-info">@atama.Durum</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@atama.Durum</span>
+                                            }
+                                        </td>
+                                        <td>@(atama.Aciklama ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

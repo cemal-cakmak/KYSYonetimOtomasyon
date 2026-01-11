@@ -1,0 +1,135 @@
+@model KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi
+@{
+    ViewData["Title"] = "İç Tetkik Görevlisi Detayları";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">İç Tetkik Görevlisi Detayları</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.IcTetkikGorevlisiId" class="btn btn-warning">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Geri Dön
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person me-2"></i>Kişisel Bilgiler</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">Ad Soyad:</th>
+                            <td>@($"{Model.Ad} {Model.Soyad}")</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th>Telefon:</th>
+                            <td>@(Model.Telefon ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Unvan:</th>
+                            <td>@(Model.Unvan ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Adres:</th>
+                            <td>@(Model.Adres ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Durum:</th>
+                            <td>
+                                @if (Model.AktifMi)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Oluşturma Tarihi:</th>
+                            <td>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                        @if (Model.GuncellemeTarihi.HasValue)
+                        {
+                            <tr>
+                                <th>Güncelleme Tarihi:</th>
+                                <td>@Model.GuncellemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-check me-2"></i>Belgeler (@(Model.IcTetkikGorevlisiBelgeler?.Count ?? 0))</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.IcTetkikGorevlisiBelgeler != null && Model.IcTetkikGorevlisiBelgeler.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var belge in Model.IcTetkikGorevlisiBelgeler)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">@belge.Belge?.BelgeAdi</h6>
+                                            @if (!string.IsNullOrEmpty(belge.BelgeNo))
+                                            {
+                                                <p class="mb-1 small"><strong>Belge No:</strong> @belge.BelgeNo</p>
+                                            }
+                                            @if (belge.BelgeTarihi.HasValue)
+                                            {
+                                                <p class="mb-1 small"><strong>Tarih:</strong> @belge.BelgeTarihi.Value.ToString("dd.MM.yyyy")</p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(belge.BelgeVerenKurum))
+                                            {
+                                                <p class="mb-1 small"><strong>Kurum:</strong> @belge.BelgeVerenKurum</p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(belge.Notlar))
+                                            {
+                                                <p class="mb-0 small text-muted">@belge.Notlar</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Henüz belge eklenmemiş.</p>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Notlar))
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-sticky me-2"></i>Notlar</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Notlar</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

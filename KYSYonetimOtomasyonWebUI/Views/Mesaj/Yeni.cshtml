@@ -1,0 +1,79 @@
+@model KYSYonetim.EntityLayer.Entities.Mesaj
+@{
+    ViewData["Title"] = "Yeni Mesaj";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-envelope-plus me-2"></i>Yeni Mesaj
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-action="Yeni" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="AliciId" class="form-label">Alıcı <span class="text-danger">*</span></label>
+                    <select asp-for="AliciId" class="form-select" required>
+                        <option value="">Alıcı Seçin</option>
+                        @if (ViewBag.Kullanicilar != null)
+                        {
+                            @foreach (var kullanici in (List<KYSYonetim.EntityLayer.Entities.Kullanici>)ViewBag.Kullanicilar)
+                            {
+                                <option value="@kullanici.KullaniciId" selected="@(ViewBag.SecilenAliciId != null && (int)ViewBag.SecilenAliciId == kullanici.KullaniciId)">
+                                    @kullanici.Ad @kullanici.Soyad (@kullanici.KullaniciAdi) - @(kullanici.Okul?.OkulAdi ?? "")
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="AliciId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Baslik" class="form-label">Başlık <span class="text-danger">*</span></label>
+                    <input asp-for="Baslik" class="form-control" placeholder="Mesaj başlığı" required />
+                    <span asp-validation-for="Baslik" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Icerik" class="form-label">Mesaj İçeriği <span class="text-danger">*</span></label>
+                    <textarea asp-for="Icerik" class="form-control" rows="8" placeholder="Mesajınızı buraya yazın..." required></textarea>
+                    <span asp-validation-for="Icerik" class="text-danger"></span>
+                </div>
+
+                @if (ViewBag.IlgiliDokumanId != null)
+                {
+                    <input type="hidden" asp-for="IlgiliDokumanId" value="@ViewBag.IlgiliDokumanId" />
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu mesaj bir doküman ile ilişkilendirilecek.
+                    </div>
+                }
+
+                @if (ViewBag.IlgiliBasvuruId != null)
+                {
+                    <input type="hidden" asp-for="IlgiliBasvuruId" value="@ViewBag.IlgiliBasvuruId" />
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu mesaj bir başvuru ile ilişkilendirilecek.
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-2"></i>Gönder
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

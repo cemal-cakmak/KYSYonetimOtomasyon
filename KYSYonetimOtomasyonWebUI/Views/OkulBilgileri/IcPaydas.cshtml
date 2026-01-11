@@ -1,0 +1,105 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "İç Paydaş Bilgileri";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var icPaydas = ViewBag.IcPaydas as KYSYonetim.EntityLayer.Entities.OkulIcPaydas;
+    var detaylar = icPaydas?.OkulIcPaydasDetaylar?.OrderBy(d => d.SiraNo).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulIcPaydasDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IcPaydas })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">İç Paydaş Bilgileri</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (icPaydas == null)
+        {
+            <a asp-action="IcPaydasCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="IcPaydasEdit" asp-route-id="@(icPaydas?.OkulIcPaydasId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (icPaydas == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz iç paydaş bilgisi eklenmemiş. <a asp-action="IcPaydasCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>İç Paydaş Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Paydaş</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Sıra</th>
+                                    <th>Paydaş Adı</th>
+                                    <th>Paydaş Tipi</th>
+                                    <th>Etkisi</th>
+                                    <th>İlgili Standart</th>
+                                    <th>Açıklama</th>
+                                    <th>Oluşturma Tarihi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@detay.SiraNo</td>
+                                        <td><strong>@detay.PaydasAdi</strong></td>
+                                        <td>@(detay.PaydasTipi ?? "-")</td>
+                                        <td>@(detay.Etkisi ?? "-")</td>
+                                        <td>@(detay.IlgiliStandart ?? "-")</td>
+                                        <td>@(detay.Aciklama ?? "-")</td>
+                                        <td>@detay.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz paydaş eklenmemiş. Düzenle butonuna tıklayarak paydaş ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

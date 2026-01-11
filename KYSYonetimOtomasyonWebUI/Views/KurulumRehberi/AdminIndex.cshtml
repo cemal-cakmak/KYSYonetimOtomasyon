@@ -1,0 +1,126 @@
+@model List<KYSYonetim.EntityLayer.Entities.KurulumRehberi>
+@{
+    ViewData["Title"] = "Kurulum Rehberi Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-rocket-takeoff me-2"></i>Kurulum Rehberi Yönetimi
+            </h2>
+            <small class="text-muted">Toplam @Model.Count kayıt</small>
+        </div>
+        <a asp-action="AdminCreate" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Yeni Rehber Ekle
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Başlık</th>
+                                <th>Alt Açıklama</th>
+                                <th>Adım Sayısı</th>
+                                <th>Aktif</th>
+                                <th>Oluşturma Tarihi</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rehber in Model.OrderByDescending(r => r.OlusturmaTarihi))
+                            {
+                                <tr>
+                                    <td>@rehber.KurulumRehberiId</td>
+                                    <td>
+                                        <strong>@rehber.Baslik</strong>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(rehber.AltAciklama))
+                                        {
+                                            <small class="text-muted">@(rehber.AltAciklama.Length > 50 ? rehber.AltAciklama.Substring(0, 50) + "..." : rehber.AltAciklama)</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">-</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@(rehber.Adimlar?.Count ?? 0) Adım</span>
+                                    </td>
+                                    <td>
+                                        @if (rehber.Aktif)
+                                        {
+                                            <span class="badge bg-success">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Pasif</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@rehber.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a asp-action="AdminCreate" asp-route-id="@rehber.KurulumRehberiId" class="btn btn-outline-primary" title="Düzenle">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" onclick="deleteRehber(@rehber.KurulumRehberiId)" title="Sil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-3">Henüz kurulum rehberi eklenmemiş.</p>
+                    <a asp-action="AdminCreate" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>İlk Rehberi Oluştur
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteRehber(id) {
+            if (confirm('Bu kurulum rehberini silmek istediğinizden emin misiniz?')) {
+                // Silme işlemi için endpoint eklenebilir
+                alert('Silme işlemi henüz implement edilmedi.');
+            }
+        }
+    </script>
+}
+

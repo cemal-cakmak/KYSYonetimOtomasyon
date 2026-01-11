@@ -1,0 +1,171 @@
+@model KYSYonetimOtomasyonWebUI.Controllers.MenuAciklamaRequest
+@{
+    ViewData["Title"] = Model.MenuAciklamaId > 0 ? "Menü Açıklaması Düzenle" : "Yeni Menü Açıklaması Ekle";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-file-text me-2"></i>@ViewData["Title"]
+            </h2>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-action="Save" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" asp-for="MenuAciklamaId" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="MenuKey" class="form-label">Menü Key</label>
+                        @if (string.IsNullOrEmpty(Model.MenuKey))
+                        {
+                            <select asp-for="MenuKey" class="form-select" required>
+                                <option value="">-- Menü Seçin --</option>
+                                @if (ViewBag.MenuKeys != null)
+                                {
+                                    @foreach (var menu in (Dictionary<string, (string MenuAdi, string AnaMenuAdi)>)ViewBag.MenuKeys)
+                                    {
+                                        <option value="@menu.Key">@menu.Value.MenuAdi (@menu.Value.AnaMenuAdi)</option>
+                                    }
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input asp-for="MenuKey" class="form-control" readonly />
+                        }
+                        <span asp-validation-for="MenuKey" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AnaMenuAdi" class="form-label">Ana Menü</label>
+                        <input asp-for="AnaMenuAdi" class="form-control" readonly />
+                        <span asp-validation-for="AnaMenuAdi" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MenuAdi" class="form-label">Menü Adı</label>
+                    <input asp-for="MenuAdi" class="form-control" required />
+                    <span asp-validation-for="MenuAdi" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                    <textarea asp-for="Aciklama" class="form-control" id="aciklamaEditor"></textarea>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Açıklama metnini buraya girin. Bu açıklama Okul Yetkilisi sayfasında otomatik olarak görünecektir.
+                    </small>
+                    <span asp-validation-for="Aciklama" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="AktifMi" id="aktifMiSwitch">
+                        <label class="form-check-label" for="aktifMiSwitch">
+                            Aktif
+                        </label>
+                    </div>
+                    <small class="form-text text-muted">Pasif yapılırsa açıklama Okul Yetkilisi sayfasında görünmez.</small>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <!-- Summernote CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
+    
+    <!-- jQuery (Summernote için gerekli) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Summernote JS -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.js"></script>
+    
+    <!-- Summernote Türkçe dil dosyası -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-tr-TR.min.js"></script>
+    
+    <!-- Summernote Bootstrap 5 Uyumluluk CSS -->
+    <link href="~/css/summernote-fix.css" rel="stylesheet" asp-append-version="true" />
+    
+    <script>
+        $(document).ready(function() {
+            // Summernote Editor'ı başlat
+            $('#aciklamaEditor').summernote({
+                height: 400,
+                lang: 'tr-TR',
+                focus: true,
+                disableDragAndDrop: false,
+                dialogsInBody: true,
+                dialogsFade: false,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                popover: {
+                    image: [
+                        ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                        ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                        ['remove', ['removeMedia']]
+                    ],
+                    link: [
+                        ['link', ['linkDialogShow', 'unlink']]
+                    ],
+                    table: [
+                        ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                        ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                    ]
+                },
+                placeholder: 'Açıklama metnini buraya girin...'
+            });
+
+            // Form submit edilmeden önce Summernote içeriğini textarea'ya kaydet
+            $('form').on('submit', function() {
+                var content = $('#aciklamaEditor').summernote('code');
+                $('#aciklamaEditor').val(content);
+            });
+
+            // Menü seçildiğinde otomatik doldur
+            @if (ViewBag.MenuKeys != null)
+            {
+                <text>
+                document.getElementById('MenuKey').addEventListener('change', function() {
+                    var selectedKey = this.value;
+                    var menuKeys = @Html.Raw(Json.Serialize(ViewBag.MenuKeys));
+                    if (menuKeys[selectedKey]) {
+                        document.getElementById('MenuAdi').value = menuKeys[selectedKey].menuAdi;
+                        document.getElementById('AnaMenuAdi').value = menuKeys[selectedKey].anaMenuAdi;
+                    }
+                });
+                </text>
+            }
+        });
+    </script>
+}
+

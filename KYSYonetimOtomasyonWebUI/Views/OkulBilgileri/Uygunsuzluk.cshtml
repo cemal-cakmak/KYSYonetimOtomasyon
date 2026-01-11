@@ -1,0 +1,120 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Uygunsuzluk";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var uygunsuzluk = ViewBag.Uygunsuzluk as KYSYonetim.EntityLayer.Entities.OkulUygunsuzluk;
+    var detaylar = uygunsuzluk?.OkulUygunsuzlukDetaylar?.OrderBy(d => d.OkulUygunsuzlukDetayId).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulUygunsuzlukDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.Uygunsuzluk })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Uygunsuzluk</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (uygunsuzluk == null)
+        {
+            <a asp-action="UygunsuzlukCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="UygunsuzlukEdit" asp-route-id="@(uygunsuzluk?.OkulUygunsuzlukId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (uygunsuzluk == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz uygunsuzluk bilgisi eklenmemiş. <a asp-action="UygunsuzlukCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Uygunsuzluk Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Form No</th>
+                                    <th>Uygunsuzluk Tanımı</th>
+                                    <th>Tespit Tarihi</th>
+                                    <th>Tespit Eden</th>
+                                    <th>Kök Neden Analizi</th>
+                                    <th>Düzeltici Faaliyetler</th>
+                                    <th>Sorumlu Birim / Kişi</th>
+                                    <th>Tamamlanma Tarihi</th>
+                                    <th>Etkinlik Kontrolü</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@(detay.FormNo ?? "-")</td>
+                                        <td>@(detay.UygunsuzlukTanimi ?? "-")</td>
+                                        <td>@(detay.TespitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(detay.TespitEden ?? "-")</td>
+                                        <td>@(detay.KokNedenAnalizi ?? "-")</td>
+                                        <td>@(detay.DuzelticiFaaliyetler ?? "-")</td>
+                                        <td>@(detay.SorumluBirimKisi ?? "-")</td>
+                                        <td>@(detay.TamamlanmaTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(detay.EtkinlikKontrolu ?? "-")</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(detay.Durum))
+                                            {
+                                                <span class="badge bg-info">@detay.Durum</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

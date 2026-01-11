@@ -1,0 +1,152 @@
+@{
+    ViewData["Title"] = "Profil Yönetimi";
+    Layout = "_AdminLayout";
+    var gorevlisi = ViewBag.Gorevlisi as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi;
+}
+
+<div class="mt-4">
+    <h2>
+        <i class="bi bi-person-circle me-2"></i>Profil Yönetimi
+    </h2>
+    <hr />
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Profil" method="post" id="profilForm">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                <input type="hidden" name="IcTetkikGorevlisiId" value="@gorevlisi?.IcTetkikGorevlisiId" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ad *</label>
+                        <input type="text" name="Ad" class="form-control" value="@gorevlisi?.Ad" required />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Soyad *</label>
+                        <input type="text" name="Soyad" class="form-control" value="@gorevlisi?.Soyad" required />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" name="Email" class="form-control" value="@gorevlisi?.Email" required />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Telefon</label>
+                        <input type="text" name="Telefon" class="form-control" value="@gorevlisi?.Telefon" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ünvan</label>
+                        <input type="text" name="Unvan" class="form-control" value="@gorevlisi?.Unvan" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Adres</label>
+                        <textarea name="Adres" class="form-control" rows="2">@gorevlisi?.Adres</textarea>
+                    </div>
+                </div>
+
+                <!-- Şifre Bilgilendirme Mesajı -->
+                <div class="alert alert-info" id="sifreBilgi" style="display: none;">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Şifre Gereksinimleri:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>En az 6 karakter</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Yeni Şifre</label>
+                        <input type="password" name="Sifre" class="form-control" placeholder="Değiştirmek istemiyorsanız boş bırakın" id="sifre" />
+                        <small class="form-text text-muted">Şifreyi değiştirmek istemiyorsanız boş bırakın</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Yeni Şifre Tekrar</label>
+                        <input type="password" name="SifreTekrar" class="form-control" placeholder="Şifreyi tekrar giriniz" id="sifreTekrar" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Notlar</label>
+                        <textarea name="Notlar" class="form-control" rows="3">@gorevlisi?.Notlar</textarea>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="Index" asp-controller="IcTetkikDegerlendirme" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Geri Dön
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Şifre alanına odaklanıldığında bilgilendirme göster
+        document.getElementById('sifre').addEventListener('focus', function() {
+            document.getElementById('sifreBilgi').style.display = 'block';
+        });
+
+        // Şifre eşleşme kontrolü
+        document.getElementById('sifreTekrar').addEventListener('input', function() {
+            const sifre = document.getElementById('sifre').value;
+            const sifreTekrar = this.value;
+            
+            if (sifre !== sifreTekrar && sifreTekrar.length > 0) {
+                this.setCustomValidity('Şifreler eşleşmiyor');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Form submit kontrolü
+        document.getElementById('profilForm').addEventListener('submit', function(e) {
+            const sifre = document.getElementById('sifre').value;
+            const sifreTekrar = document.getElementById('sifreTekrar').value;
+            
+            if (sifre && sifre.length > 0) {
+                if (sifre.length < 6) {
+                    e.preventDefault();
+                    alert('Şifre en az 6 karakter olmalıdır.');
+                    return false;
+                }
+                
+                if (sifre !== sifreTekrar) {
+                    e.preventDefault();
+                    alert('Şifreler eşleşmiyor.');
+                    return false;
+                }
+            }
+        });
+    </script>
+}
+

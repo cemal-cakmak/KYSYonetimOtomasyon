@@ -1,0 +1,55 @@
+@model KYSYonetim.EntityLayer.Entities.MenuAciklama
+
+@if (Model != null && Model.AktifMi)
+{
+    <div class="alert alert-info border-start border-info border-4 mb-4 shadow-sm">
+        <div class="d-flex align-items-start">
+            <div class="flex-shrink-0 me-3">
+                <i class="bi bi-info-circle fs-4 text-info"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h5 class="alert-heading mb-2">
+                    <i class="bi bi-file-text me-2"></i>@Model.MenuAdi - Açıklama
+                </h5>
+                <div class="menu-aciklama-content">
+                    @Html.Raw(Model.Aciklama)
+                </div>
+                @if (Model.GuncellemeTarihi != null)
+                {
+                    <hr class="my-2">
+                    <small class="text-muted">
+                        <i class="bi bi-clock-history me-1"></i>
+                        Son güncelleme: @Model.GuncellemeTarihi.ToString("dd.MM.yyyy HH:mm")
+                    </small>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .menu-aciklama-content {
+        line-height: 1.6;
+    }
+    
+    .menu-aciklama-content p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .menu-aciklama-content ul,
+    .menu-aciklama-content ol {
+        margin-bottom: 0.5rem;
+        padding-left: 1.5rem;
+    }
+    
+    .menu-aciklama-content h1,
+    .menu-aciklama-content h2,
+    .menu-aciklama-content h3,
+    .menu-aciklama-content h4,
+    .menu-aciklama-content h5,
+    .menu-aciklama-content h6 {
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+    }
+</style>
+

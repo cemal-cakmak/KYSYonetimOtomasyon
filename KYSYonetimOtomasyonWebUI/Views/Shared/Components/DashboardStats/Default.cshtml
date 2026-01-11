@@ -1,0 +1,295 @@
+@{
+    var okulSayisi = ViewBag.OkulSayisi ?? 0;
+    var basvuruSayisi = ViewBag.BasvuruSayisi ?? 0;
+    var soruSayisi = ViewBag.SoruSayisi ?? 0;
+    var onaylananBasvuruSayisi = ViewBag.OnaylananBasvuruSayisi ?? 0;
+    var bekleyenBasvuruSayisi = ViewBag.BekleyenBasvuruSayisi ?? 0;
+    var reddedilenBasvuruSayisi = ViewBag.ReddedilenBasvuruSayisi ?? 0;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-success-alt">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-success-alt">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Onaylanan</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@onaylananBasvuruSayisi</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-warning">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-warning">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Bekleyen Başvurular</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@bekleyenBasvuruSayisi</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-danger">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-danger">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Reddedilen Başvurular</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@reddedilenBasvuruSayisi</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @{
+        var toplamDokuman = ViewBag.ToplamDokuman ?? 0;
+        var onayBekleyenDokuman = ViewBag.OnayBekleyenDokuman ?? 0;
+        var taslakDokuman = ViewBag.TaslakDokuman ?? 0;
+        var onaylananDokuman = ViewBag.OnaylananDokuman ?? 0;
+        var yayindakiDokuman = ViewBag.YayindakiDokuman ?? 0;
+    }
+
+    <!-- Doküman İstatistikleri -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-primary">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-primary">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Toplam Doküman</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@toplamDokuman</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-warning">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-warning">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Onay Bekleyen Dokümanlar</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@onayBekleyenDokuman</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-secondary">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-secondary">
+                            <i class="bi bi-file-earmark"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Taslak Dokümanlar</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@taslakDokuman</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-info">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-info">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Onaylanan Dokümanlar</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@onaylananDokuman</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 stats-card stats-card-success-alt">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="stats-icon stats-icon-success-alt">
+                            <i class="bi bi-globe"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Yayındaki Dokümanlar</h6>
+                        <h3 class="mb-0 fw-bold stats-number">@yayindakiDokuman</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-left: 4px solid transparent !important;
+        background: #fff;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+    }
+    
+    /* Primary - Mavi */
+    .stats-card-primary {
+        border-left-color: #0d6efd !important;
+    }
+    .stats-card-primary:hover {
+        background: linear-gradient(to right, rgba(13, 110, 253, 0.02), transparent);
+    }
+    .stats-icon-primary {
+        background: linear-gradient(135deg, #e7f1ff 0%, #cfe2ff 100%);
+        color: #0d6efd;
+    }
+    
+    /* Success - Yeşil */
+    .stats-card-success {
+        border-left-color: #198754 !important;
+    }
+    .stats-card-success:hover {
+        background: linear-gradient(to right, rgba(25, 135, 84, 0.02), transparent);
+    }
+    .stats-icon-success {
+        background: linear-gradient(135deg, #d1e7dd 0%, #a3cfbb 100%);
+        color: #198754;
+    }
+    
+    /* Success Alt - Turkuaz */
+    .stats-card-success-alt {
+        border-left-color: #20c997 !important;
+    }
+    .stats-card-success-alt:hover {
+        background: linear-gradient(to right, rgba(32, 201, 151, 0.02), transparent);
+    }
+    .stats-icon-success-alt {
+        background: linear-gradient(135deg, #d2f4ea 0%, #a6e9d5 100%);
+        color: #20c997;
+    }
+    
+    /* Info - Açık Mavi */
+    .stats-card-info {
+        border-left-color: #0dcaf0 !important;
+    }
+    .stats-card-info:hover {
+        background: linear-gradient(to right, rgba(13, 202, 240, 0.02), transparent);
+    }
+    .stats-icon-info {
+        background: linear-gradient(135deg, #cff4fc 0%, #9eeaf9 100%);
+        color: #0dcaf0;
+    }
+    
+    /* Warning - Sarı */
+    .stats-card-warning {
+        border-left-color: #ffc107 !important;
+    }
+    .stats-card-warning:hover {
+        background: linear-gradient(to right, rgba(255, 193, 7, 0.02), transparent);
+    }
+    .stats-icon-warning {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+        color: #ffc107;
+    }
+    
+    /* Danger - Kırmızı */
+    .stats-card-danger {
+        border-left-color: #dc3545 !important;
+    }
+    .stats-card-danger:hover {
+        background: linear-gradient(to right, rgba(220, 53, 69, 0.02), transparent);
+    }
+    .stats-icon-danger {
+        background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
+        color: #dc3545;
+    }
+    
+    /* Secondary - Gri */
+    .stats-card-secondary {
+        border-left-color: #6c757d !important;
+    }
+    .stats-card-secondary:hover {
+        background: linear-gradient(to right, rgba(108, 117, 125, 0.02), transparent);
+    }
+    .stats-icon-secondary {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        color: #6c757d;
+    }
+    
+    /* İkon Stilleri */
+    .stats-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover .stats-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Sayı Stilleri */
+    .stats-number {
+        font-size: 2rem;
+        line-height: 1.2;
+        color: #212529;
+    }
+    
+    @@media (max-width: 768px) {
+        .stats-number {
+            font-size: 1.5rem;
+        }
+        .stats-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 1.25rem;
+        }
+    }
+</style>
+

@@ -1,0 +1,193 @@
+@model KYSYonetim.DtoLayer.Dtos.Kullanici.KullaniciUpdateDto
+@{
+    ViewData["Title"] = "Profil Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <h2>
+        <i class="bi bi-person-circle me-2"></i>Profil Yönetimi
+    </h2>
+    <hr />
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Profil" method="post" id="profilForm">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                <input type="hidden" asp-for="KullaniciId" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="KullaniciAdi" class="form-label">Kullanıcı Adı *</label>
+                        <input asp-for="KullaniciAdi" class="form-control" />
+                        <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">Email *</label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Şifre Bilgilendirme Mesajı -->
+                <div class="alert alert-info" id="sifreBilgi" style="display: none;">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Şifre Gereksinimleri:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>En az 8 karakter</li>
+                        <li>En az bir büyük harf (A-Z)</li>
+                        <li>En az bir küçük harf (a-z)</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Sifre" class="form-label">Yeni Şifre</label>
+                        <input asp-for="Sifre" type="password" class="form-control" placeholder="Değiştirmek istemiyorsanız boş bırakın" id="sifre" />
+                        <small class="form-text text-muted">Şifreyi değiştirmek istemiyorsanız boş bırakın</small>
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                        @if (ViewBag.SifreGereksinimleri != null)
+                        {
+                            <div class="alert alert-warning mt-2 small">
+                                <strong>Hata:</strong>
+                                <pre class="mb-0 mt-2">@ViewBag.SifreGereksinimleri</pre>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SifreTekrar" class="form-label">Yeni Şifre Tekrar</label>
+                        <input asp-for="SifreTekrar" type="password" class="form-control" placeholder="Şifreyi tekrar giriniz" id="sifreTekrar" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Rol</label>
+                        <input type="text" class="form-control" value="@Model.Rol" disabled />
+                        <input type="hidden" asp-for="Rol" />
+                        <small class="form-text text-muted">Rol değiştirilemez</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Ad" class="form-label">Ad</label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Soyad" class="form-label">Soyad</label>
+                        <input asp-for="Soyad" class="form-control" />
+                        <span asp-validation-for="Soyad" class="text-danger"></span>
+                    </div>
+                </div>
+
+                @if (Model.Rol == "OkulYetkilisi" && Model.OkulId.HasValue)
+                {
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Bağlı Okul</label>
+                            @{
+                                var okul = ViewBag.Okullar as List<KYSYonetim.EntityLayer.Entities.Okul> ?? new List<KYSYonetim.EntityLayer.Entities.Okul>();
+                                var bagliOkul = okul.FirstOrDefault(o => o.OkulId == Model.OkulId);
+                            }
+                            <input type="text" class="form-control" value="@(bagliOkul?.OkulAdi ?? "-")" disabled />
+                            <small class="form-text text-muted">Bağlı okul değiştirilemez</small>
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-controller="Auth" asp-action="SifreDegistir" class="btn btn-warning">
+                        <i class="bi bi-key me-2"></i>Şifre Değiştir
+                    </a>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Geri Dön
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Şifre alanına odaklanıldığında bilgilendirme göster
+        document.getElementById('sifre').addEventListener('focus', function() {
+            document.getElementById('sifreBilgi').style.display = 'block';
+        });
+
+        // Şifre eşleşme kontrolü
+        document.getElementById('sifreTekrar').addEventListener('input', function() {
+            const sifre = document.getElementById('sifre').value;
+            const sifreTekrar = this.value;
+            
+            // Eğer her iki alan da boşsa, validation hatası gösterme
+            if (sifre.length === 0 && sifreTekrar.length === 0) {
+                this.setCustomValidity('');
+                return;
+            }
+            
+            // Şifre girilmişse eşleşme kontrolü yap
+            if (sifre.length > 0 && sifre !== sifreTekrar) {
+                this.setCustomValidity('Şifreler eşleşmiyor');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+        
+        // Şifre alanı değiştiğinde de kontrol et
+        document.getElementById('sifre').addEventListener('input', function() {
+            const sifre = this.value;
+            const sifreTekrar = document.getElementById('sifreTekrar').value;
+            
+            // Eğer her iki alan da boşsa, validation hatası gösterme
+            if (sifre.length === 0 && sifreTekrar.length === 0) {
+                document.getElementById('sifreTekrar').setCustomValidity('');
+                return;
+            }
+            
+            // Şifre girilmişse eşleşme kontrolü yap
+            if (sifre.length > 0 && sifre !== sifreTekrar && sifreTekrar.length > 0) {
+                document.getElementById('sifreTekrar').setCustomValidity('Şifreler eşleşmiyor');
+            } else {
+                document.getElementById('sifreTekrar').setCustomValidity('');
+            }
+        });
+        
+        // Form submit edilmeden önce şifre kontrolü
+        document.getElementById('profilForm').addEventListener('submit', function(e) {
+            const sifre = document.getElementById('sifre').value;
+            const sifreTekrar = document.getElementById('sifreTekrar').value;
+            
+            // Eğer her iki alan da boşsa, validation'ı temizle
+            if (sifre.length === 0 && sifreTekrar.length === 0) {
+                document.getElementById('sifre').setCustomValidity('');
+                document.getElementById('sifreTekrar').setCustomValidity('');
+            }
+        });
+    </script>
+}

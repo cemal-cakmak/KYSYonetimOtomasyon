@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35919.96 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetimOtomasyonApi", "KYSYonetimOtomasyonApi\KYSYonetimOtomasyonApi.csproj", "{A6B162CB-4F63-4D08-915B-30CF12DE371E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetimOtomasyonWebUI", "KYSYonetimOtomasyonWebUI\KYSYonetimOtomasyonWebUI.csproj", "{C235D2E4-B23B-4DD7-BBEF-8E5D1AA8C26B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.BusinessLayer", "KYSYonetimOtomasyon.BusinessLayer\KYSYonetim.BusinessLayer.csproj", "{36E47C66-745C-43E4-832E-082C440446FF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.DataAccessLayer", "KYSYonetim.DataAccessLayer\KYSYonetim.DataAccessLayer.csproj", "{79DFD8A1-6A2D-457A-B61B-3D5FE9377C1E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.EntityLayer", "KYSYonetim.EntityLayer\KYSYonetim.EntityLayer.csproj", "{789A7A15-2454-4128-A94B-3A6A57EA4190}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.DtoLayer", "KYSYonetim.DtoLayer\KYSYonetim.DtoLayer.csproj", "{F9691890-3FF5-41D2-9F12-14194B88DA14}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A6B162CB-4F63-4D08-915B-30CF12DE371E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6B162CB-4F63-4D08-915B-30CF12DE371E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6B162CB-4F63-4D08-915B-30CF12DE371E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6B162CB-4F63-4D08-915B-30CF12DE371E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C235D2E4-B23B-4DD7-BBEF-8E5D1AA8C26B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C235D2E4-B23B-4DD7-BBEF-8E5D1AA8C26B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C235D2E4-B23B-4DD7-BBEF-8E5D1AA8C26B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C235D2E4-B23B-4DD7-BBEF-8E5D1AA8C26B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36E47C66-745C-43E4-832E-082C440446FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36E47C66-745C-43E4-832E-082C440446FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36E47C66-745C-43E4-832E-082C440446FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36E47C66-745C-43E4-832E-082C440446FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79DFD8A1-6A2D-457A-B61B-3D5FE9377C1E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79DFD8A1-6A2D-457A-B61B-3D5FE9377C1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79DFD8A1-6A2D-457A-B61B-3D5FE9377C1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79DFD8A1-6A2D-457A-B61B-3D5FE9377C1E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{789A7A15-2454-4128-A94B-3A6A57EA4190}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{789A7A15-2454-4128-A94B-3A6A57EA4190}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{789A7A15-2454-4128-A94B-3A6A57EA4190}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{789A7A15-2454-4128-A94B-3A6A57EA4190}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2D55D99B-A2F2-4AD4-9A7D-D85D35A9B823}
+	EndGlobalSection
+EndGlobal

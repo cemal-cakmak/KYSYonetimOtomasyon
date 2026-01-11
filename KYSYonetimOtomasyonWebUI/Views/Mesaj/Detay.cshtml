@@ -1,0 +1,168 @@
+@model KYSYonetim.EntityLayer.Entities.Mesaj
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+    Layout = "_AdminLayout";
+    var kullaniciIdStr = Context.Session.GetString("KullaniciId");
+    int kullaniciId = 0;
+    int.TryParse(kullaniciIdStr, out kullaniciId);
+    var isAlici = Model.AliciId == kullaniciId;
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-envelope me-2"></i>Mesaj Detayı
+        </h2>
+        <div>
+            <a asp-action="@(isAlici ? "Index" : "Gonderilen")" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Geri
+            </a>
+            @if (isAlici)
+            {
+                <a asp-action="Yeni" asp-route-aliciId="@Model.GondericiId" class="btn btn-primary">
+                    <i class="bi bi-reply me-2"></i>Yanıtla
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">@Model.Baslik</h5>
+                    <small class="text-muted">
+                        @if (isAlici)
+                        {
+                            <span><strong>Gönderen:</strong> @Model.Gonderici.Ad @Model.Gonderici.Soyad (@Model.Gonderici.KullaniciAdi)</span>
+                        }
+                        else
+                        {
+                            <span><strong>Alıcı:</strong> @Model.Alici.Ad @Model.Alici.Soyad (@Model.Alici.KullaniciAdi)</span>
+                        }
+                    </small>
+                </div>
+                <div>
+                    @if (Model.OkunduMu)
+                    {
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle me-1"></i>Okundu
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">
+                            <i class="bi bi-clock me-1"></i>Okunmadı
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <small class="text-muted">
+                    <i class="bi bi-clock me-1"></i>Gönderim: @Model.GonderimTarihi.ToString("dd.MM.yyyy HH:mm")
+                    @if (Model.OkunmaTarihi.HasValue)
+                    {
+                        <span class="ms-3">
+                            <i class="bi bi-check2 me-1"></i>Okunma: @Model.OkunmaTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    }
+                </small>
+            </div>
+
+            @if (Model.IlgiliDokuman != null)
+            {
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    <strong>İlgili Doküman:</strong>
+                    <a asp-controller="Dokuman" asp-action="Details" asp-route-id="@Model.IlgiliDokumanId" class="alert-link">
+                        @Model.IlgiliDokuman.DokumanAdi
+                    </a>
+                </div>
+            }
+
+            @if (Model.IlgiliBasvuru != null)
+            {
+                <div class="alert alert-warning mb-3">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    <strong>İlgili Başvuru:</strong>
+                    <a asp-controller="Basvuru" asp-action="Detail" asp-route-id="@Model.IlgiliBasvuruId" class="alert-link">
+                        @Model.IlgiliBasvuru.BasvuruNo
+                    </a>
+                </div>
+            }
+
+            <div class="border rounded p-4 bg-light">
+                @Html.Raw(Model.Icerik)
+            </div>
+
+            <div class="mt-4">
+                @if (isAlici)
+                {
+                    <a asp-action="Yeni" asp-route-aliciId="@Model.GondericiId" class="btn btn-primary">
+                        <i class="bi bi-reply me-2"></i>Yanıtla
+                    </a>
+                }
+                <button type="button" class="btn btn-outline-danger" onclick="silMesaj(@Model.MesajId)">
+                    <i class="bi bi-trash me-2"></i>Sil
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sayfa yüklendiğinde mesaj sayısını güncelle
+        document.addEventListener('DOMContentLoaded', function() {
+            guncelleMesajSayisi();
+        });
+
+        function silMesaj(mesajId) {
+            if (confirm('Bu mesajı silmek istediğinizden emin misiniz?')) {
+                fetch('@Url.Action("Sil", "Mesaj")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': '@Html.AntiForgeryToken()'
+                    },
+                    body: JSON.stringify({ id: mesajId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        guncelleMesajSayisi(); // Mesaj sayısını güncelle
+                        window.location.href = '@Url.Action("Index", "Mesaj")';
+                    } else {
+                        alert(data.message || 'Mesaj silinirken bir hata oluştu.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Mesaj silinirken bir hata oluştu.');
+                });
+            }
+        }
+
+        // Mesaj sayısını güncelle
+        function guncelleMesajSayisi() {
+            fetch('@Url.Action("GetOkunmamisSayisi", "Mesaj")')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.getElementById('mesajBadge');
+                    const count = document.getElementById('mesajCount');
+                    if (badge && count) {
+                        if (data.count > 0) {
+                            badge.style.display = 'block';
+                            count.textContent = data.count;
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(error => console.error('Mesaj sayısı güncellenirken hata:', error));
+        }
+    </script>
+}
+

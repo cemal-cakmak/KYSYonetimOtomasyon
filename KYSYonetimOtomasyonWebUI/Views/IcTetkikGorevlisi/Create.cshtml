@@ -1,0 +1,189 @@
+@model KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi
+@{
+    ViewData["Title"] = "Yeni İç Tetkik Görevlisi Ekle";
+    Layout = "_AdminLayout";
+    var belgeler = ViewBag.Belgeler as List<KYSYonetim.EntityLayer.Entities.IcTetkikBelgesi> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikBelgesi>();
+}
+
+<div class="mt-4">
+    <h2>Yeni İç Tetkik Görevlisi Ekle</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-12">
+            <form asp-action="Create" method="post" id="gorevlisiForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-person me-2"></i>Kişisel Bilgiler</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Ad" class="form-label">Ad *</label>
+                                <input asp-for="Ad" class="form-control" placeholder="Adını giriniz" required />
+                                <span asp-validation-for="Ad" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Soyad" class="form-label">Soyad *</label>
+                                <input asp-for="Soyad" class="form-control" placeholder="Soyadını giriniz" required />
+                                <span asp-validation-for="Soyad" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label">Email *</label>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="Email adresini giriniz" required />
+                                <small class="form-text text-muted">Bu email adresi giriş için kullanılacaktır.</small>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Telefon" class="form-label">Telefon</label>
+                                <input asp-for="Telefon" class="form-control" placeholder="Telefon numarası giriniz" />
+                                <span asp-validation-for="Telefon" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="sifre" class="form-label">Şifre *</label>
+                                <input type="password" name="sifre" id="sifre" class="form-control" placeholder="Şifre giriniz" required />
+                                <small class="form-text text-muted">Giriş için kullanılacak şifreyi belirleyin.</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="sifreTekrar" class="form-label">Şifre Tekrar *</label>
+                                <input type="password" name="sifreTekrar" id="sifreTekrar" class="form-control" placeholder="Şifreyi tekrar giriniz" required />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Unvan" class="form-label">Unvan</label>
+                                <input asp-for="Unvan" class="form-control" placeholder="Unvan giriniz" />
+                                <span asp-validation-for="Unvan" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="Adres" class="form-label">Adres</label>
+                                <textarea asp-for="Adres" class="form-control" rows="2" placeholder="Adres giriniz"></textarea>
+                                <span asp-validation-for="Adres" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="Notlar" class="form-label">Notlar</label>
+                                <textarea asp-for="Notlar" class="form-control" rows="3" placeholder="Notlar giriniz"></textarea>
+                                <span asp-validation-for="Notlar" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="AktifMi" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="AktifMi" class="form-check-label">
+                                    Aktif
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-check me-2"></i>Belgeler</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">İç tetkik görevlisinin sahip olduğu belgeleri seçiniz. Bir kişi birden fazla belgeye sahip olabilir.</p>
+                        
+                        <div id="belgelerContainer">
+                            @foreach (var belge in belgeler)
+                            {
+                                <div class="card mb-3 belge-item" data-belge-id="@belge.BelgeId">
+                                    <div class="card-body">
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input belge-checkbox" type="checkbox" name="seciliBelgeler" value="@belge.BelgeId" id="belge_@belge.BelgeId" />
+                                            <label class="form-check-label fw-bold" for="belge_@belge.BelgeId">
+                                                @belge.BelgeAdi
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="belge-detaylar" style="display: none;">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label small">Belge No</label>
+                                                    <input type="text" class="form-control form-control-sm" name="belgeNo" placeholder="Belge numarası" />
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label small">Belge Tarihi</label>
+                                                    <input type="date" class="form-control form-control-sm" name="belgeTarihi" />
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label small">Belgeyi Veren Kurum</label>
+                                                    <input type="text" class="form-control form-control-sm" name="belgeVerenKurum" placeholder="Kurum adı" />
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label small">Notlar</label>
+                                                    <input type="text" class="form-control form-control-sm" name="belgeNotlar" placeholder="Notlar" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Geri Dön
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Belge checkbox'ları için toggle
+            $('.belge-checkbox').on('change', function() {
+                var belgeItem = $(this).closest('.belge-item');
+                var detaylar = belgeItem.find('.belge-detaylar');
+                
+                if ($(this).is(':checked')) {
+                    detaylar.slideDown();
+                } else {
+                    detaylar.slideUp();
+                }
+            });
+
+            // Form submit
+            $('#gorevlisiForm').on('submit', function(e) {
+                // En az bir belge seçilmiş olmalı (opsiyonel - isterseniz kaldırabilirsiniz)
+                var seciliBelgeler = $('.belge-checkbox:checked').length;
+                // if (seciliBelgeler === 0) {
+                //     e.preventDefault();
+                //     alert('En az bir belge seçmelisiniz.');
+                //     return false;
+                // }
+            });
+        });
+    </script>
+}
+

@@ -1,0 +1,97 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "İç Paydaş Anketi";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var anket = ViewBag.Anket as KYSYonetim.EntityLayer.Entities.OkulIcPaydasAnket;
+    var sorular = anket?.OkulIcPaydasAnketSorular?.OrderBy(s => s.SiraNo).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulIcPaydasAnketSoru>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.IcPaydasAnket })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">İç Paydaş Anketi</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (anket == null)
+        {
+            <a asp-action="IcPaydasAnketCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Anket Oluştur
+            </a>
+        }
+        else
+        {
+            <a asp-action="IcPaydasAnketEdit" asp-route-id="@(anket?.OkulIcPaydasAnketId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (anket == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz anket oluşturulmamış. <a asp-action="IcPaydasAnketCreate" class="alert-link">Yeni anket oluşturmak için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Anket Soruları</h5>
+                <span class="badge bg-primary">@sorular.Count Soru</span>
+            </div>
+            <div class="card-body">
+                @if (sorular.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">Sıra</th>
+                                    <th>Soru Metni</th>
+                                    <th style="width: 150px;">Oluşturma Tarihi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var soru in sorular)
+                                {
+                                    <tr>
+                                        <td>@soru.SiraNo</td>
+                                        <td><strong>@soru.SoruMetni</strong></td>
+                                        <td>@soru.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz soru eklenmemiş. Düzenle butonuna tıklayarak soru ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

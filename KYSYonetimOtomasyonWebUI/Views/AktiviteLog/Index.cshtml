@@ -1,0 +1,205 @@
+@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.EntityLayer.Entities.SistemLog>
+@{
+    ViewData["Title"] = "Aktivite Geçmişi";
+    Layout = "_AdminLayout";
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-clock-history me-2"></i>Aktivite Geçmişi
+            </h2>
+            <small class="text-muted">Sistem aktiviteleri ve kullanıcı işlemleri</small>
+        </div>
+    </div>
+
+    <!-- Filtreleme -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-funnel me-2"></i>Filtreleme
+                <button class="btn btn-sm btn-link p-0 ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#filtreCollapse" aria-expanded="false" aria-controls="filtreCollapse">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </h5>
+        </div>
+        <div class="collapse @(ViewBag.Modul != null || ViewBag.IslemTipi != null || ViewBag.KullaniciId != null || ViewBag.BaslangicTarihi != null ? "show" : "")" id="filtreCollapse">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small">Modül</label>
+                            <select name="modul" class="form-select">
+                                <option value="">Tümü</option>
+                                <option value="Dokuman" selected="@(ViewBag.Modul?.ToString() == "Dokuman")">Doküman</option>
+                                <option value="Basvuru" selected="@(ViewBag.Modul?.ToString() == "Basvuru")">Başvuru</option>
+                                <option value="Kullanici" selected="@(ViewBag.Modul?.ToString() == "Kullanici")">Kullanıcı</option>
+                                <option value="Sistem" selected="@(ViewBag.Modul?.ToString() == "Sistem")">Sistem</option>
+                                <option value="Mesaj" selected="@(ViewBag.Modul?.ToString() == "Mesaj")">Mesaj</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">İşlem Tipi</label>
+                            <select name="islemTipi" class="form-select">
+                                <option value="">Tümü</option>
+                                <option value="DokumanOlustur" selected="@(ViewBag.IslemTipi?.ToString() == "DokumanOlustur")">Doküman Oluştur</option>
+                                <option value="DokumanGuncelle" selected="@(ViewBag.IslemTipi?.ToString() == "DokumanGuncelle")">Doküman Güncelle</option>
+                                <option value="DokumanSil" selected="@(ViewBag.IslemTipi?.ToString() == "DokumanSil")">Doküman Sil</option>
+                                <option value="DokumanOnayla" selected="@(ViewBag.IslemTipi?.ToString() == "DokumanOnayla")">Doküman Onayla</option>
+                                <option value="DokumanReddet" selected="@(ViewBag.IslemTipi?.ToString() == "DokumanReddet")">Doküman Reddet</option>
+                                <option value="KullaniciGiris" selected="@(ViewBag.IslemTipi?.ToString() == "KullaniciGiris")">Kullanıcı Giriş</option>
+                                <option value="KullaniciCikis" selected="@(ViewBag.IslemTipi?.ToString() == "KullaniciCikis")">Kullanıcı Çıkış</option>
+                                <option value="MesajGonder" selected="@(ViewBag.IslemTipi?.ToString() == "MesajGonder")">Mesaj Gönder</option>
+                            </select>
+                        </div>
+                        @if (ViewBag.Kullanicilar != null)
+                        {
+                            <div class="col-md-3">
+                                <label class="form-label small">Kullanıcı</label>
+                                <select name="kullaniciId" class="form-select">
+                                    <option value="">Tümü</option>
+                                    @foreach (var kullanici in (List<KYSYonetim.EntityLayer.Entities.Kullanici>)ViewBag.Kullanicilar)
+                                    {
+                                        <option value="@kullanici.KullaniciId" selected="@(ViewBag.KullaniciId != null && (int)ViewBag.KullaniciId == kullanici.KullaniciId)">@kullanici.Ad @kullanici.Soyad (@kullanici.KullaniciAdi)</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        <div class="col-md-3">
+                            <label class="form-label small">Başlangıç Tarihi</label>
+                            <input type="date" name="baslangicTarihi" class="form-control" value="@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Bitiş Tarihi</label>
+                            <input type="date" name="bitisTarihi" class="form-control" value="@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i>Filtrele
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Temizle
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Listesi -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Tarih/Saat</th>
+                                <th>Kullanıcı</th>
+                                <th>İşlem</th>
+                                <th>Modül</th>
+                                <th>Durum</th>
+                                <th>Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <small>@log.IslemTarihi.ToString("dd.MM.yyyy HH:mm:ss")</small>
+                                    </td>
+                                    <td>
+                                        <strong>@(log.Kullanici?.Ad ?? "") @(log.Kullanici?.Soyad ?? "")</strong>
+                                        <br />
+                                        <small class="text-muted">@(log.Kullanici?.KullaniciAdi ?? "-")</small>
+                                    </td>
+                                    <td>
+                                        <strong>@log.IslemAdi</strong>
+                                        @if (!string.IsNullOrEmpty(log.Aciklama))
+                                        {
+                                            <br />
+                                            <small class="text-muted">@log.Aciklama</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@(log.Modul ?? "-")</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var durumBadgeClass = log.Durum switch
+                                            {
+                                                "Basarili" => "bg-success",
+                                                "Hata" => "bg-danger",
+                                                "Uyari" => "bg-warning",
+                                                _ => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @durumBadgeClass">@(log.Durum ?? "-")</span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.HataMesaji))
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#hataModal@(log.LogId)">
+                                                <i class="bi bi-exclamation-triangle"></i> Hata
+                                            </button>
+                                            <div class="modal fade" id="hataModal@(log.LogId)" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Hata Detayı</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <pre>@log.HataMesaji</pre>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Sayfa navigasyonu" class="mt-3">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                                <a class="page-link" href="?page=@(Model.PageNumber - 1)&pageSize=@Model.PageSize&modul=@ViewBag.Modul&islemTipi=@ViewBag.IslemTipi&kullaniciId=@ViewBag.KullaniciId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" aria-label="Önceki">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            @for (int i = Model.StartPage; i <= Model.EndPage; i++)
+                            {
+                                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                    <a class="page-link" href="?page=@i&pageSize=@Model.PageSize&modul=@ViewBag.Modul&islemTipi=@ViewBag.IslemTipi&kullaniciId=@ViewBag.KullaniciId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                                <a class="page-link" href="?page=@(Model.PageNumber + 1)&pageSize=@Model.PageSize&modul=@ViewBag.Modul&islemTipi=@ViewBag.IslemTipi&kullaniciId=@ViewBag.KullaniciId&baslangicTarihi=@(ViewBag.BaslangicTarihi?.ToString("yyyy-MM-dd"))&bitisTarihi=@(ViewBag.BitisTarihi?.ToString("yyyy-MM-dd"))" aria-label="Sonraki">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <p>Henüz aktivite logu bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

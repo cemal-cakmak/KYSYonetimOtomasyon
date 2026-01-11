@@ -1,0 +1,508 @@
+@model KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme
+@{
+    ViewData["Title"] = "Doküman Değerlendirme";
+    Layout = "_AdminLayout";
+    var dokuman = ViewBag.Dokuman as KYSYonetim.EntityLayer.Entities.Dokuman;
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var isNew = Model.DegerlendirmeId == 0;
+}
+
+<div class="mt-4">
+    @* Breadcrumb Navigasyonu *@
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="Index" asp-controller="IcTetkikDegerlendirme">
+                    <i class="bi bi-building me-1"></i>Atanan Okullar
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="OkulDetay" asp-route-okulId="@(dokuman?.OkulId ?? 0)">
+                    <i class="bi bi-info-circle me-1"></i>@(okul?.OkulAdi ?? "Okul")
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="DokumanListesi" asp-route-okulId="@(dokuman?.OkulId ?? 0)">
+                    <i class="bi bi-file-text me-1"></i>Doküman Listesi
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="bi bi-clipboard-check me-1"></i>Değerlendirme
+            </li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Doküman Değerlendirme</h2>
+            <small class="text-muted">@(dokuman?.DokumanAdi ?? "Doküman") - @(okul?.OkulAdi ?? "Okul")</small>
+        </div>
+        <div>
+            <a asp-action="DokumanListesi" asp-route-okulId="@(dokuman?.OkulId ?? 0)" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Geri Dön
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="DokumanDegerlendir" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DokumanId" />
+        <input type="hidden" asp-for="IcTetkikGorevlisiId" />
+        @if (!isNew)
+        {
+            <input type="hidden" asp-for="DegerlendirmeId" />
+        }
+
+        <div class="row g-4">
+            <!-- Doküman Bilgileri -->
+            <div class="col-md-12">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-file-text me-2"></i>Doküman Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th width="40%">Doküman Adı:</th>
+                                        <td>@(dokuman?.DokumanAdi ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Doküman Tipi:</th>
+                                        <td>@(dokuman?.DokumanTipi?.TipAdi ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Doküman No:</th>
+                                        <td>@(dokuman?.DokumanNo ?? "-")</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th width="40%">Okul:</th>
+                                        <td>@(okul?.OkulAdi ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Doküman Durumu:</th>
+                                        <td>
+                                            @if (dokuman?.Durum == "Onaylandi")
+                                            {
+                                                <span class="badge bg-success">Onaylandı</span>
+                                            }
+                                            else if (dokuman?.Durum == "OnayBekliyor")
+                                            {
+                                                <span class="badge bg-warning">Onay Bekliyor</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(dokuman?.Durum ?? "-")</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Oluşturma Tarihi:</th>
+                                        <td>@(dokuman?.OlusturmaTarihi.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="@Url.Action("Details", "Dokuman", new { id = dokuman?.DokumanId })" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-2"></i>Dokümanı Görüntüle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Değerlendirme Formu -->
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-clipboard-check me-2"></i>Değerlendirme
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block mb-3">Değerlendirme Durumu *</label>
+                            <div class="row g-2" id="durumSecimi">
+                                <div class="col-md-6 col-lg-4">
+                                    <input type="radio" asp-for="Durum" value="Beklemede" id="durumBeklemede" class="btn-check" required />
+                                    <label for="durumBeklemede" class="btn btn-outline-secondary w-100 durum-btn">
+                                        <i class="bi bi-clock-history me-2"></i>Beklemede
+                                    </label>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <input type="radio" asp-for="Durum" value="İncelendi" id="durumIncelendi" class="btn-check" />
+                                    <label for="durumIncelendi" class="btn btn-outline-info w-100 durum-btn">
+                                        <i class="bi bi-eye me-2"></i>İncelendi
+                                    </label>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <input type="radio" asp-for="Durum" value="Onaylandi" id="durumOnaylandi" class="btn-check" />
+                                    <label for="durumOnaylandi" class="btn btn-outline-success w-100 durum-btn">
+                                        <i class="bi bi-check-circle me-2"></i>Onaylandı
+                                    </label>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <input type="radio" asp-for="Durum" value="Reddedildi" id="durumReddedildi" class="btn-check" />
+                                    <label for="durumReddedildi" class="btn btn-outline-danger w-100 durum-btn">
+                                        <i class="bi bi-x-circle me-2"></i>Reddedildi
+                                    </label>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <input type="radio" asp-for="Durum" value="DuzeltmeGerekli" id="durumDuzeltme" class="btn-check" />
+                                    <label for="durumDuzeltme" class="btn btn-outline-warning w-100 durum-btn">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>Düzeltme Gerekli
+                                    </label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Durum" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notlar" class="form-label">Değerlendirme Notları</label>
+                            <textarea asp-for="Notlar" class="form-control" rows="5" placeholder="Değerlendirme notlarınızı buraya yazabilirsiniz..."></textarea>
+                            <span asp-validation-for="Notlar" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DuzeltmeNotlari" class="form-label">Düzeltme Notları</label>
+                            <textarea asp-for="DuzeltmeNotlari" class="form-control" rows="5" placeholder="Düzeltme gereken noktaları buraya yazabilirsiniz..."></textarea>
+                            <small class="form-text text-muted">Düzeltme Gerekli durumunda bu alanı doldurunuz.</small>
+                            <span asp-validation-for="DuzeltmeNotlari" class="text-danger"></span>
+                        </div>
+
+                        @* Önceki Değerlendirme Geçmişi Timeline *@
+                        @if (!isNew)
+                        {
+                            <div class="mb-4">
+                                <label class="form-label d-block mb-3">
+                                    <i class="bi bi-clock-history me-2"></i>Değerlendirme Geçmişi
+                                </label>
+                                <div class="timeline">
+                                    @if (Model.IncelemeTarihi.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker">
+                                                <div class="bg-info rounded-circle">
+                                                    <i class="bi bi-eye text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <strong class="text-info">İncelendi</strong>
+                                                        <p class="mb-0 small text-muted">@Model.IncelemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.OnayTarihi.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker">
+                                                <div class="bg-success rounded-circle">
+                                                    <i class="bi bi-check-circle text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <strong class="text-success">Onaylandı</strong>
+                                                        <p class="mb-0 small text-muted">@Model.OnayTarihi.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.RedTarihi.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker">
+                                                <div class="bg-danger rounded-circle">
+                                                    <i class="bi bi-x-circle text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <strong class="text-danger">Reddedildi</strong>
+                                                        <p class="mb-0 small text-muted">@Model.RedTarihi.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.GuncellemeTarihi.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker">
+                                                <div class="bg-secondary rounded-circle">
+                                                    <i class="bi bi-pencil text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <strong class="text-secondary">Güncellendi</strong>
+                                                        <p class="mb-0 small text-muted">@Model.GuncellemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="DokumanListesi" asp-route-okulId="@(dokuman?.OkulId ?? 0)" class="btn btn-secondary">İptal</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Yardımcı Paneller *@
+            <div class="col-md-4">
+                @* İpuçları Paneli *@
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-light">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-lightbulb me-2"></i>İpuçları
+                            <button class="btn btn-sm btn-link p-0 ms-2 float-end" type="button" data-bs-toggle="collapse" data-bs-target="#ipuclariCollapse">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        </h6>
+                    </div>
+                    <div class="collapse show" id="ipuclariCollapse">
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0 small">
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <strong>Onaylandı:</strong> Doküman standartlara uygunsa seçin.
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-x-circle text-danger me-2"></i>
+                                    <strong>Reddedildi:</strong> Doküman ciddi eksiklikler içeriyorsa seçin.
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                                    <strong>Düzeltme Gerekli:</strong> Küçük düzeltmeler gerekiyorsa seçin ve düzeltme notlarını ekleyin.
+                                </li>
+                                <li class="mb-0">
+                                    <i class="bi bi-eye text-info me-2"></i>
+                                    <strong>İncelendi:</strong> Dokümanı incelediğinizi belirtmek için kullanın.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* Klavye Kısayolları *@
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-keyboard me-2"></i>Klavye Kısayolları
+                            <button class="btn btn-sm btn-link p-0 ms-2 float-end" type="button" data-bs-toggle="collapse" data-bs-target="#kisayollarCollapse">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="kisayollarCollapse">
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0 small">
+                                <li class="mb-2">
+                                    <kbd>Ctrl</kbd> + <kbd>S</kbd> - Formu kaydet
+                                </li>
+                                <li class="mb-2">
+                                    <kbd>Esc</kbd> - İptal et / Geri dön
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <style>
+        /* Breadcrumb Stilleri */
+        .breadcrumb {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .breadcrumb-item a {
+            color: #0d6efd;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb-item a:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
+        
+        .breadcrumb-item.active {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: "›";
+            color: #6c757d;
+            padding: 0 0.5rem;
+        }
+
+        /* Durum Butonları */
+        .durum-btn {
+            transition: all 0.3s ease;
+            border-width: 2px;
+            font-weight: 500;
+        }
+        
+        .durum-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-check:checked + .durum-btn {
+            border-width: 3px;
+            font-weight: 600;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #0dcaf0, #198754, #dc3545);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding-left: 30px;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -15px;
+            top: 0;
+            z-index: 2;
+        }
+        
+        .timeline-marker > div {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border-left: 3px solid #dee2e6;
+        }
+        
+        kbd {
+            background-color: #f4f4f4;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+            color: #333;
+            display: inline-block;
+            font-size: 0.85em;
+            font-weight: 600;
+            line-height: 1.4;
+            padding: 2px 6px;
+            white-space: nowrap;
+        }
+    </style>
+    
+    <script>
+        $(document).ready(function() {
+            // Klavye kısayolları
+            $(document).on('keydown', function(e) {
+                // Ctrl+S veya Cmd+S: Formu kaydet
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    const form = $('form');
+                    if (form.length && !form.hasClass('form-loading')) {
+                        form.submit();
+                    }
+                }
+                
+                // ESC: İptal / Geri dön
+                if (e.key === 'Escape') {
+                    const cancelBtn = $('a.btn-secondary');
+                    if (cancelBtn.length) {
+                        window.location.href = cancelBtn.attr('href');
+                    }
+                }
+            });
+            
+            // Durum seçimi değiştiğinde düzeltme notları alanını göster/gizle
+            $('input[name="Durum"]').on('change', function() {
+                const durum = $(this).val();
+                const duzeltmeNotlariDiv = $('label[for="DuzeltmeNotlari"]').closest('.mb-3');
+                if (durum === 'DuzeltmeGerekli') {
+                    duzeltmeNotlariDiv.fadeIn();
+                    duzeltmeNotlariDiv.find('textarea').attr('required', 'required');
+                } else {
+                    duzeltmeNotlariDiv.find('textarea').removeAttr('required');
+                }
+            });
+            
+            // İlk yüklemede kontrol et
+            const seciliDurum = $('input[name="Durum"]:checked').val();
+            if (seciliDurum !== 'DuzeltmeGerekli') {
+                $('label[for="DuzeltmeNotlari"]').closest('.mb-3').find('textarea').removeAttr('required');
+            }
+            
+            // Collapse toggle ikonları
+            $('#ipuclariCollapse, #kisayollarCollapse').on('show.bs.collapse', function () {
+                $(this).prev().find('i').removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            }).on('hide.bs.collapse', function () {
+                $(this).prev().find('i').removeClass('bi-chevron-up').addClass('bi-chevron-down');
+            });
+        });
+    </script>
+}
+

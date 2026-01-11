@@ -1,0 +1,1102 @@
+@{
+    ViewData["Title"] = "Okul Bilgileri";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var fizikiYapi = ViewBag.FizikiYapi as KYSYonetim.EntityLayer.Entities.OkulFizikiYapi;
+    var personelBilgisi = ViewBag.PersonelBilgisi as KYSYonetim.EntityLayer.Entities.OkulPersonelBilgisi;
+    var icPaydas = ViewBag.IcPaydas as KYSYonetim.EntityLayer.Entities.OkulIcPaydas;
+    var disPaydas = ViewBag.DisPaydas as KYSYonetim.EntityLayer.Entities.OkulDisPaydas;
+    var isgAlan = ViewBag.İSGAlan as KYSYonetim.EntityLayer.Entities.OkulİSGAlan;
+    var yasalSartlar = ViewBag.YasalSartlar as KYSYonetim.EntityLayer.Entities.OkulYasalSartlar;
+}
+
+<div class="mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Okul Bilgileri</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>Bilgi:</strong> Aşağıdaki bölümlerde okulunuzla ilgili bilgileri girebilirsiniz. Her bölümü ayrı ayrı kaydedebilirsiniz. 
+        Bu bilgiler şablonlardaki placeholder'lar için kullanılacaktır.
+    </div>
+
+    <!-- Accordion Yapısı -->
+    <div class="accordion" id="okulBilgileriAccordion">
+        
+        <!-- 1. Fiziki Yapı -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="fizikiYapiHeading">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#fizikiYapiCollapse" aria-expanded="true" aria-controls="fizikiYapiCollapse">
+                    <i class="bi bi-building me-2"></i><strong>1. Fiziki Yapı Bilgileri</strong>
+                </button>
+            </h2>
+            <div id="fizikiYapiCollapse" class="accordion-collapse collapse show" aria-labelledby="fizikiYapiHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun fiziki yapısı ile ilgili bilgileri girebilirsiniz. 
+                        Bu bilgiler Bağlam, Risk ve İSG prosedürlerinde kullanılacaktır.
+                    </div>
+                    <form id="fizikiYapiForm">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Bina Sayısı</label>
+                                <input type="number" class="form-control" name="BinaSayisi" value="@fizikiYapi?.BinaSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Kat Sayısı</label>
+                                <input type="number" class="form-control" name="KatSayisi" value="@fizikiYapi?.KatSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Sınıf Sayısı</label>
+                                <input type="number" class="form-control" name="SinifSayisi" value="@fizikiYapi?.SinifSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Otopark Kapasitesi</label>
+                                <input type="number" class="form-control" name="OtoparkKapasitesi" value="@fizikiYapi?.OtoparkKapasitesi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Bahçe Alanı (m²)</label>
+                                <input type="text" class="form-control" name="BahceAlani" value="@fizikiYapi?.BahceAlani" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Laboratuvar Sayısı</label>
+                                <input type="number" class="form-control" name="LaboratuvarSayisi" value="@fizikiYapi?.LaboratuvarSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Kütüphane Sayısı</label>
+                                <input type="number" class="form-control" name="KutuphaneSayisi" value="@fizikiYapi?.KutuphaneSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" name="YemekhaneVarMi" id="YemekhaneVarMi" @(fizikiYapi?.YemekhaneVarMi == true ? "checked" : "") />
+                                    <label class="form-check-label" for="YemekhaneVarMi">Yemekhane Var</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" name="KantinVarMi" id="KantinVarMi" @(fizikiYapi?.KantinVarMi == true ? "checked" : "") />
+                                    <label class="form-check-label" for="KantinVarMi">Kantin Var</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" name="SporSalonuVarMi" id="SporSalonuVarMi" @(fizikiYapi?.SporSalonuVarMi == true ? "checked" : "") />
+                                    <label class="form-check-label" for="SporSalonuVarMi">Spor Salonu Var</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Personel Bilgileri -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="personelBilgisiHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#personelBilgisiCollapse" aria-expanded="false" aria-controls="personelBilgisiCollapse">
+                    <i class="bi bi-people me-2"></i><strong>2. Personel Bilgileri</strong>
+                </button>
+            </h2>
+            <div id="personelBilgisiCollapse" class="accordion-collapse collapse" aria-labelledby="personelBilgisiHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun personel sayıları ile ilgili bilgileri girebilirsiniz. 
+                        Bu bilgiler Bağlam, İK ve Organizasyon prosedürlerinde kullanılacaktır.
+                    </div>
+                    <form id="personelBilgisiForm">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Öğretmen Sayısı</label>
+                                <input type="number" class="form-control" name="OgretmenSayisi" value="@personelBilgisi?.OgretmenSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">İdareci Sayısı</label>
+                                <input type="number" class="form-control" name="IdareciSayisi" value="@personelBilgisi?.IdareciSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Hizmetli Sayısı</label>
+                                <input type="number" class="form-control" name="HizmetliSayisi" value="@personelBilgisi?.HizmetliSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Memur Sayısı</label>
+                                <input type="number" class="form-control" name="MemurSayisi" value="@personelBilgisi?.MemurSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Güvenlik Görevlisi Sayısı</label>
+                                <input type="number" class="form-control" name="GuvenlikGorevlisiSayisi" value="@personelBilgisi?.GuvenlikGorevlisiSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Psikolog Sayısı</label>
+                                <input type="number" class="form-control" name="PsikologSayisi" value="@personelBilgisi?.PsikologSayisi" min="0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Rehber Öğretmen Sayısı</label>
+                                <input type="number" class="form-control" name="RehberOgretmenSayisi" value="@personelBilgisi?.RehberOgretmenSayisi" min="0" />
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. İç Paydaşlar -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="icPaydasHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#icPaydasCollapse" aria-expanded="false" aria-controls="icPaydasCollapse">
+                    <i class="bi bi-person-check me-2"></i><strong>3. İç Paydaşlar</strong>
+                </button>
+            </h2>
+            <div id="icPaydasCollapse" class="accordion-collapse collapse" aria-labelledby="icPaydasHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun iç paydaşlarını listeleyebilirsiniz. 
+                        Bu bilgiler Paydaş Analizi prosedürlerinde kullanılacaktır.
+                    </div>
+                    <form id="icPaydasForm">
+                        @Html.AntiForgeryToken()
+                        <div id="icPaydasListesi">
+                            @if (icPaydas?.OkulIcPaydasDetaylar != null && icPaydas.OkulIcPaydasDetaylar.Any())
+                            {
+                                @foreach (var detay in icPaydas.OkulIcPaydasDetaylar.OrderBy(d => d.SiraNo))
+                                {
+                                    <div class="row mb-3 icPaydasItem" data-item-id="@detay.OkulIcPaydasDetayId">
+                                        <div class="col-md-4">
+                                            <label class="form-label">Paydaş Adı</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].PaydasAdi" value="@detay.PaydasAdi" required />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Paydaş Tipi</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].PaydasTipi" value="@detay.PaydasTipi" placeholder="Öğrenci, Öğretmen, Veli, vb." />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Açıklama</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].Aciklama" value="@detay.Aciklama" />
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end">
+                                            <button type="button" class="btn btn-danger btn-sm icPaydasSil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="Detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="icPaydasEkle">
+                                <i class="bi bi-plus-circle me-2"></i>Yeni Paydaş Ekle
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Dış Paydaşlar -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="disPaydasHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#disPaydasCollapse" aria-expanded="false" aria-controls="disPaydasCollapse">
+                    <i class="bi bi-people-fill me-2"></i><strong>4. Dış Paydaşlar</strong>
+                </button>
+            </h2>
+            <div id="disPaydasCollapse" class="accordion-collapse collapse" aria-labelledby="disPaydasHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun dış paydaşlarını listeleyebilirsiniz. 
+                        Bu bilgiler Paydaş Analizi prosedürlerinde kullanılacaktır.
+                    </div>
+                    <form id="disPaydasForm">
+                        @Html.AntiForgeryToken()
+                        <div id="disPaydasListesi">
+                            @if (disPaydas?.OkulDisPaydasDetaylar != null && disPaydas.OkulDisPaydasDetaylar.Any())
+                            {
+                                @foreach (var detay in disPaydas.OkulDisPaydasDetaylar.OrderBy(d => d.SiraNo))
+                                {
+                                    <div class="row mb-3 disPaydasItem" data-item-id="@detay.OkulDisPaydasDetayId">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Paydaş Adı</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].PaydasAdi" value="@detay.PaydasAdi" required />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Paydaş Tipi</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].PaydasTipi" value="@detay.PaydasTipi" placeholder="Belediye, STK, vb." />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Açıklama</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].Aciklama" value="@detay.Aciklama" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">İletişim Bilgisi</label>
+                                            <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].IletisimBilgisi" value="@detay.IletisimBilgisi" />
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end">
+                                            <button type="button" class="btn btn-danger btn-sm disPaydasSil">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="Detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="disPaydasEkle">
+                                <i class="bi bi-plus-circle me-2"></i>Yeni Paydaş Ekle
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. İSG Alan Bilgileri -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="isgAlanHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#isgAlanCollapse" aria-expanded="false" aria-controls="isgAlanCollapse">
+                    <i class="bi bi-shield-check me-2"></i><strong>5. İSG Alan Bilgileri</strong>
+                </button>
+            </h2>
+            <div id="isgAlanCollapse" class="accordion-collapse collapse" aria-labelledby="isgAlanHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun İSG (İş Sağlığı ve Güvenliği) ile ilgili bilgileri girebilirsiniz. 
+                        Bu bilgiler İSG Risk, Acil Plan ve Talimat prosedürlerinde kullanılacaktır.
+                    </div>
+                    
+                    <!-- Riskli Alanlar -->
+                    <h5 class="mb-3">Riskli Alanlar</h5>
+                    <form id="isgAlanForm">
+                        @Html.AntiForgeryToken()
+                        <div id="riskliAlanlarListesi" class="mb-4">
+                            @if (isgAlan?.RiskliAlanlar != null && isgAlan.RiskliAlanlar.Any())
+                            {
+                                @foreach (var riskliAlan in isgAlan.RiskliAlanlar.OrderBy(r => r.SiraNo))
+                                {
+                                    <div class="card mb-3 riskliAlanItem" data-item-id="@riskliAlan.OkulİSGAlanRiskliAlanId">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Alan Adı</label>
+                                                    <input type="text" class="form-control" name="RiskliAlanlar[@riskliAlan.SiraNo].AlanAdi" value="@riskliAlan.AlanAdi" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Risk Seviyesi</label>
+                                                    <select class="form-select" name="RiskliAlanlar[@riskliAlan.SiraNo].RiskSeviyesi">
+                                                        <option value="">Seçiniz...</option>
+                                                        @if (riskliAlan.RiskSeviyesi == "Düşük")
+                                                        {
+                                                            <option value="Düşük" selected>Düşük</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="Düşük">Düşük</option>
+                                                        }
+                                                        @if (riskliAlan.RiskSeviyesi == "Orta")
+                                                        {
+                                                            <option value="Orta" selected>Orta</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="Orta">Orta</option>
+                                                        }
+                                                        @if (riskliAlan.RiskSeviyesi == "Yüksek")
+                                                        {
+                                                            <option value="Yüksek" selected>Yüksek</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="Yüksek">Yüksek</option>
+                                                        }
+                                                        @if (riskliAlan.RiskSeviyesi == "Çok Yüksek")
+                                                        {
+                                                            <option value="Çok Yüksek" selected>Çok Yüksek</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="Çok Yüksek">Çok Yüksek</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Açıklama</label>
+                                                    <input type="text" class="form-control" name="RiskliAlanlar[@riskliAlan.SiraNo].Aciklama" value="@riskliAlan.Aciklama" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Alınacak Önlemler</label>
+                                                    <input type="text" class="form-control" name="RiskliAlanlar[@riskliAlan.SiraNo].AlinacakOnlemler" value="@riskliAlan.AlinacakOnlemler" />
+                                                </div>
+                                                <div class="col-md-1 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger btn-sm riskliAlanSil">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                                <input type="hidden" name="RiskliAlanlar[@riskliAlan.SiraNo].SiraNo" value="@riskliAlan.SiraNo" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="riskliAlanEkle">
+                            <i class="bi bi-plus-circle me-2"></i>Yeni Riskli Alan Ekle
+                        </button>
+
+                        <!-- Acil Durumlar -->
+                        <h5 class="mb-3">Acil Durumlar</h5>
+                        <div id="acilDurumlarListesi" class="mb-4">
+                            @if (isgAlan?.AcilDurumlar != null && isgAlan.AcilDurumlar.Any())
+                            {
+                                @foreach (var acilDurum in isgAlan.AcilDurumlar.OrderBy(a => a.SiraNo))
+                                {
+                                    <div class="card mb-3 acilDurumItem" data-item-id="@acilDurum.OkulİSGAlanAcilDurumId">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Acil Durum Adı</label>
+                                                    <input type="text" class="form-control" name="AcilDurumlar[@acilDurum.SiraNo].AcilDurumAdi" value="@acilDurum.AcilDurumAdi" required />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Açıklama</label>
+                                                    <input type="text" class="form-control" name="AcilDurumlar[@acilDurum.SiraNo].Aciklama" value="@acilDurum.Aciklama" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Yapılacak İşlemler</label>
+                                                    <input type="text" class="form-control" name="AcilDurumlar[@acilDurum.SiraNo].YapilacakIslemler" value="@acilDurum.YapilacakIslemler" />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">İletişim Bilgisi</label>
+                                                    <input type="text" class="form-control" name="AcilDurumlar[@acilDurum.SiraNo].IletisimBilgisi" value="@acilDurum.IletisimBilgisi" />
+                                                </div>
+                                                <div class="col-md-1 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger btn-sm acilDurumSil">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                                <input type="hidden" name="AcilDurumlar[@acilDurum.SiraNo].SiraNo" value="@acilDurum.SiraNo" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="acilDurumEkle">
+                            <i class="bi bi-plus-circle me-2"></i>Yeni Acil Durum Ekle
+                        </button>
+
+                        <!-- İlk Yardımcılar -->
+                        <h5 class="mb-3">İlk Yardımcılar</h5>
+                        <div id="ilkyardimcilarListesi" class="mb-4">
+                            @if (isgAlan?.Ilkyardimcilar != null && isgAlan.Ilkyardimcilar.Any())
+                            {
+                                @foreach (var ilkyardimci in isgAlan.Ilkyardimcilar.OrderBy(i => i.SiraNo))
+                                {
+                                    <div class="card mb-3 ilkyardimciItem" data-item-id="@ilkyardimci.OkulİSGAlanIlkyardimciId">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Adı</label>
+                                                    <input type="text" class="form-control" name="Ilkyardimcilar[@ilkyardimci.SiraNo].Adi" value="@ilkyardimci.Adi" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Soyadı</label>
+                                                    <input type="text" class="form-control" name="Ilkyardimcilar[@ilkyardimci.SiraNo].Soyadi" value="@ilkyardimci.Soyadi" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Ünvanı</label>
+                                                    <input type="text" class="form-control" name="Ilkyardimcilar[@ilkyardimci.SiraNo].Unvani" value="@ilkyardimci.Unvani" />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Telefon</label>
+                                                    <input type="text" class="form-control" name="Ilkyardimcilar[@ilkyardimci.SiraNo].Telefon" value="@ilkyardimci.Telefon" />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Sertifika No</label>
+                                                    <input type="text" class="form-control" name="Ilkyardimcilar[@ilkyardimci.SiraNo].SertifikaNo" value="@ilkyardimci.SertifikaNo" />
+                                                </div>
+                                                <div class="col-md-1 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger btn-sm ilkyardimciSil">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                                <input type="hidden" name="Ilkyardimcilar[@ilkyardimci.SiraNo].SiraNo" value="@ilkyardimci.SiraNo" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="ilkyardimciEkle">
+                            <i class="bi bi-plus-circle me-2"></i>Yeni İlk Yardımcı Ekle
+                        </button>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Yasal Şartlar -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="yasalSartlarHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#yasalSartlarCollapse" aria-expanded="false" aria-controls="yasalSartlarCollapse">
+                    <i class="bi bi-file-earmark-text me-2"></i><strong>6. Yasal Şartlar</strong>
+                </button>
+            </h2>
+            <div id="yasalSartlarCollapse" class="accordion-collapse collapse" aria-labelledby="yasalSartlarHeading" data-bs-parent="#okulBilgileriAccordion">
+                <div class="accordion-body">
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bu bölümde okulunuzun uyması gereken yasal şartları listeleyebilirsiniz. 
+                        Bu bilgiler Uygunluk prosedürlerinde kullanılacaktır.
+                    </div>
+                    <form id="yasalSartlarForm">
+                        @Html.AntiForgeryToken()
+                        <div id="yasalSartlarListesi">
+                            @if (yasalSartlar?.OkulYasalSartlarDetaylar != null && yasalSartlar.OkulYasalSartlarDetaylar.Any())
+                            {
+                                @foreach (var detay in yasalSartlar.OkulYasalSartlarDetaylar.OrderBy(d => d.SiraNo))
+                                {
+                                    <div class="card mb-3 yasalSartItem" data-item-id="@detay.OkulYasalSartlarDetayId">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Mevzuat Adı</label>
+                                                    <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].MevzuatAdi" value="@detay.MevzuatAdi" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Mevzuat No</label>
+                                                    <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].MevzuatNo" value="@detay.MevzuatNo" />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Mevzuat Tipi</label>
+                                                    <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].MevzuatTipi" value="@detay.MevzuatTipi" placeholder="Yasa, Yönetmelik, vb." />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Geçerlilik Tarihi</label>
+                                                    <input type="date" class="form-control" name="Detaylar[@detay.SiraNo].GecerlilikTarihi" value="@(detay.GecerlilikTarihi?.ToString("yyyy-MM-dd"))" />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Açıklama</label>
+                                                    <input type="text" class="form-control" name="Detaylar[@detay.SiraNo].Aciklama" value="@detay.Aciklama" />
+                                                </div>
+                                                <div class="col-md-1 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger btn-sm yasalSartSil">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                                <input type="hidden" name="Detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="yasalSartEkle">
+                                <i class="bi bi-plus-circle me-2"></i>Yeni Mevzuat Ekle
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Fiziki Yapı Form Submit
+        document.getElementById('fizikiYapiForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var data = {};
+            formData.forEach((value, key) => {
+                if (key.includes('VarMi')) {
+                    data[key] = document.getElementById(key).checked;
+                } else {
+                    data[key] = value || null;
+                }
+            });
+
+            fetch('@Url.Action("KaydetFizikiYapi", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#fizikiYapiForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Fiziki yapı bilgileri başarıyla kaydedildi.');
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+
+        // Personel Bilgisi Form Submit
+        document.getElementById('personelBilgisiForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var data = {};
+            formData.forEach((value, key) => {
+                data[key] = value || null;
+            });
+
+            fetch('@Url.Action("KaydetPersonelBilgisi", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#personelBilgisiForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Personel bilgileri başarıyla kaydedildi.');
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+
+        // İç Paydaş Ekle/Sil
+        var icPaydasCounter = @((icPaydas?.OkulIcPaydasDetaylar?.Count ?? 0) + 1);
+        document.getElementById('icPaydasEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="row mb-3 icPaydasItem">
+                    <div class="col-md-4">
+                        <label class="form-label">Paydaş Adı</label>
+                        <input type="text" class="form-control" name="Detaylar[${icPaydasCounter}].PaydasAdi" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Paydaş Tipi</label>
+                        <input type="text" class="form-control" name="Detaylar[${icPaydasCounter}].PaydasTipi" placeholder="Öğrenci, Öğretmen, Veli, vb." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Açıklama</label>
+                        <input type="text" class="form-control" name="Detaylar[${icPaydasCounter}].Aciklama" />
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm icPaydasSil">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="Detaylar[${icPaydasCounter}].SiraNo" value="${icPaydasCounter}" />
+                </div>
+            `;
+            document.getElementById('icPaydasListesi').insertAdjacentHTML('beforeend', html);
+            icPaydasCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.icPaydasSil')) {
+                e.target.closest('.icPaydasItem').remove();
+            }
+        });
+
+        // İç Paydaş Form Submit
+        document.getElementById('icPaydasForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var detaylar = [];
+            var index = 0;
+            formData.forEach((value, key) => {
+                if (key.includes('Detaylar[')) {
+                    var match = key.match(/Detaylar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!detaylar[itemIndex]) {
+                            detaylar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        detaylar[itemIndex][field] = value;
+                    }
+                }
+            });
+            detaylar = detaylar.filter(d => d && d.PaydasAdi);
+
+            fetch('@Url.Action("KaydetIcPaydas", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#icPaydasForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ icPaydas: { OkulId: @okul?.OkulId }, detaylar: detaylar })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('İç paydaş bilgileri başarıyla kaydedildi.');
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+
+        // Dış Paydaş Ekle/Sil
+        var disPaydasCounter = @((disPaydas?.OkulDisPaydasDetaylar?.Count ?? 0) + 1);
+        document.getElementById('disPaydasEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="row mb-3 disPaydasItem">
+                    <div class="col-md-3">
+                        <label class="form-label">Paydaş Adı</label>
+                        <input type="text" class="form-control" name="Detaylar[${disPaydasCounter}].PaydasAdi" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Paydaş Tipi</label>
+                        <input type="text" class="form-control" name="Detaylar[${disPaydasCounter}].PaydasTipi" placeholder="Belediye, STK, vb." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Açıklama</label>
+                        <input type="text" class="form-control" name="Detaylar[${disPaydasCounter}].Aciklama" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">İletişim Bilgisi</label>
+                        <input type="text" class="form-control" name="Detaylar[${disPaydasCounter}].IletisimBilgisi" />
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm disPaydasSil">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="Detaylar[${disPaydasCounter}].SiraNo" value="${disPaydasCounter}" />
+                </div>
+            `;
+            document.getElementById('disPaydasListesi').insertAdjacentHTML('beforeend', html);
+            disPaydasCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.disPaydasSil')) {
+                e.target.closest('.disPaydasItem').remove();
+            }
+        });
+
+        // Dış Paydaş Form Submit
+        document.getElementById('disPaydasForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var detaylar = [];
+            formData.forEach((value, key) => {
+                if (key.includes('Detaylar[')) {
+                    var match = key.match(/Detaylar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!detaylar[itemIndex]) {
+                            detaylar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        detaylar[itemIndex][field] = value;
+                    }
+                }
+            });
+            detaylar = detaylar.filter(d => d && d.PaydasAdi);
+
+            fetch('@Url.Action("KaydetDisPaydas", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#disPaydasForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ disPaydas: { OkulId: @okul?.OkulId }, detaylar: detaylar })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Dış paydaş bilgileri başarıyla kaydedildi.');
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+
+        // Riskli Alan Ekle/Sil
+        var riskliAlanCounter = @((isgAlan?.RiskliAlanlar?.Count ?? 0) + 1);
+        document.getElementById('riskliAlanEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="card mb-3 riskliAlanItem">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Alan Adı</label>
+                                <input type="text" class="form-control" name="RiskliAlanlar[${riskliAlanCounter}].AlanAdi" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Risk Seviyesi</label>
+                                <select class="form-select" name="RiskliAlanlar[${riskliAlanCounter}].RiskSeviyesi">
+                                    <option value="">Seçiniz...</option>
+                                    <option value="Düşük">Düşük</option>
+                                    <option value="Orta">Orta</option>
+                                    <option value="Yüksek">Yüksek</option>
+                                    <option value="Çok Yüksek">Çok Yüksek</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Açıklama</label>
+                                <input type="text" class="form-control" name="RiskliAlanlar[${riskliAlanCounter}].Aciklama" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Alınacak Önlemler</label>
+                                <input type="text" class="form-control" name="RiskliAlanlar[${riskliAlanCounter}].AlinacakOnlemler" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm riskliAlanSil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="RiskliAlanlar[${riskliAlanCounter}].SiraNo" value="${riskliAlanCounter}" />
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('riskliAlanlarListesi').insertAdjacentHTML('beforeend', html);
+            riskliAlanCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.riskliAlanSil')) {
+                e.target.closest('.riskliAlanItem').remove();
+            }
+        });
+
+        // Acil Durum Ekle/Sil
+        var acilDurumCounter = @((isgAlan?.AcilDurumlar?.Count ?? 0) + 1);
+        document.getElementById('acilDurumEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="card mb-3 acilDurumItem">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Acil Durum Adı</label>
+                                <input type="text" class="form-control" name="AcilDurumlar[${acilDurumCounter}].AcilDurumAdi" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Açıklama</label>
+                                <input type="text" class="form-control" name="AcilDurumlar[${acilDurumCounter}].Aciklama" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Yapılacak İşlemler</label>
+                                <input type="text" class="form-control" name="AcilDurumlar[${acilDurumCounter}].YapilacakIslemler" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">İletişim Bilgisi</label>
+                                <input type="text" class="form-control" name="AcilDurumlar[${acilDurumCounter}].IletisimBilgisi" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm acilDurumSil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="AcilDurumlar[${acilDurumCounter}].SiraNo" value="${acilDurumCounter}" />
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('acilDurumlarListesi').insertAdjacentHTML('beforeend', html);
+            acilDurumCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.acilDurumSil')) {
+                e.target.closest('.acilDurumItem').remove();
+            }
+        });
+
+        // İlk Yardımcı Ekle/Sil
+        var ilkyardimciCounter = @((isgAlan?.Ilkyardimcilar?.Count ?? 0) + 1);
+        document.getElementById('ilkyardimciEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="card mb-3 ilkyardimciItem">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label">Adı</label>
+                                <input type="text" class="form-control" name="Ilkyardimcilar[${ilkyardimciCounter}].Adi" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Soyadı</label>
+                                <input type="text" class="form-control" name="Ilkyardimcilar[${ilkyardimciCounter}].Soyadi" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Ünvanı</label>
+                                <input type="text" class="form-control" name="Ilkyardimcilar[${ilkyardimciCounter}].Unvani" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Telefon</label>
+                                <input type="text" class="form-control" name="Ilkyardimcilar[${ilkyardimciCounter}].Telefon" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Sertifika No</label>
+                                <input type="text" class="form-control" name="Ilkyardimcilar[${ilkyardimciCounter}].SertifikaNo" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm ilkyardimciSil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="Ilkyardimcilar[${ilkyardimciCounter}].SiraNo" value="${ilkyardimciCounter}" />
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('ilkyardimcilarListesi').insertAdjacentHTML('beforeend', html);
+            ilkyardimciCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.ilkyardimciSil')) {
+                e.target.closest('.ilkyardimciItem').remove();
+            }
+        });
+
+        // İSG Alan Form Submit
+        document.getElementById('isgAlanForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var riskliAlanlar = [];
+            var acilDurumlar = [];
+            var ilkyardimcilar = [];
+            
+            // Riskli Alanları topla
+            formData.forEach((value, key) => {
+                if (key.includes('RiskliAlanlar[')) {
+                    var match = key.match(/RiskliAlanlar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!riskliAlanlar[itemIndex]) {
+                            riskliAlanlar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        riskliAlanlar[itemIndex][field] = value;
+                    }
+                }
+            });
+            riskliAlanlar = riskliAlanlar.filter(r => r && r.AlanAdi);
+
+            // Acil Durumları topla
+            formData.forEach((value, key) => {
+                if (key.includes('AcilDurumlar[')) {
+                    var match = key.match(/AcilDurumlar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!acilDurumlar[itemIndex]) {
+                            acilDurumlar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        acilDurumlar[itemIndex][field] = value;
+                    }
+                }
+            });
+            acilDurumlar = acilDurumlar.filter(a => a && a.AcilDurumAdi);
+
+            // İlk Yardımcıları topla
+            formData.forEach((value, key) => {
+                if (key.includes('Ilkyardimcilar[')) {
+                    var match = key.match(/Ilkyardimcilar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!ilkyardimcilar[itemIndex]) {
+                            ilkyardimcilar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        ilkyardimcilar[itemIndex][field] = value;
+                    }
+                }
+            });
+            ilkyardimcilar = ilkyardimcilar.filter(i => i && i.Adi);
+
+            fetch('@Url.Action("KaydetİSGAlan", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#isgAlanForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ 
+                    isgAlan: { OkulId: @okul?.OkulId }, 
+                    riskliAlanlar: riskliAlanlar,
+                    acilDurumlar: acilDurumlar,
+                    ilkyardimcilar: ilkyardimcilar
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('İSG alan bilgileri başarıyla kaydedildi.');
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+
+        // Yasal Şartlar Ekle/Sil
+        var yasalSartCounter = @((yasalSartlar?.OkulYasalSartlarDetaylar?.Count ?? 0) + 1);
+        document.getElementById('yasalSartEkle')?.addEventListener('click', function() {
+            var html = `
+                <div class="card mb-3 yasalSartItem">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Mevzuat Adı</label>
+                                <input type="text" class="form-control" name="Detaylar[${yasalSartCounter}].MevzuatAdi" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Mevzuat No</label>
+                                <input type="text" class="form-control" name="Detaylar[${yasalSartCounter}].MevzuatNo" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Mevzuat Tipi</label>
+                                <input type="text" class="form-control" name="Detaylar[${yasalSartCounter}].MevzuatTipi" placeholder="Yasa, Yönetmelik, vb." />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Geçerlilik Tarihi</label>
+                                <input type="date" class="form-control" name="Detaylar[${yasalSartCounter}].GecerlilikTarihi" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Açıklama</label>
+                                <input type="text" class="form-control" name="Detaylar[${yasalSartCounter}].Aciklama" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm yasalSartSil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="Detaylar[${yasalSartCounter}].SiraNo" value="${yasalSartCounter}" />
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('yasalSartlarListesi').insertAdjacentHTML('beforeend', html);
+            yasalSartCounter++;
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.yasalSartSil')) {
+                e.target.closest('.yasalSartItem').remove();
+            }
+        });
+
+        // Yasal Şartlar Form Submit
+        document.getElementById('yasalSartlarForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var detaylar = [];
+            formData.forEach((value, key) => {
+                if (key.includes('Detaylar[')) {
+                    var match = key.match(/Detaylar\[(\d+)\]\.(\w+)/);
+                    if (match) {
+                        var itemIndex = parseInt(match[1]);
+                        var field = match[2];
+                        if (!detaylar[itemIndex]) {
+                            detaylar[itemIndex] = { SiraNo: itemIndex };
+                        }
+                        if (field === 'GecerlilikTarihi' && value) {
+                            detaylar[itemIndex][field] = value;
+                        } else {
+                            detaylar[itemIndex][field] = value;
+                        }
+                    }
+                }
+            });
+            detaylar = detaylar.filter(d => d && d.MevzuatAdi);
+
+            fetch('@Url.Action("KaydetYasalSartlar", "OkulBilgileri")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('#yasalSartlarForm input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ yasalSartlar: { OkulId: @okul?.OkulId }, detaylar: detaylar })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Yasal şartlar bilgileri başarıyla kaydedildi.');
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu.');
+            });
+        });
+    </script>
+}
+

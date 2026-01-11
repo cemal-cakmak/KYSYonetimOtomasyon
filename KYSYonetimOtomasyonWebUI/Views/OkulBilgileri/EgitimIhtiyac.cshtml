@@ -1,0 +1,154 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Eğitim İhtiyaç";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var egitimIhtiyac = ViewBag.EgitimIhtiyac as KYSYonetim.EntityLayer.Entities.OkulEgitimIhtiyac;
+    var detaylar = egitimIhtiyac?.OkulEgitimIhtiyacDetaylar?.OrderBy(d => d.OkulEgitimIhtiyacDetayId).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.OkulEgitimIhtiyacDetay>();
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.EgitimIhtiyac })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Eğitim İhtiyaç</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (egitimIhtiyac == null)
+        {
+            <a asp-action="EgitimIhtiyacCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="EgitimIhtiyacEdit" asp-route-id="@(egitimIhtiyac?.OkulEgitimIhtiyacId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (egitimIhtiyac == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz eğitim ihtiyaç eklenmemiş. <a asp-action="EgitimIhtiyacCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-book me-2"></i>Eğitim İhtiyaç Detayları</h5>
+                <span class="badge bg-primary">@detaylar.Count Kayıt</span>
+            </div>
+            <div class="card-body">
+                @if (detaylar.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Eğitim Kitlesi</th>
+                                    <th>Görev Tanımı</th>
+                                    <th>Alınacak Eğitim</th>
+                                    <th>Eğitim Türü</th>
+                                    <th>Öncelik</th>
+                                    <th>Tarih</th>
+                                    <th>Sorumlu Kişi</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detay in detaylar)
+                                {
+                                    <tr>
+                                        <td>@(detay.EgitimKitlesi ?? "-")</td>
+                                        <td>@(detay.GorevTanimi ?? "-")</td>
+                                        <td>@(detay.AlinacakEgitim ?? "-")</td>
+                                        <td>
+                                            @if (detay.EgitimTuru == "İç")
+                                            {
+                                                <span class="badge bg-info">İç</span>
+                                            }
+                                            else if (detay.EgitimTuru == "Dış")
+                                            {
+                                                <span class="badge bg-primary">Dış</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.EgitimTuru ?? "-")</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (detay.Oncelik == "Yüksek")
+                                            {
+                                                <span class="badge bg-danger">Yüksek</span>
+                                            }
+                                            else if (detay.Oncelik == "Orta")
+                                            {
+                                                <span class="badge bg-warning">Orta</span>
+                                            }
+                                            else if (detay.Oncelik == "Düşük")
+                                            {
+                                                <span class="badge bg-success">Düşük</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.Oncelik ?? "-")</span>
+                                            }
+                                        </td>
+                                        <td>@(detay.Tarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(detay.SorumluKisi ?? "-")</td>
+                                        <td>
+                                            @if (detay.Durum == "Tamamlandı")
+                                            {
+                                                <span class="badge bg-success">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "Devam Ediyor")
+                                            {
+                                                <span class="badge bg-warning">@detay.Durum</span>
+                                            }
+                                            else if (detay.Durum == "Planlandı")
+                                            {
+                                                <span class="badge bg-info">@detay.Durum</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@(detay.Durum ?? "-")</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Henüz kayıt eklenmemiş. Düzenle butonuna tıklayarak kayıt ekleyebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

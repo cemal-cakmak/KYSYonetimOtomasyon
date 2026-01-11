@@ -1,0 +1,1337 @@
+@model KYSYonetim.EntityLayer.Entities.Dokuman
+@{
+    ViewData["Title"] = "Doküman Detayı";
+    Layout = "_AdminLayout";
+    var dokumanTipleri = ViewBag.DokumanTipleri as List<KYSYonetim.EntityLayer.Entities.DokumanTipi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanTipi>();
+    var otomatikAlanlar = ViewBag.OtomatikAlanlar as Dictionary<string, string> ?? new Dictionary<string, string>();
+    var otomatikAlan = ViewBag.OtomatikAlan as KYSYonetim.EntityLayer.Entities.OtomatikAlan;
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var dokumanTipi = ViewBag.DokumanTipi as KYSYonetim.EntityLayer.Entities.DokumanTipi;
+    var onayGecmisi = ViewBag.OnayGecmisi as List<KYSYonetim.EntityLayer.Entities.DokumanOnayGecmisi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanOnayGecmisi>();
+    var rol = Context.Session.GetString("Rol");
+    var kullaniciIdStr = Context.Session.GetString("KullaniciId");
+    int kullaniciId = 0;
+    int.TryParse(kullaniciIdStr, out kullaniciId);
+    
+    // Başlık dinamik
+    var baslik = "Doküman Detayı";
+    if (dokumanTipi != null)
+    {
+        if (!string.IsNullOrEmpty(dokumanTipi.Aciklama) && dokumanTipi.Aciklama.StartsWith("DKM."))
+        {
+            baslik = $"{dokumanTipi.Aciklama} Detayı";
+        }
+        else
+        {
+            baslik = $"{dokumanTipi.TipAdi} Detayı";
+        }
+    }
+    
+    // Durum bilgisi
+    var durum = Model.Durum ?? "Taslak";
+    var durumBadgeClass = durum switch
+    {
+        "Taslak" => "bg-secondary",
+        "Onay Bekliyor" => "bg-warning",
+        "OnayBekliyor" => "bg-warning", // Geriye dönük uyumluluk
+        "IcTetkikBekliyor" => "bg-info", // HİBRİT SİSTEM: İç Tetkik Görevlisi bekliyor
+        "Onaylandi" => "bg-info",
+        "Onaylandı" => "bg-info", // Geriye dönük uyumluluk
+        "Yayinda" => "bg-success",
+        "Arşivlendi" => "bg-dark",
+        _ => "bg-secondary"
+    };
+    var durumText = durum switch
+    {
+        "Taslak" => "Taslak",
+        "Onay Bekliyor" => "Onay Bekliyor",
+        "OnayBekliyor" => "Onay Bekliyor", // Geriye dönük uyumluluk
+        "IcTetkikBekliyor" => "İç Tetkik Görevlisi Bekliyor", // HİBRİT SİSTEM
+        "Onaylandi" => "Onaylandı",
+        "Onaylandı" => "Onaylandı", // Geriye dönük uyumluluk
+        "Yayinda" => "Yayında",
+        "Arşivlendi" => "Arşivlendi",
+        _ => durum
+    };
+    
+    // İç Tetkik Görevlisi değerlendirme durumu (tüm dosyada kullanılacak)
+    var icTetkikDegerlendirmeDurumu = ViewBag.IcTetkikDegerlendirmeDurumu as string;
+    var duzenlenebilirIcTetkikKontrolu = ViewBag.DuzenlenebilirIcTetkikKontrolu as bool? ?? true;
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@baslik</h2>
+            <small class="text-muted">@(okul?.OkulAdi ?? "Okul") - @Model.DokumanAdi</small>
+            <div class="mt-2">
+                <div class="mb-1">
+                    <span class="badge @durumBadgeClass fs-6" title="Admin Onay Durumu">
+                        <i class="bi bi-shield-check me-1"></i>Admin: @durumText
+                    </span>
+                </div>
+                @{
+                    // İç Tetkik Görevlisi değerlendirme durumu (değişkenler dosya başında tanımlı)
+                    if (rol == "OkulYetkilisi")
+                    {
+                        if (!string.IsNullOrEmpty(icTetkikDegerlendirmeDurumu))
+                        {
+                            var icTetkikDurumBadgeClass = icTetkikDegerlendirmeDurumu switch
+                            {
+                                "Beklemede" => "bg-secondary",
+                                "İncelendi" => "bg-info",
+                                "Onaylandi" => "bg-success",
+                                "Reddedildi" => "bg-danger",
+                                "DuzeltmeGerekiyor" => "bg-warning",
+                                _ => "bg-secondary"
+                            };
+                            var icTetkikDurumText = icTetkikDegerlendirmeDurumu switch
+                            {
+                                "Beklemede" => "İT: Beklemede",
+                                "İncelendi" => "İT: İncelendi",
+                                "Onaylandi" => "İT: Onaylandı",
+                                "Reddedildi" => "İT: Reddedildi",
+                                "DuzeltmeGerekiyor" => "İT: Düzeltme Gerekli",
+                                _ => $"İT: {icTetkikDegerlendirmeDurumu}"
+                            };
+                            <div>
+                                <span class="badge @icTetkikDurumBadgeClass fs-6" title="İç Tetkik Görevlisi Değerlendirme Durumu">
+                                    <i class="bi bi-clipboard-check me-1"></i>@icTetkikDurumText
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <span class="badge bg-light text-dark fs-6" title="İç Tetkik Görevlisi henüz değerlendirme yapmadı">
+                                    <i class="bi bi-hourglass-split me-1"></i>İT: Değerlendirme Yok
+                                </span>
+                            </div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+        <div id="viewModeButtons" style="display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0.5rem;">
+            @if (rol == "Admin")
+            {
+                @* Admin için: Her durumda onay/ret yetkisi (özel yetki ayrıcalığı) *@
+                string onayButonText = "Onayla";
+                if (durum == "Onaylandi" || durum == "Onaylandı")
+                {
+                    onayButonText = "Yayınla";
+                }
+                else if (durum == "Yayinda")
+                {
+                    onayButonText = "Yeniden Onayla";
+                }
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#onayModal">
+                    <i class="bi bi-check-circle me-2"></i>@onayButonText
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#redModal">
+                    <i class="bi bi-x-circle me-2"></i>Reddet
+                </button>
+                
+                @if (durum == "Yayinda")
+                {
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#arsivModal" title="Arşivle">
+                        <i class="bi bi-archive"></i>
+                    </button>
+                }
+            }
+            @{
+                // Okul Yetkilisi sadece "Taslak" durumundaki dokümanları düzenleyebilir
+                // Diğer durumlarda (OnayBekliyor, Onaylandi, Yayinda, Arşivlendi) düzenleyemez
+                bool duzenlenebilir = true;
+                // duzenlenebilirIcTetkikKontrolu ve icTetkikDegerlendirmeDurumu dosya başında tanımlı
+                
+                if (rol == "OkulYetkilisi")
+                {
+                    // Okul Yetkilisi sadece kendi oluşturduğu ve "Taslak" veya "Reddedildi" durumundaki dokümanları düzenleyebilir
+                    if (Model.OlusturanKullaniciId != kullaniciId || (durum != "Taslak" && durum != "Reddedildi"))
+                    {
+                        duzenlenebilir = false;
+                    }
+                    
+                    // İç Tetkik Görevlisi değerlendirme kontrolü
+                    if (!duzenlenebilirIcTetkikKontrolu)
+                    {
+                        duzenlenebilir = false;
+                    }
+                }
+            }
+            @* Buton sırası: Düzenle, PDF İndir, Word İndir, Geri Dön *@
+            @if (duzenlenebilir)
+            {
+                <button type="button" id="editBtn" class="btn btn-primary" title="Düzenle">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            }
+            else if (rol == "OkulYetkilisi" && !duzenlenebilirIcTetkikKontrolu)
+            {
+                <button type="button" class="btn btn-primary" disabled title="@(icTetkikDegerlendirmeDurumu == "Onaylandi" ? "Bu doküman İç Tetkik Görevlisi tarafından onaylanmıştır. Onaylanmış dokümanlar düzenlenemez." : "Bu doküman İç Tetkik Görevlisi değerlendirmesindedir. Değerlendirme tamamlanana kadar düzenleme yapılamaz.")">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            }
+            @* Okul Yetkilisi için: Taslak veya Reddedildi durumundaki dokümanları Admin Onayına Gönder *@
+            @if (rol == "OkulYetkilisi" && (durum == "Taslak" || durum == "Reddedildi"))
+            {
+                <form id="adminOnayinaGonderForm" asp-action="AdminOnayinaGonder" method="post" style="display: inline;" class="no-spinner">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    <button type="submit" class="btn btn-success" data-no-loading title="Admin Onayına Gönder">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+            }
+            @* Okul Yetkilisi için: Admin onayladıktan sonra ve İç Tetkik Görevlisi atandıktan sonra İç Tetkik Görevlisine Gönder *@
+            @{
+                var aktifIcTetkikGorevlisiAtama = ViewBag.AktifIcTetkikGorevlisiAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
+            }
+            @if (rol == "OkulYetkilisi" && (durum == "Onaylandi" || durum == "Onaylandı") && aktifIcTetkikGorevlisiAtama != null && durum != "IcTetkikBekliyor")
+            {
+                <form id="icTetkikGorevlisiOnayinaGonderForm" asp-action="IcTetkikGorevlisiOnayinaGonder" method="post" style="display: inline;" class="no-spinner">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    <button type="submit" class="btn btn-info" data-no-loading title="İç Tetkik Görevlisine Gönder">
+                        <i class="bi bi-person-check"></i>
+                    </button>
+                </form>
+            }
+            <a asp-action="DownloadPdf" asp-route-id="@Model.DokumanId" class="btn btn-danger" title="PDF İndir">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+            <a asp-action="DownloadWord" asp-route-id="@Model.DokumanId" class="btn btn-success" title="Word İndir">
+                <i class="bi bi-file-earmark-word"></i>
+            </a>
+            @if (rol == "OkulYetkilisi")
+            {
+                <a asp-action="Dokumanlarim" asp-route-madde="4" class="btn btn-secondary" title="Geri Dön">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-secondary" title="Geri Dön">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            }
+        </div>
+        <div id="editModeButtons" style="display: none;">
+            <button type="submit" form="dokumanForm" class="btn btn-success me-2">
+                <i class="bi bi-check-circle me-2"></i>Kaydet
+            </button>
+            <button type="button" id="cancelBtn" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>İptal
+            </button>
+        </div>
+    </div>
+
+    <!-- Görüntüleme Modu -->
+    <div id="viewMode">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Doküman Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Doküman Adı:</strong> @Model.DokumanAdi
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Doküman Tipi:</strong> @(Model.DokumanTipi?.TipAdi ?? "-")
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Doküman No:</strong> @(Model.DokumanNo ?? "-")
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Yayın No:</strong> @(Model.YayinNo ?? "-")
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Yayın Tarihi:</strong> 
+                        @if (Model.YayinTarihi.HasValue)
+                        {
+                            @Model.YayinTarihi.Value.ToString("dd.MM.yyyy")
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Revizyon Sayısı:</strong> @(Model.RevizyonSayisi ?? "-")
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Revizyon Tarihi:</strong> 
+                        @if (Model.RevizyonTarihi.HasValue)
+                        {
+                            @Model.RevizyonTarihi.Value.ToString("dd.MM.yyyy")
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Kurum Kodu:</strong> @(Model.KurumKodu ?? "-")
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Oluşturulma Tarihi:</strong> @Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Oluşturan:</strong> @(Model.OlusturanKullanici != null ? $"{Model.OlusturanKullanici.Ad} {Model.OlusturanKullanici.Soyad}" : "-")
+                    </div>
+                </div>
+                @if (Model.OnayTarihi.HasValue)
+                {
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Onay Tarihi:</strong> @Model.OnayTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Onaylayan:</strong> @(Model.OnaylayanKullanici != null ? $"{Model.OnaylayanKullanici.Ad} {Model.OnaylayanKullanici.Soyad}" : "-")
+                        </div>
+                    </div>
+                }
+                @if (Model.YayinaAlinmaTarihi.HasValue)
+                {
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Yayına Alınma Tarihi:</strong> @Model.YayinaAlinmaTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Doküman İçeriği</h5>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.DosyaYolu) && Model.Icerik == "[DOSYA_YUKLENDI]")
+                {
+                    <!-- Dosya yükleme durumu -->
+                    <div class="alert alert-info">
+                        <i class="bi bi-file-earmark-arrow-up me-2"></i>
+                        <strong>Dosya Yüklendi:</strong> @Model.DosyaAdi
+                    </div>
+                    <div class="text-center">
+                        <a href="@Model.DosyaYolu" target="_blank" class="btn btn-primary btn-lg">
+                            <i class="bi bi-download me-2"></i>Dosyayı İndir
+                        </a>
+                    </div>
+                }
+                else if (!string.IsNullOrEmpty(Model.Icerik))
+                {
+                    <div class="content-view" style="min-height: auto;">
+                        @Html.Raw(Model.Icerik)
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">İçerik bulunmamaktadır.</p>
+                }
+            </div>
+        </div>
+
+        <!-- İç Tetkik Görevlisi Değerlendirme Bilgileri -->
+        @{
+            var icTetkikDegerlendirme = ViewBag.IcTetkikDegerlendirme as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
+        }
+        @if (rol == "OkulYetkilisi" && icTetkikDegerlendirme != null)
+        {
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>İç Tetkik Görevlisi Değerlendirmesi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Durum:</strong>
+                            @{
+                                var icTetkikDurumBadgeClass = icTetkikDegerlendirme.Durum switch
+                                {
+                                    "Beklemede" => "bg-secondary",
+                                    "İncelendi" => "bg-info",
+                                    "Onaylandi" => "bg-success",
+                                    "Reddedildi" => "bg-danger",
+                                    "DuzeltmeGerekiyor" => "bg-warning",
+                                    _ => "bg-secondary"
+                                };
+                                var icTetkikDurumText = icTetkikDegerlendirme.Durum switch
+                                {
+                                    "Beklemede" => "Beklemede",
+                                    "İncelendi" => "İncelendi",
+                                    "Onaylandi" => "Onaylandı",
+                                    "Reddedildi" => "Reddedildi",
+                                    "DuzeltmeGerekiyor" => "Düzeltme Gerekli",
+                                    _ => icTetkikDegerlendirme.Durum
+                                };
+                            }
+                            <span class="badge @icTetkikDurumBadgeClass ms-2">@icTetkikDurumText</span>
+                        </div>
+                        <div class="col-md-6">
+                            @if (icTetkikDegerlendirme.IncelemeTarihi.HasValue)
+                            {
+                                <strong>İnceleme Tarihi:</strong>
+                                <span class="ms-2">@icTetkikDegerlendirme.IncelemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                            }
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(icTetkikDegerlendirme.Notlar))
+                    {
+                        <div class="mb-3">
+                            <strong>Notlar:</strong>
+                            <div class="mt-2 p-3 bg-light rounded">
+                                @Html.Raw(icTetkikDegerlendirme.Notlar.Replace("\n", "<br />"))
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(icTetkikDegerlendirme.DuzeltmeNotlari))
+                    {
+                        <div class="mb-3">
+                            <strong>Düzeltme Notları:</strong>
+                            <div class="mt-2 p-3 bg-warning bg-opacity-10 rounded border border-warning">
+                                @Html.Raw(icTetkikDegerlendirme.DuzeltmeNotlari.Replace("\n", "<br />"))
+                            </div>
+                        </div>
+                    }
+                    @if (icTetkikDegerlendirme.OnayTarihi.HasValue)
+                    {
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>Onay Tarihi:</strong> @icTetkikDegerlendirme.OnayTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    }
+                    @if (icTetkikDegerlendirme.RedTarihi.HasValue)
+                    {
+                        <div class="alert alert-danger mb-0">
+                            <i class="bi bi-x-circle me-2"></i>
+                            <strong>Red Tarihi:</strong> @icTetkikDegerlendirme.RedTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Onay Geçmişi -->
+        @if (onayGecmisi.Any())
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Onay Geçmişi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        @foreach (var log in onayGecmisi.OrderByDescending(x => x.DegisiklikTarihi))
+                        {
+                            <div class="timeline-item mb-3 pb-3 border-bottom">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        @{
+                                            var iconClass = log.IslemTipi switch
+                                            {
+                                                "Onay İçin Gönder" => "bi-send text-warning",
+                                                "Onayla" => "bi-check-circle text-success",
+                                                "Yayınla" => "bi-check2-all text-success",
+                                                "Reddet" => "bi-x-circle text-danger",
+                                                "Arşivle" => "bi-archive text-secondary",
+                                                _ => "bi-circle text-secondary"
+                                            };
+                                        }
+                                        <i class="bi @iconClass fs-4"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>@log.IslemTipi</strong>
+                                                @if (!string.IsNullOrEmpty(log.Aciklama))
+                                                {
+                                                    <p class="mb-1 text-muted">@log.Aciklama</p>
+                                                }
+                                                <small class="text-muted">
+                                                    @log.DegisiklikTarihi.ToString("dd.MM.yyyy HH:mm") - 
+                                                    @(log.Kullanici != null ? $"{log.Kullanici.Ad} {log.Kullanici.Soyad}" : "Bilinmeyen")
+                                                </small>
+                                            </div>
+                                            <div>
+                                                @if (!string.IsNullOrEmpty(log.EskiDurum) && !string.IsNullOrEmpty(log.YeniDurum))
+                                                {
+                                                    <span class="badge bg-secondary">@log.EskiDurum</span>
+                                                    <i class="bi bi-arrow-right mx-1"></i>
+                                                    <span class="badge bg-primary">@log.YeniDurum</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Düzenleme Modu -->
+    <div id="editMode" style="display: none;">
+        <form asp-action="Edit" method="post" id="dokumanForm" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="DokumanId" />
+            <input type="hidden" asp-for="OkulId" />
+            <input type="hidden" asp-for="OlusturanKullaniciId" />
+            <input type="hidden" asp-for="OlusturmaTarihi" />
+
+            <!-- Antet Bölümü -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Antet Bilgileri</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row border p-3" style="border: 1px solid #dee2e6 !important;">
+                        <!-- Sol: Logo -->
+                        <div class="col-md-2 text-center border-end" style="min-height: 150px; display: flex; align-items: center; justify-content: center;">
+                            @if (!string.IsNullOrEmpty(otomatikAlan?.LogoYolu))
+                            {
+                                <img src="@otomatikAlan.LogoYolu" alt="Logo" style="max-width: 100%; max-height: 150px; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <small class="text-muted">Logo yok</small>
+                            }
+                        </div>
+                        
+                        <!-- Orta: Kaymakamlık, Okul Adı, Doküman Adı -->
+                        <div class="col-md-6 border-end px-3">
+                            <div class="text-center mb-2">
+                                <strong>@(otomatikAlan?.Kaymakamlik ?? "KAYMAKAMLIĞI")</strong>
+                            </div>
+                            <div class="text-center mb-2">
+                                <strong>@(otomatikAlan?.OkulAdi ?? okul?.OkulAdi ?? "Okul Adı")</strong>
+                            </div>
+                            <div class="text-center">
+                                <label asp-for="DokumanAdi" class="form-label small">Doküman Adı <span class="text-danger">*</span></label>
+                                <input asp-for="DokumanAdi" class="form-control form-control-sm" placeholder="Doküman adı" required />
+                                <span asp-validation-for="DokumanAdi" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Sağ: Doküman Bilgileri -->
+                        <div class="col-md-4 px-3">
+                            <div class="mb-2">
+                                <label asp-for="DokumanNo" class="form-label small mb-0">Doküman No:</label>
+                                <input asp-for="DokumanNo" class="form-control form-control-sm" placeholder="Doküman numarası" />
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="YayinNo" class="form-label small mb-0">Yayın No:</label>
+                                <input asp-for="YayinNo" class="form-control form-control-sm" placeholder="Yayın numarası" />
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="YayinTarihi" class="form-label small mb-0">Yayın Tarihi:</label>
+                                <input asp-for="YayinTarihi" type="date" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="RevizyonTarihi" class="form-label small mb-0">Revizyon Tarihi:</label>
+                                <input asp-for="RevizyonTarihi" type="date" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="RevizyonSayisi" class="form-label small mb-0">Revizyon Sayısı:</label>
+                                <input asp-for="RevizyonSayisi" class="form-control form-control-sm" placeholder="Örn: 1, 2, 3" />
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="KurumKodu" class="form-label small mb-0">Kurum Kodu:</label>
+                                <input asp-for="KurumKodu" class="form-control form-control-sm" value="@(otomatikAlan?.KurumKodu ?? Model.KurumKodu ?? "")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doküman Tipi (Gizli) -->
+            <input type="hidden" asp-for="DokumanTipiId" />
+
+            <hr class="my-4" />
+            <h5 class="mb-3">Doküman İçeriği</h5>
+            @{
+                var dokumanTipi = ViewBag.DokumanTipi as KYSYonetim.EntityLayer.Entities.DokumanTipi;
+                var isDosyaYukleme = dokumanTipi != null && (dokumanTipi.TipAdi == "El Kitabı" || dokumanTipi.TipAdi == "Briffing Dosyası");
+            }
+            @if (isDosyaYukleme)
+            {
+                <!-- El Kitabı ve Briffing Dosyası için dosya yükleme -->
+                <div class="mb-3">
+                    <label for="dosyaYukle" class="form-label">Dosya Yükle <span class="text-danger">*</span></label>
+                    @if (!string.IsNullOrEmpty(Model.DosyaYolu) && Model.Icerik == "[DOSYA_YUKLENDI]")
+                    {
+                        <div class="alert alert-info mb-2">
+                            <i class="bi bi-file-earmark-arrow-up me-2"></i>
+                            <strong>Mevcut dosya:</strong> @Model.DosyaAdi
+                            <a href="@Model.DosyaYolu" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+                                <i class="bi bi-download me-1"></i>İndir
+                            </a>
+                        </div>
+                        <small class="form-text text-muted d-block mb-2">Yeni bir dosya yüklerseniz mevcut dosya değiştirilecektir.</small>
+                    }
+                    <input type="file" class="form-control" id="dosyaYukle" name="dosyaYukle" accept=".pdf,.doc,.docx" />
+                    <small class="form-text text-muted">PDF, DOC veya DOCX formatında dosya yükleyebilirsiniz. Maksimum dosya boyutu: 50 MB</small>
+                    <div id="dosyaBilgisi" class="mt-2"></div>
+                    <input type="hidden" asp-for="Icerik" value="[DOSYA_YUKLENDI]" />
+                </div>
+            }
+            else
+            {
+                <!-- Diğer doküman tipleri için metin editörü -->
+                <div class="mb-3">
+                    <label asp-for="Icerik" class="form-label">İçerik <span class="text-danger">*</span></label>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Kullanılabilir Placeholder'lar:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach (var alan in otomatikAlanlar.Keys)
+                            {
+                                <li><code>@alan</code> → @(otomatikAlanlar[alan] ?? "Değer yok")</li>
+                            }
+                        </ul>
+                    </div>
+                    <textarea asp-for="Icerik" name="Icerik" id="icerikEditor" class="form-control" style="display:none;">@Model.Icerik</textarea>
+                    <span asp-validation-for="Icerik" class="text-danger"></span>
+                    <small class="form-text text-muted">İçerikte {OkulAdi}, {MudurAdi}, {Tarih} gibi placeholder'ları kullanabilirsiniz. Bu değerler otomatik olarak değiştirilecektir. Tablo eklemek için toolbar'daki tablo butonunu kullanabilirsiniz.</small>
+                    <div class="alert alert-info mt-2">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Alt Antet Bilgileri:</strong> PDF'in alt antetinde görünecek KYS Temsilcisi ve Okul Müdürü bilgileri okul tanımından otomatik olarak alınacaktır. Bu bilgileri okul düzenleme sayfasından değiştirebilirsiniz.
+                    </div>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+<!-- Tablo Ekleme Modal -->
+<div class="modal fade" id="tabloEkleModal" tabindex="-1" aria-labelledby="tabloEkleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tabloEkleModalLabel">
+                    <i class="bi bi-table me-2"></i>Tablo Ekle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="tabloSatirSayisi" class="form-label">Satır Sayısı</label>
+                    <input type="number" class="form-control" id="tabloSatirSayisi" min="1" max="20" value="3">
+                </div>
+                <div class="mb-3">
+                    <label for="tabloSutunSayisi" class="form-label">Sütun Sayısı</label>
+                    <input type="number" class="form-control" id="tabloSutunSayisi" min="1" max="10" value="3">
+                </div>
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tabloBaslikSatiri" checked>
+                        <label class="form-check-label" for="tabloBaslikSatiri">
+                            Başlık satırı ekle
+                        </label>
+                    </div>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <small><i class="bi bi-info-circle me-1"></i>Tablo eklendikten sonra içeriğini düzenleyebilirsiniz.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="tabloEkleBtn">
+                    <i class="bi bi-check-lg me-2"></i>Tablo Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onay Modal -->
+<div class="modal fade" id="onayModal" tabindex="-1" aria-labelledby="onayModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="onayModalLabel">
+                    <i class="bi bi-check-circle me-2"></i>Dokümanı @{
+                        if (rol == "Admin")
+                        {
+                            if (durum == "Onaylandi" || durum == "Onaylandı")
+                            {
+                                <text>Yayınla</text>
+                            }
+                            else if (durum == "Yayinda")
+                            {
+                                <text>Yeniden Onayla</text>
+                            }
+                            else
+                            {
+                                <text>Onayla</text>
+                            }
+                        }
+                        else
+                        {
+                            if (durum == "Onaylandi" || durum == "Onaylandı")
+                            {
+                                <text>Yayınla</text>
+                            }
+                            else
+                            {
+                                <text>Onayla</text>
+                            }
+                        }
+                    }
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="onayForm" asp-action="Onayla" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    @Html.AntiForgeryToken()
+                    <p>"@Model.DokumanAdi" dokümanını @{
+                        if (rol == "Admin")
+                        {
+                            if (durum == "Onaylandi" || durum == "Onaylandı")
+                            {
+                                <text>yayına almak</text>
+                            }
+                            else if (durum == "Yayinda")
+                            {
+                                <text>yeniden onaylamak</text>
+                            }
+                            else
+                            {
+                                <text>onaylamak</text>
+                            }
+                        }
+                        else
+                        {
+                            if (durum == "Onaylandi" || durum == "Onaylandı")
+                            {
+                                <text>yayına almak</text>
+                            }
+                            else
+                            {
+                                <text>onaylamak</text>
+                            }
+                        }
+                    } istediğinize emin misiniz?</p>
+                    <div class="mb-3">
+                        <label for="onayAciklama" class="form-label">Açıklama (Opsiyonel)</label>
+                        <textarea name="aciklama" id="onayAciklama" class="form-control" rows="3" placeholder="Onay açıklaması..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-2"></i>@{
+                            if (rol == "Admin")
+                            {
+                                if (durum == "Onaylandi" || durum == "Onaylandı")
+                                {
+                                    <text>Yayınla</text>
+                                }
+                                else if (durum == "Yayinda")
+                                {
+                                    <text>Yeniden Onayla</text>
+                                }
+                                else
+                                {
+                                    <text>Onayla</text>
+                                }
+                            }
+                            else
+                            {
+                                <text>@(durum == "Onaylandi" ? "Yayınla" : "Onayla")</text>
+                            }
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Red Modal -->
+<!-- HİBRİT SİSTEM: Admin Onayına Al Modal -->
+<div class="modal fade" id="adminOnayinaAlModal" tabindex="-1" aria-labelledby="adminOnayinaAlModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adminOnayinaAlModalLabel">
+                    <i class="bi bi-arrow-right-circle me-2"></i>Admin Onayına Al
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="AdminOnayinaAl" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    @Html.AntiForgeryToken()
+                    <p>Bu dokümanı İç Tetkik Görevlisi'ni bypass ederek direkt Admin onayına almak istediğinizden emin misiniz?</p>
+                    <div class="mb-3">
+                        <label for="adminOnayinaAlAciklama" class="form-label">Açıklama (İsteğe Bağlı):</label>
+                        <textarea class="form-control" id="adminOnayinaAlAciklama" name="aciklama" rows="3" placeholder="Açıklama giriniz..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Admin Onayına Al
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Red Modal -->
+<div class="modal fade" id="redModal" tabindex="-1" aria-labelledby="redModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="redModalLabel">
+                    <i class="bi bi-x-circle me-2"></i>Dokümanı Reddet
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="reddetForm" asp-action="Reddet" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    @Html.AntiForgeryToken()
+                    <p class="text-danger fw-bold">"@Model.DokumanAdi" dokümanını reddetmek istediğinize emin misiniz?</p>
+                    <p class="text-muted"><small>Bu işlem geri alınamaz. Doküman Okul Yetkilisi'ne "Taslak" durumunda geri dönecektir.</small></p>
+                    <div class="mb-3">
+                        <label for="redAciklama" class="form-label">Red Nedeni <span class="text-danger">*</span></label>
+                        <textarea name="aciklama" id="redAciklama" class="form-control" rows="3" placeholder="Red nedeni..." required></textarea>
+                        <small class="form-text text-muted">Red nedeni zorunludur.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-2"></i>Reddet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Arşiv Modal -->
+<div class="modal fade" id="arsivModal" tabindex="-1" aria-labelledby="arsivModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="arsivModalLabel">
+                    <i class="bi bi-archive me-2"></i>Dokümanı Arşivle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="arsivForm" asp-action="Arsivle" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.DokumanId" />
+                    @Html.AntiForgeryToken()
+                    <p>Dokümanı arşivlemek istediğinizden emin misiniz?</p>
+                    <div class="mb-3">
+                        <label for="arsivAciklama" class="form-label">Açıklama (Opsiyonel)</label>
+                        <textarea name="aciklama" id="arsivAciklama" class="form-control" rows="3" placeholder="Arşivleme açıklaması..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="bi bi-archive me-2"></i>Arşivle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* View mode için içerik stilleri */
+    .content-view {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .content-view h1, .content-view h2, .content-view h3 {
+        margin-top: 1em;
+        margin-bottom: 0.5em;
+    }
+    .content-view ul, .content-view ol {
+        margin-left: 1.5em;
+    }
+    .content-view p {
+        margin-bottom: 1em;
+    }
+    .content-view table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 10px 0;
+    }
+    .content-view table td,
+    .content-view table th {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    .content-view table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+    .note-editor {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .note-editable {
+        min-height: 400px;
+    }
+    .note-editable table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 10px 0;
+    }
+    .note-editable table td,
+    .note-editable table th {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    .note-editable table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+    /* Summernote toolbar butonları için düzeltmeler - Bootstrap 5 uyumluluğu */
+    .note-toolbar {
+        z-index: 1 !important;
+        position: relative !important;
+    }
+    .note-toolbar .note-btn-group {
+        position: relative !important;
+        display: inline-block !important;
+    }
+    .note-toolbar .dropdown-menu {
+        z-index: 1050 !important;
+        position: absolute !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    .note-toolbar button,
+    .note-toolbar .note-btn {
+        cursor: pointer !important;
+        pointer-events: auto !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+    }
+    .note-toolbar .note-btn-group .note-btn {
+        border: 1px solid #dee2e6 !important;
+        background: white !important;
+        padding: 0.375rem 0.75rem !important;
+        margin: 0 !important;
+    }
+    .note-toolbar .note-btn-group .note-btn:hover,
+    .note-toolbar .note-btn-group .note-btn:focus {
+        background: #e9ecef !important;
+        border-color: #adb5bd !important;
+    }
+    .note-toolbar .note-btn-group.open .note-btn,
+    .note-toolbar .note-btn-group.open > .note-btn {
+        background: #e9ecef !important;
+        border-color: #adb5bd !important;
+    }
+    /* Bootstrap 5 dropdown çakışmasını önle - çift ok sorununu düzelt */
+    /* Bootstrap 5'in arrow'unu tamamen gizle */
+    .note-toolbar .dropdown-toggle::after,
+    .note-toolbar [data-bs-toggle="dropdown"]::after,
+    .note-toolbar button::after {
+        display: none !important;
+        content: none !important;
+    }
+    /* Summernote'un tüm arrow'larını gizle */
+    .note-toolbar .note-btn-group .note-btn::after,
+    .note-toolbar .note-btn::after {
+        display: none !important;
+        content: none !important;
+    }
+    .note-toolbar .note-dropdown-menu {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        z-index: 1050 !important;
+        display: none !important;
+    }
+    .note-toolbar .note-btn-group.open .note-dropdown-menu {
+        display: block !important;
+    }
+    /* Popover düzeltmeleri */
+    .note-popover {
+        z-index: 1051 !important;
+    }
+    .note-popover .popover {
+        z-index: 1051 !important;
+        position: absolute !important;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <!-- Summernote CSS (Bootstrap 4 versiyonu - Bootstrap 5 ile daha uyumlu) -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
+    
+    <!-- Summernote JS (jQuery'den sonra yüklenmeli) -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.js"></script>
+    
+    <!-- Summernote Türkçe dil dosyası -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-tr-TR.min.js"></script>
+    
+    <!-- Summernote Bootstrap 5 Uyumluluk CSS -->
+    <link href="~/css/summernote-fix.css" rel="stylesheet" asp-append-version="true" />
+    
+    <script>
+        $(document).ready(function () {
+            // Modal'ları body'ye taşı (eğer container içindeyse)
+            var modals = ['onayModal', 'redModal', 'arsivModal'];
+            modals.forEach(function(modalId) {
+                var modalElement = document.getElementById(modalId);
+                if (modalElement && modalElement.parentElement && !modalElement.parentElement.isSameNode(document.body)) {
+                    document.body.appendChild(modalElement);
+                }
+            });
+
+            var summernoteInitialized = false;
+            var editMode = false;
+            var originalContent = @Html.Raw(Json.Serialize(Model.Icerik ?? ""));
+            var isDosyaYukleme = @((dokumanTipi != null && (dokumanTipi.TipAdi == "El Kitabı" || dokumanTipi.TipAdi == "Briffing Dosyası")) ? "true" : "false");
+
+            // Dosya yükleme kontrolü (El Kitabı ve Briffing Dosyası için)
+            if (isDosyaYukleme) {
+                $('#dosyaYukle').on('change', function() {
+                    var dosya = this.files[0];
+                    if (dosya) {
+                        var dosyaBoyutu = (dosya.size / 1024 / 1024).toFixed(2); // MB
+                        var dosyaAdi = dosya.name;
+                        
+                        if (dosya.size > 50 * 1024 * 1024) { // 50 MB
+                            alert('Dosya boyutu 50 MB\'dan büyük olamaz!');
+                            $(this).val('');
+                            $('#dosyaBilgisi').html('');
+                            return;
+                        }
+                        
+                        var bilgiHtml = '<div class="alert alert-info">' +
+                            '<i class="bi bi-file-earmark me-2"></i>' +
+                            '<strong>Seçilen dosya:</strong> ' + dosyaAdi + ' (' + dosyaBoyutu + ' MB)' +
+                            '</div>';
+                        $('#dosyaBilgisi').html(bilgiHtml);
+                    } else {
+                        $('#dosyaBilgisi').html('');
+                    }
+                });
+            }
+
+            // Tablo oluşturma fonksiyonu
+            function createTable(rows, cols, hasHeader) {
+                var table = '<table style="border-collapse: collapse; width: 100%; margin: 10px 0;">';
+                
+                if (hasHeader) {
+                    table += '<thead><tr>';
+                    for (var c = 0; c < cols; c++) {
+                        table += '<th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2; font-weight: bold;">Başlık ' + (c + 1) + '</th>';
+                    }
+                    table += '</tr></thead>';
+                }
+                
+                table += '<tbody>';
+                for (var r = 0; r < rows; r++) {
+                    table += '<tr>';
+                    for (var c = 0; c < cols; c++) {
+                        table += '<td style="border: 1px solid #ddd; padding: 8px;">Hücre ' + (r + 1) + ',' + (c + 1) + '</td>';
+                    }
+                    table += '</tr>';
+                }
+                table += '</tbody></table>';
+                return table;
+            }
+
+
+            // Summernote Editor'ı başlat (sadece düzenleme modunda ve dosya yükleme değilse)
+            function initSummernote() {
+                if (!summernoteInitialized && !isDosyaYukleme) {
+                    // Textarea'yı göster
+                    $('#icerikEditor').show();
+                    
+                    // Summernote Editor'ı başlat
+                    $('#icerikEditor').summernote({
+                        height: 400,
+                        lang: 'tr-TR',
+                        focus: true,
+                        disableDragAndDrop: false,
+                        dialogsInBody: true,
+                        dialogsFade: false,
+                        toolbar: [
+                            ['style', ['style']],
+                            ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                            ['fontname', ['fontname']],
+                            ['fontsize', ['fontsize']],
+                            ['color', ['color']],
+                            ['para', ['ul', 'ol', 'paragraph']],
+                            ['table', ['table']],
+                            ['insert', ['link', 'picture', 'video']],
+                            ['view', ['fullscreen', 'codeview', 'help']]
+                        ],
+                        popover: {
+                            image: [
+                                ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                                ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                                ['remove', ['removeMedia']]
+                            ],
+                            link: [
+                                ['link', ['linkDialogShow', 'unlink']]
+                            ],
+                            table: [
+                                ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                                ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                            ]
+                        },
+                        placeholder: 'Doküman içeriğini buraya yazın. Placeholder\'ları kullanabilirsiniz (örn: {OkulAdi}, {MudurAdi}, {Tarih})'
+                    });
+                    
+                    console.log('Summernote başlatıldı');
+                    
+                    summernoteInitialized = true;
+                }
+            }
+
+            // Tablo ekle butonu event listener
+            document.getElementById('tabloEkleBtn').addEventListener('click', function() {
+                if (!summernoteInitialized) return;
+                
+                var satirSayisi = parseInt(document.getElementById('tabloSatirSayisi').value) || 3;
+                var sutunSayisi = parseInt(document.getElementById('tabloSutunSayisi').value) || 3;
+                var hasHeader = document.getElementById('tabloBaslikSatiri').checked;
+
+                // Tablo HTML'ini oluştur
+                var table = '<table class="table table-bordered">';
+                
+                if (hasHeader) {
+                    table += '<thead><tr>';
+                    for (var c = 0; c < sutunSayisi; c++) {
+                        table += '<th>Başlık ' + (c + 1) + '</th>';
+                    }
+                    table += '</tr></thead>';
+                }
+                
+                table += '<tbody>';
+                for (var r = 0; r < satirSayisi; r++) {
+                    table += '<tr>';
+                    for (var c = 0; c < sutunSayisi; c++) {
+                        table += '<td>Hücre ' + (r + 1) + ',' + (c + 1) + '</td>';
+                    }
+                    table += '</tr>';
+                }
+                table += '</tbody></table>';
+
+                // Tabloyu editor'a ekle
+                $('#icerikEditor').summernote('pasteHTML', table);
+
+                // Modal'ı kapat
+                var modal = bootstrap.Modal.getInstance(document.getElementById('tabloEkleModal'));
+                if (modal) {
+                    modal.hide();
+                }
+            });
+
+            // Düzenle butonu
+            $('#editBtn').on('click', function() {
+                editMode = true;
+                $('#viewMode').hide();
+                $('#editMode').show();
+                $('#viewModeButtons').hide();
+                $('#editModeButtons').show();
+                initSummernote();
+            });
+
+            // İptal butonu
+            $('#cancelBtn').on('click', function() {
+                editMode = false;
+                $('#viewMode').show();
+                $('#editMode').hide();
+                $('#viewModeButtons').show();
+                $('#editModeButtons').hide();
+                
+                // Summernote'u yok et ve textarea'yı gizle
+                if (summernoteInitialized) {
+                    $('#icerikEditor').summernote('destroy');
+                    $('#icerikEditor').hide();
+                    summernoteInitialized = false;
+                }
+            });
+
+            // Form submit
+            $('#dokumanForm').on('submit', function (e) {
+                // Summernote otomatik olarak textarea'yı güncelliyor, ekstra işlem gerekmiyor
+                var content = $('#icerikEditor').summernote('code');
+                console.log('Form submit - İçerik uzunluğu:', content.length);
+            });
+
+            // Basit form submit loading göster
+            var onayLoadingText = '@Html.Raw(durum == "Onaylandi" || durum == "Onaylandı" ? "Yayınlanıyor..." : "Onaylanıyor...")';
+            const onayForm = document.getElementById('onayForm');
+            if (onayForm) {
+                onayForm.addEventListener('submit', function() {
+                    const submitBtn = onayForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        setButtonLoading(submitBtn, onayLoadingText);
+                    }
+                });
+            }
+
+            const reddetForm = document.getElementById('reddetForm');
+            if (reddetForm) {
+                reddetForm.addEventListener('submit', function() {
+                    const submitBtn = reddetForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        setButtonLoading(submitBtn, 'Reddediliyor...');
+                    }
+                });
+            }
+
+            const arsivForm = document.getElementById('arsivForm');
+            if (arsivForm) {
+                arsivForm.addEventListener('submit', function() {
+                    const submitBtn = arsivForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        setButtonLoading(submitBtn, 'Arşivleniyor...');
+                    }
+                });
+            }
+
+            // Admin Onayına Gönder formu - Confirm kontrolü ile
+            const adminOnayinaGonderForm = document.getElementById('adminOnayinaGonderForm');
+            if (adminOnayinaGonderForm) {
+                // Capture phase'de ekle (admin.js'ten önce çalışsın)
+                adminOnayinaGonderForm.addEventListener('submit', function(e) {
+                    // Confirm dialog göster
+                    if (!confirm('Bu dokümanı admin onayına göndermek istediğinize emin misiniz?')) {
+                        // İptal edildi, form submit'i tamamen durdur
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+                        return false;
+                    }
+                    // Onaylandı, data-no-loading'i kaldır (admin.js loading göstersin)
+                    const submitBtn = adminOnayinaGonderForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.removeAttribute('data-no-loading');
+                    }
+                }, true); // true = capture phase
+            }
+
+            // İç Tetkik Görevlisine Gönder formu - Confirm kontrolü ile
+            const icTetkikGorevlisiOnayinaGonderForm = document.getElementById('icTetkikGorevlisiOnayinaGonderForm');
+            if (icTetkikGorevlisiOnayinaGonderForm) {
+                // Capture phase'de ekle (admin.js'ten önce çalışsın)
+                icTetkikGorevlisiOnayinaGonderForm.addEventListener('submit', function(e) {
+                    // Confirm dialog göster
+                    if (!confirm('Bu dokümanı İç Tetkik Görevlisi onayına göndermek istediğinize emin misiniz?')) {
+                        // İptal edildi, form submit'i tamamen durdur
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+                        return false;
+                    }
+                    // Onaylandı, data-no-loading'i kaldır (admin.js loading göstersin)
+                    const submitBtn = icTetkikGorevlisiOnayinaGonderForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.removeAttribute('data-no-loading');
+                    }
+                }, true); // true = capture phase
+            }
+
+            // Summernote dropdown'larını Bootstrap 5 çakışmasından koru
+            function fixSummernoteDropdowns() {
+                // Tüm Summernote editor'ları için dropdown düzeltmesi
+                $('.note-editor').each(function() {
+                    var $editor = $(this);
+                    
+                    // TÜM dropdown butonlarını yakala (fontname, fontsize, color, table, para, style)
+                    var dropdownSelectors = '.note-fontname, .note-fontsize, .note-color, .note-table, .note-para, .note-style';
+                    
+                    // Mevcut handler'ları temizle ve yeni handler ekle
+                    $editor.find(dropdownSelectors).off('click.bs.dropdown').on('click', function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        var $btnGroup = $(this).closest('.note-btn-group');
+                        var $menu = $btnGroup.find('.note-dropdown-menu');
+                        
+                        // Diğer açık dropdown'ları kapat
+                        $('.note-btn-group.open').not($btnGroup).removeClass('open');
+                        
+                        // Bu dropdown'ı aç/kapat
+                        $btnGroup.toggleClass('open');
+                        
+                        // Dropdown dışına tıklandığında kapat
+                        if ($btnGroup.hasClass('open')) {
+                            setTimeout(function() {
+                                $(document).one('click', function(e) {
+                                    if (!$(e.target).closest($btnGroup).length) {
+                                        $btnGroup.removeClass('open');
+                                    }
+                                });
+                            }, 10);
+                        }
+                    });
+                    
+                    // Dropdown menü item'larına tıklandığında
+                    $editor.find('.note-dropdown-menu .note-dropdown-item').off('click.summernote-fix').on('click.summernote-fix', function(e) {
+                        // Bootstrap'in müdahalesini engelle ama Summernote'un kendi handler'ının çalışmasına izin ver
+                        var $item = $(this);
+                        var $btnGroup = $item.closest('.note-btn-group');
+                        
+                        // Dropdown'ı kapat (Summernote'un kendi handler'ı çalıştıktan sonra)
+                        setTimeout(function() {
+                            $btnGroup.removeClass('open');
+                        }, 150);
+                    });
+                });
+            }
+
+            // Summernote başlatıldıktan sonra dropdown'ları düzelt
+            setTimeout(function() {
+                fixSummernoteDropdowns();
+            }, 500);
+
+            // Yeni editor eklendiğinde de düzelt
+            $(document).on('summernote.init', function() {
+                setTimeout(fixSummernoteDropdowns, 100);
+            });
+        });
+    </script>
+}

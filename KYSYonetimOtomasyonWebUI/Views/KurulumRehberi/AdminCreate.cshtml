@@ -1,0 +1,538 @@
+@model KYSYonetim.EntityLayer.Entities.KurulumRehberi
+@{
+    var isEdit = Model.KurulumRehberiId > 0;
+    ViewData["Title"] = isEdit ? "Kurulum Rehberi Düzenle" : "Yeni Kurulum Rehberi Oluştur";
+    Layout = "_AdminLayout";
+    var adimlar = Model.Adimlar?.OrderBy(a => a.Sira).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.KurulumRehberiAdim>();
+    var baslangicSiraNo = adimlar.Any() ? adimlar.Max(a => a.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-rocket-takeoff me-2"></i>@(isEdit ? "Kurulum Rehberi Düzenle" : "Yeni Kurulum Rehberi Oluştur")
+            </h2>
+        </div>
+        <a asp-action="AdminIndex" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <form asp-action="AdminSave" method="post" id="rehberForm">
+        @Html.AntiForgeryToken()
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="KurulumRehberiId" />
+        }
+        <input type="hidden" asp-for="OlusturanKullaniciId" />
+
+        <!-- Rehber Bilgileri -->
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Rehber Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label asp-for="Baslik" class="form-label">Başlık <span class="text-danger">*</span></label>
+                        <input asp-for="Baslik" class="form-control" required />
+                        <span asp-validation-for="Baslik" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label asp-for="AltAciklama" class="form-label">Alt Açıklama</label>
+                        <input asp-for="AltAciklama" class="form-control" />
+                        <span asp-validation-for="AltAciklama" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label asp-for="HeroIcerik" class="form-label">Hero İçerik</label>
+                        <textarea asp-for="HeroIcerik" id="heroIcerikEditor" class="form-control"></textarea>
+                        <span asp-validation-for="HeroIcerik" class="text-danger"></span>
+                        <small class="form-text text-muted">Hero bölümünde gösterilecek içerik (opsiyonel). Metin formatlamak için üstteki butonları kullanabilirsiniz. HTML bilmenize gerek yok!</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <div class="form-check">
+                            <input asp-for="Aktif" class="form-check-input" type="checkbox" />
+                            <label asp-for="Aktif" class="form-check-label">
+                                Rehber aktif olsun
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adımlar -->
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ol me-2"></i>Kurulum Adımları</h5>
+                <button type="button" class="btn btn-light btn-sm" id="adimEkle">
+                    <i class="bi bi-plus-circle me-2"></i>Yeni Adım Ekle
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="adimlarListesi">
+                    @if (adimlar.Any())
+                    {
+                        @for (int i = 0; i < adimlar.Count; i++)
+                        {
+                            var adim = adimlar[i];
+                            <div class="card mb-3 adimItem" data-adim-index="@i">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                    <strong>Adım @adim.SiraNo</strong>
+                                    <button type="button" class="btn btn-sm btn-danger adimSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-md-2">
+                                            <label class="form-label">Sıra No <span class="text-danger">*</span></label>
+                                            <input type="number" name="adimlar[@i].SiraNo" class="form-control" value="@adim.SiraNo" required />
+                                        </div>
+                                        <div class="col-md-10">
+                                            <label class="form-label">Başlık <span class="text-danger">*</span></label>
+                                            <input type="text" name="adimlar[@i].Baslik" class="form-control" value="@adim.Baslik" required />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Açıklama</label>
+                                            <input type="text" name="adimlar[@i].Aciklama" class="form-control" value="@adim.Aciklama" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">İçerik</label>
+                                            <textarea name="adimlar[@i].Icerik" class="form-control icerikEditor" rows="3" data-adim-index="@i" id="icerikEditor_@i">@adim.Icerik</textarea>
+                                            <small class="form-text text-muted">Metin formatlamak için üstteki butonları kullanabilirsiniz. HTML bilmenize gerek yok!</small>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Icon</label>
+                                            <div class="input-group">
+                                                <input type="text" name="adimlar[@i].Icon" class="form-control iconInput" value="@adim.Icon" placeholder="Icon seçiniz..." readonly />
+                                                <button type="button" class="btn btn-outline-secondary iconPickerBtn" data-bs-toggle="modal" data-bs-target="#iconPickerModal" data-input-name="adimlar[@i].Icon">
+                                                    <i class="bi bi-@(string.IsNullOrEmpty(adim.Icon) ? "search" : adim.Icon)"></i> Icon Seç
+                                                </button>
+                                            </div>
+                                            <small class="form-text text-muted">Adım kartında gösterilecek ikonu görsel olarak seçin. Icon ismi yazmanıza gerek yok!</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Renk (Bootstrap Color)</label>
+                                            <select name="adimlar[@i].Renk" class="form-select">
+                                                <option value="">Seçiniz...</option>
+                                                <option value="primary" selected="@(adim.Renk == "primary")">Primary</option>
+                                                <option value="success" selected="@(adim.Renk == "success")">Success</option>
+                                                <option value="info" selected="@(adim.Renk == "info")">Info</option>
+                                                <option value="warning" selected="@(adim.Renk == "warning")">Warning</option>
+                                                <option value="danger" selected="@(adim.Renk == "danger")">Danger</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="adimlar[@i].Sira" value="@adim.Sira" />
+                                    @if (isEdit && adim.KurulumRehberiAdimId > 0)
+                                    {
+                                        <input type="hidden" name="adimlar[@i].KurulumRehberiAdimId" value="@adim.KurulumRehberiAdimId" />
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="AdminIndex" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>İptal
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Icon Picker Modal -->
+<div class="modal fade" id="iconPickerModal" tabindex="-1" aria-labelledby="iconPickerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="iconPickerModalLabel">Icon Seçin</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" id="iconSearch" class="form-control" placeholder="Icon ara...">
+                </div>
+                <div id="iconList" style="max-height: 400px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 10px;">
+                    <!-- Icons will be populated here -->
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        İstediğiniz ikonu görsel olarak seçin. Arama kutusuna yazarak da filtreleyebilirsiniz.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <!-- Summernote CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
+    
+    <!-- Summernote JS -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.js"></script>
+    
+    <!-- Summernote Türkçe dil dosyası -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-tr-TR.min.js"></script>
+    
+    <!-- Summernote Bootstrap 5 Uyumluluk CSS -->
+    <link href="~/css/summernote-fix.css" rel="stylesheet" asp-append-version="true" />
+    
+    <script>
+        // Bootstrap Icons listesi (en çok kullanılanlar)
+        const bootstrapIcons = [
+            'building', 'people', 'person', 'person-check', 'person-badge', 'shield-check', 'shield',
+            'file-text', 'file-earmark-text', 'file', 'files', 'folder', 'folder-open',
+            'diagram-3', 'diagram-2', 'graph-up', 'graph-down', 'bar-chart', 'pie-chart',
+            'rocket-takeoff', 'rocket', 'star', 'star-fill', 'heart', 'heart-fill',
+            'check-circle', 'check-circle-fill', 'x-circle', 'x-circle-fill', 'exclamation-triangle',
+            'info-circle', 'question-circle', 'lightbulb', 'lightbulb-fill',
+            'gear', 'gear-wide', 'tools', 'wrench', 'hammer', 'screwdriver',
+            'book', 'bookmark', 'bookmark-fill', 'journal', 'journal-text',
+            'calendar', 'calendar-check', 'calendar-event', 'clock', 'clock-fill',
+            'envelope', 'envelope-fill', 'chat', 'chat-dots', 'telephone', 'phone',
+            'house', 'house-fill', 'building', 'bank', 'hospital', 'school',
+            'car', 'bus', 'train', 'airplane', 'bicycle',
+            'laptop', 'pc-display', 'tablet', 'phone', 'smartwatch',
+            'printer', 'camera', 'camera-fill', 'image', 'images',
+            'music-note', 'music-player', 'play-circle', 'pause-circle', 'stop-circle',
+            'link', 'link-45deg', 'download', 'upload', 'cloud', 'cloud-download',
+            'search', 'filter', 'sort-alpha-down', 'sort-alpha-up', 'arrow-up', 'arrow-down',
+            'arrow-left', 'arrow-right', 'chevron-up', 'chevron-down', 'chevron-left', 'chevron-right',
+            'plus-circle', 'plus', 'dash-circle', 'dash', 'x', 'trash', 'pencil', 'pencil-square',
+            'save', 'save-fill', 'folder-plus', 'folder-minus', 'file-plus', 'file-minus',
+            'eye', 'eye-slash', 'lock', 'unlock', 'key', 'shield-lock',
+            'bell', 'bell-fill', 'megaphone', 'megaphone-fill', 'broadcast', 'radio',
+            'wifi', 'wifi-off', 'signal', 'battery', 'battery-full', 'battery-half',
+            'tag', 'tags', 'trophy', 'award', 'medal', 'badge',
+            'map', 'map-fill', 'geo-alt', 'geo-alt-fill', 'compass', 'pin-map',
+            'globe', 'translate', 'flag', 'flag-fill', 'emoji-smile', 'emoji-heart-eyes'
+        ];
+
+        $(document).ready(function() {
+            // Summernote Editor'ı başlat (Hero İçerik için)
+            $('#heroIcerikEditor').summernote({
+                height: 300,
+                lang: 'tr-TR',
+                focus: true,
+                disableDragAndDrop: false,
+                dialogsInBody: true,
+                dialogsFade: false,
+                placeholder: 'Hero bölümünde gösterilecek içeriği yazın... Formatlamak için üstteki butonları kullanın.',
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                popover: {
+                    link: [
+                        ['link', ['linkDialogShow', 'unlink']]
+                    ],
+                    table: [
+                        ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                        ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                    ]
+                }
+            });
+
+            // Mevcut adımlar için Summernote başlat
+            $('.icerikEditor').each(function() {
+                var editorId = $(this).attr('id');
+                if (!editorId) {
+                    editorId = 'icerikEditor_' + $(this).data('adim-index');
+                    $(this).attr('id', editorId);
+                }
+                var $editor = $(this);
+                $editor.summernote({
+                    height: 200,
+                    lang: 'tr-TR',
+                    focus: false,
+                    disableDragAndDrop: false,
+                    dialogsInBody: true,
+                    dialogsFade: false,
+                    placeholder: 'İçerik yazın... Formatlamak için üstteki butonları kullanın.',
+                    toolbar: [
+                        ['style', ['style']],
+                        ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                        ['fontname', ['fontname']],
+                        ['fontsize', ['fontsize']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
+                        ['insert', ['link']],
+                        ['view', ['fullscreen', 'codeview', 'help']]
+                    ],
+                    popover: {
+                        link: [
+                            ['link', ['linkDialogShow', 'unlink']]
+                        ],
+                        table: [
+                            ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                            ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                        ]
+                    }
+                });
+            });
+
+            // Icon Picker Modal için icon listesini oluştur
+            function populateIcons(filter = '') {
+                const iconList = $('#iconList');
+                iconList.empty();
+                
+                const filteredIcons = bootstrapIcons.filter(icon => 
+                    icon.toLowerCase().includes(filter.toLowerCase())
+                );
+                
+                filteredIcons.forEach(icon => {
+                    const iconItem = $(`
+                        <div class="icon-item text-center p-3 border rounded" style="cursor: pointer; transition: all 0.2s;" data-icon="${icon}" title="${icon}">
+                            <i class="bi bi-${icon}" style="font-size: 2rem; color: #0d6efd;"></i>
+                            <div class="small mt-2 text-muted" style="font-size: 0.75rem;">${icon}</div>
+                        </div>
+                    `);
+                    
+                    iconItem.on('click', function() {
+                        const selectedIcon = $(this).data('icon');
+                        const targetInputName = $('#iconPickerModal').data('target-input');
+                        const targetInput = $(`input[name="${targetInputName}"]`);
+                        const targetBtn = $(`button[data-input-name="${targetInputName}"]`);
+                        
+                        targetInput.val(selectedIcon);
+                        targetBtn.html(`<i class="bi bi-${selectedIcon}"></i> Icon Seç`);
+                        
+                        $('#iconPickerModal').modal('hide');
+                    });
+                    
+                    iconItem.on('mouseenter', function() {
+                        $(this).addClass('bg-primary bg-opacity-10 border-primary');
+                        $(this).find('i').css('transform', 'scale(1.2)');
+                    }).on('mouseleave', function() {
+                        $(this).removeClass('bg-primary bg-opacity-10 border-primary');
+                        $(this).find('i').css('transform', 'scale(1)');
+                    });
+                    
+                    iconList.append(iconItem);
+                });
+            }
+            
+            // Icon picker butonuna tıklandığında
+            $(document).on('click', '.iconPickerBtn', function() {
+                const inputName = $(this).data('input-name');
+                $('#iconPickerModal').data('target-input', inputName);
+                populateIcons();
+                $('#iconSearch').val('');
+            });
+            
+            // Icon arama
+            $('#iconSearch').on('input', function() {
+                populateIcons($(this).val());
+            });
+
+            var adimIndex = @adimlar.Count;
+            var siraNo = @baslangicSiraNo;
+
+            $('#adimEkle').click(function() {
+                var yeniAdim = `
+                    <div class="card mb-3 adimItem" data-adim-index="${adimIndex}">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <strong>Adım ${siraNo}</strong>
+                            <button type="button" class="btn btn-sm btn-danger adimSil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">Sıra No <span class="text-danger">*</span></label>
+                                    <input type="number" name="adimlar[${adimIndex}].SiraNo" class="form-control" value="${siraNo}" required />
+                                </div>
+                                <div class="col-md-10">
+                                    <label class="form-label">Başlık <span class="text-danger">*</span></label>
+                                    <input type="text" name="adimlar[${adimIndex}].Baslik" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Açıklama</label>
+                                    <input type="text" name="adimlar[${adimIndex}].Aciklama" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">İçerik</label>
+                                    <textarea name="adimlar[${adimIndex}].Icerik" class="form-control icerikEditor" rows="3" data-adim-index="${adimIndex}" id="icerikEditor_${adimIndex}"></textarea>
+                                    <small class="form-text text-muted">Metin formatlamak için üstteki butonları kullanabilirsiniz. HTML bilmenize gerek yok!</small>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Icon</label>
+                                    <div class="input-group">
+                                        <input type="text" name="adimlar[${adimIndex}].Icon" class="form-control iconInput" placeholder="Icon seçiniz..." readonly />
+                                        <button type="button" class="btn btn-outline-secondary iconPickerBtn" data-bs-toggle="modal" data-bs-target="#iconPickerModal" data-input-name="adimlar[${adimIndex}].Icon">
+                                            <i class="bi bi-search"></i> Icon Seç
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">Adım kartında gösterilecek ikonu görsel olarak seçin. Icon ismi yazmanıza gerek yok!</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Renk (Bootstrap Color)</label>
+                                    <select name="adimlar[${adimIndex}].Renk" class="form-select">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="primary">Primary</option>
+                                        <option value="success">Success</option>
+                                        <option value="info">Info</option>
+                                        <option value="warning">Warning</option>
+                                        <option value="danger">Danger</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input type="hidden" name="adimlar[${adimIndex}].Sira" value="${adimIndex}" />
+                        </div>
+                    </div>
+                `;
+                $('#adimlarListesi').append(yeniAdim);
+                
+                // Yeni eklenen adım için Summernote başlat
+                var newEditor = $('#adimlarListesi .adimItem:last .icerikEditor');
+                newEditor.summernote({
+                    height: 200,
+                    lang: 'tr-TR',
+                    focus: false,
+                    disableDragAndDrop: false,
+                    dialogsInBody: true,
+                    dialogsFade: false,
+                    placeholder: 'İçerik yazın... Formatlamak için üstteki butonları kullanın.',
+                    toolbar: [
+                        ['style', ['style']],
+                        ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                        ['fontname', ['fontname']],
+                        ['fontsize', ['fontsize']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
+                        ['insert', ['link']],
+                        ['view', ['fullscreen', 'codeview', 'help']]
+                    ],
+                    popover: {
+                        link: [
+                            ['link', ['linkDialogShow', 'unlink']]
+                        ],
+                        table: [
+                            ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
+                            ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
+                        ]
+                    }
+                });
+                
+                adimIndex++;
+                siraNo++;
+            });
+
+            $(document).on('click', '.adimSil', function() {
+                $(this).closest('.adimItem').remove();
+            });
+
+            // Summernote dropdown'larını Bootstrap 5 çakışmasından koru
+            function fixSummernoteDropdowns() {
+                // Tüm Summernote editor'ları için dropdown düzeltmesi
+                $('.note-editor').each(function() {
+                    var $editor = $(this);
+                    
+                    // TÜM dropdown butonlarını yakala (fontname, fontsize, color, table, para, style)
+                    var dropdownSelectors = '.note-fontname, .note-fontsize, .note-color, .note-table, .note-para, .note-style';
+                    
+                    // Mevcut handler'ları temizle ve yeni handler ekle
+                    $editor.find(dropdownSelectors).off('click.bs.dropdown').on('click', function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        var $btnGroup = $(this).closest('.note-btn-group');
+                        var $menu = $btnGroup.find('.note-dropdown-menu');
+                        
+                        // Diğer açık dropdown'ları kapat
+                        $('.note-btn-group.open').not($btnGroup).removeClass('open');
+                        
+                        // Bu dropdown'ı aç/kapat
+                        $btnGroup.toggleClass('open');
+                        
+                        // Dropdown dışına tıklandığında kapat
+                        if ($btnGroup.hasClass('open')) {
+                            setTimeout(function() {
+                                $(document).one('click', function(e) {
+                                    if (!$(e.target).closest($btnGroup).length) {
+                                        $btnGroup.removeClass('open');
+                                    }
+                                });
+                            }, 10);
+                        }
+                    });
+                    
+                    // Dropdown menü item'larına tıklandığında
+                    $editor.find('.note-dropdown-menu .note-dropdown-item').off('click.summernote-fix').on('click.summernote-fix', function(e) {
+                        // Bootstrap'in müdahalesini engelle ama Summernote'un kendi handler'ının çalışmasına izin ver
+                        var $item = $(this);
+                        var $btnGroup = $item.closest('.note-btn-group');
+                        
+                        // Dropdown'ı kapat (Summernote'un kendi handler'ı çalıştıktan sonra)
+                        setTimeout(function() {
+                            $btnGroup.removeClass('open');
+                        }, 150);
+                    });
+                });
+            }
+
+            // Summernote başlatıldıktan sonra dropdown'ları düzelt
+            setTimeout(function() {
+                fixSummernoteDropdowns();
+            }, 500);
+
+            // Yeni editor eklendiğinde de düzelt
+            $(document).on('summernote.init', function() {
+                setTimeout(fixSummernoteDropdowns, 100);
+            });
+        });
+    </script>
+}
+

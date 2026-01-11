@@ -1,0 +1,147 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    ViewData["Title"] = "Fiziki Yapı Bilgileri";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var fizikiYapi = ViewBag.FizikiYapi as KYSYonetim.EntityLayer.Entities.OkulFizikiYapi;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.FizikiYapi })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Fiziki Yapı Bilgileri</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        @if (fizikiYapi == null)
+        {
+            <a asp-action="FizikiYapiCreate" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Ekle
+            </a>
+        }
+        else
+        {
+            <a asp-action="FizikiYapiEdit" asp-route-id="@(fizikiYapi?.OkulFizikiYapiId ?? 0)" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Düzenle
+            </a>
+        }
+    </div>
+
+    @if (fizikiYapi == null)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Henüz fiziki yapı bilgisi eklenmemiş. <a asp-action="FizikiYapiCreate" class="alert-link">Yeni eklemek için tıklayın</a>.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Fiziki Yapı Detayları</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <strong>Bina Sayısı:</strong>
+                        <p class="mb-0">@(fizikiYapi.BinaSayisi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Kat Sayısı:</strong>
+                        <p class="mb-0">@(fizikiYapi.KatSayisi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Sınıf Sayısı:</strong>
+                        <p class="mb-0">@(fizikiYapi.SinifSayisi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Otopark Kapasitesi:</strong>
+                        <p class="mb-0">@(fizikiYapi.OtoparkKapasitesi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Bahçe Alanı:</strong>
+                        <p class="mb-0">@(fizikiYapi.BahceAlani ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Laboratuvar Sayısı:</strong>
+                        <p class="mb-0">@(fizikiYapi.LaboratuvarSayisi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Kütüphane Sayısı:</strong>
+                        <p class="mb-0">@(fizikiYapi.KutuphaneSayisi?.ToString() ?? "-")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Yemekhane:</strong>
+                        <p class="mb-0">
+                            @if (fizikiYapi.YemekhaneVarMi == true)
+                            {
+                                <span class="badge bg-success">Var</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Yok</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Kantin:</strong>
+                        <p class="mb-0">
+                            @if (fizikiYapi.KantinVarMi == true)
+                            {
+                                <span class="badge bg-success">Var</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Yok</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Spor Salonu:</strong>
+                        <p class="mb-0">
+                            @if (fizikiYapi.SporSalonuVarMi == true)
+                            {
+                                <span class="badge bg-success">Var</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Yok</span>
+                            }
+                        </p>
+                    </div>
+                    @if (fizikiYapi.OlusturmaTarihi != default)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <strong>Oluşturma Tarihi:</strong>
+                            <p class="mb-0">@(fizikiYapi?.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm") ?? "")</p>
+                        </div>
+                    }
+                    @if (fizikiYapi.GuncellemeTarihi.HasValue)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <strong>Güncelleme Tarihi:</strong>
+                            <p class="mb-0">@(fizikiYapi?.GuncellemeTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "")</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+

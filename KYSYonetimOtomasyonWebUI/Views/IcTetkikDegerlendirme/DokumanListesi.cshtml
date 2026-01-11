@@ -1,0 +1,543 @@
+@model List<KYSYonetim.EntityLayer.Entities.Dokuman>
+@{
+    ViewData["Title"] = "Doküman Listesi";
+    Layout = "_AdminLayout";
+    var okulId = ViewBag.OkulId as int?;
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* Breadcrumb Navigasyonu *@
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="Index" asp-controller="IcTetkikDegerlendirme">
+                    <i class="bi bi-building me-1"></i>Atanan Okullar
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-action="OkulDetay" asp-route-okulId="@okulId">
+                    <i class="bi bi-info-circle me-1"></i>@(okul?.OkulAdi ?? "Okul")
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="bi bi-file-text me-1"></i>Doküman Listesi
+            </li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Doküman Listesi</h2>
+            <small class="text-muted">@(okul?.OkulAdi ?? "Okul") - Değerlendirme Yapılacak Dokümanlar</small>
+        </div>
+        <div>
+            <a asp-action="OkulDetay" asp-route-okulId="@okulId" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Okul Detayına Dön
+            </a>
+        </div>
+    </div>
+
+    @* Filtreleme ve Arama Paneli *@
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-funnel me-2"></i>Filtreleme ve Arama
+                <button class="btn btn-sm btn-link p-0 ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#filtreCollapse" aria-expanded="false" aria-controls="filtreCollapse">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </h5>
+        </div>
+        <div class="collapse @(ViewBag.Arama != null || ViewBag.Durum != null || ViewBag.Madde != null ? "show" : "")" id="filtreCollapse">
+            <div class="card-body">
+                <form method="get" asp-action="DokumanListesi" id="filtreForm">
+                    <input type="hidden" name="okulId" value="@okulId" />
+                    <div class="row g-3">
+                        @* Arama Kutusu *@
+                        <div class="col-md-4">
+                            <label class="form-label small">Arama</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" name="arama" class="form-control" placeholder="Doküman adı veya numarası..." value="@ViewBag.Arama" />
+                            </div>
+                        </div>
+
+                        @* Durum Filtresi *@
+                        <div class="col-md-3">
+                            <label class="form-label small">Değerlendirme Durumu</label>
+                            @{
+                                var seciliDurum = ViewBag.Durum?.ToString();
+                            }
+                            <select name="durum" class="form-select">
+                                <option value="">Tümü</option>
+                                @if (seciliDurum == "Beklemede")
+                                {
+                                    <option value="Beklemede" selected>Beklemede</option>
+                                }
+                                else
+                                {
+                                    <option value="Beklemede">Beklemede</option>
+                                }
+                                @if (seciliDurum == "Incelendi")
+                                {
+                                    <option value="Incelendi" selected>İncelendi</option>
+                                }
+                                else
+                                {
+                                    <option value="Incelendi">İncelendi</option>
+                                }
+                                @if (seciliDurum == "Onaylandi")
+                                {
+                                    <option value="Onaylandi" selected>Onaylandı</option>
+                                }
+                                else
+                                {
+                                    <option value="Onaylandi">Onaylandı</option>
+                                }
+                                @if (seciliDurum == "Reddedildi")
+                                {
+                                    <option value="Reddedildi" selected>Reddedildi</option>
+                                }
+                                else
+                                {
+                                    <option value="Reddedildi">Reddedildi</option>
+                                }
+                                @if (seciliDurum == "DuzeltmeGerekli")
+                                {
+                                    <option value="DuzeltmeGerekli" selected>Düzeltme Gerekli</option>
+                                }
+                                else
+                                {
+                                    <option value="DuzeltmeGerekli">Düzeltme Gerekli</option>
+                                }
+                            </select>
+                        </div>
+
+                        @* Madde Filtresi *@
+                        <div class="col-md-3">
+                            <label class="form-label small">Madde</label>
+                            @{
+                                var seciliMadde = ViewBag.Madde as int?;
+                            }
+                            <select name="madde" class="form-select">
+                                <option value="">Tümü</option>
+                                @for (int i = 1; i <= 8; i++)
+                                {
+                                    @if (seciliMadde.HasValue && seciliMadde.Value == i)
+                                    {
+                                        <option value="@i" selected>@i. Madde</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@i">@i. Madde</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        @* Sıralama *@
+                        <div class="col-md-2">
+                            <label class="form-label small">Sıralama</label>
+                            @{
+                                var seciliSiralama = ViewBag.Siralama?.ToString();
+                            }
+                            <select name="siralama" class="form-select">
+                                <option value="">Varsayılan</option>
+                                @if (seciliSiralama == "tarih_azalan")
+                                {
+                                    <option value="tarih_azalan" selected>Tarih (Yeni → Eski)</option>
+                                }
+                                else
+                                {
+                                    <option value="tarih_azalan">Tarih (Yeni → Eski)</option>
+                                }
+                                @if (seciliSiralama == "tarih_artan")
+                                {
+                                    <option value="tarih_artan" selected>Tarih (Eski → Yeni)</option>
+                                }
+                                else
+                                {
+                                    <option value="tarih_artan">Tarih (Eski → Yeni)</option>
+                                }
+                                @if (seciliSiralama == "ad_artan")
+                                {
+                                    <option value="ad_artan" selected>Ad (A → Z)</option>
+                                }
+                                else
+                                {
+                                    <option value="ad_artan">Ad (A → Z)</option>
+                                }
+                                @if (seciliSiralama == "ad_azalan")
+                                {
+                                    <option value="ad_azalan" selected>Ad (Z → A)</option>
+                                }
+                                else
+                                {
+                                    <option value="ad_azalan">Ad (Z → A)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search me-2"></i>Filtrele
+                            </button>
+                            <a asp-action="DokumanListesi" asp-route-okulId="@okulId" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle me-2"></i>Temizle
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @{
+        var dokumanlarGrup = ViewBag.DokumanlarGrup as Dictionary<int, List<KYSYonetim.EntityLayer.Entities.Dokuman>>;
+        var digerDokumanlar = ViewBag.DigerDokumanlar as List<KYSYonetim.EntityLayer.Entities.Dokuman>;
+    }
+
+    @if ((dokumanlarGrup != null && dokumanlarGrup.Any()) || (digerDokumanlar != null && digerDokumanlar.Any()))
+    {
+        <div class="accordion" id="dokumanAccordion">
+            @{
+                int accordionIndex = 0;
+            }
+            
+            @* Madde bazında gruplandırılmış dokümanlar *@
+            @if (dokumanlarGrup != null && dokumanlarGrup.Any())
+            {
+                @foreach (var grup in dokumanlarGrup.OrderBy(g => g.Key))
+                {
+                    var maddeNo = grup.Key;
+                    var grupDokumanlar = grup.Value;
+                    var accordionId = $"madde_{maddeNo}";
+                    var collapseId = $"collapse_{accordionIndex}";
+                    accordionIndex++;
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="@accordionId">
+                            <button class="accordion-button @(accordionIndex == 1 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(accordionIndex == 1 ? "true" : "false")" aria-controls="@collapseId">
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                <strong>@maddeNo. Madde Dokümanları</strong>
+                                <span class="badge bg-primary ms-2">@grupDokumanlar.Count</span>
+                            </button>
+                        </h2>
+                        <div id="@collapseId" class="accordion-collapse collapse @(accordionIndex == 1 ? "show" : "")" aria-labelledby="@accordionId" data-bs-parent="#dokumanAccordion">
+                            <div class="accordion-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Doküman Adı</th>
+                                                <th>Doküman Tipi</th>
+                                                <th>Doküman No</th>
+                                                <th>Durum</th>
+                                                <th>Değerlendirme Durumu</th>
+                                                <th>Oluşturma Tarihi</th>
+                                                <th>İşlemler</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var dokuman in grupDokumanlar)
+                                            {
+                                                var degerlendirme = ViewData[$"Degerlendirme_{dokuman.DokumanId}"] as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
+                                                <tr>
+                                                    <td><strong>@dokuman.DokumanAdi</strong></td>
+                                                    <td>@(dokuman.DokumanTipi?.TipAdi ?? "-")</td>
+                                                    <td>@(dokuman.DokumanNo ?? "-")</td>
+                                                    <td>
+                                                        @if (dokuman.Durum == "Onaylandi")
+                                                        {
+                                                            <span class="badge bg-success">Onaylandı</span>
+                                                        }
+                                                        else if (dokuman.Durum == "OnayBekliyor")
+                                                        {
+                                                            <span class="badge bg-warning">Onay Bekliyor</span>
+                                                        }
+                                                        else if (dokuman.Durum == "Yayinda")
+                                                        {
+                                                            <span class="badge bg-info">Yayında</span>
+                                                        }
+                                                        else if (dokuman.Durum == "IcTetkikBekliyor")
+                                                        {
+                                                            <span class="badge bg-primary">İç Tetkik Bekliyor</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary">@dokuman.Durum</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @if (degerlendirme != null)
+                                                        {
+                                                            @if (degerlendirme.Durum == "Onaylandi")
+                                                            {
+                                                                <span class="badge bg-success">
+                                                                    <i class="bi bi-check-circle me-1"></i>Onaylandı
+                                                                </span>
+                                                            }
+                                                            else if (degerlendirme.Durum == "Reddedildi")
+                                                            {
+                                                                <span class="badge bg-danger">
+                                                                    <i class="bi bi-x-circle me-1"></i>Reddedildi
+                                                                </span>
+                                                            }
+                                                            else if (degerlendirme.Durum == "DuzeltmeGerekli")
+                                                            {
+                                                                <span class="badge bg-warning">
+                                                                    <i class="bi bi-exclamation-triangle me-1"></i>Düzeltme Gerekli
+                                                                </span>
+                                                            }
+                                                            else if (degerlendirme.Durum == "İncelendi")
+                                                            {
+                                                                <span class="badge bg-info">
+                                                                    <i class="bi bi-eye me-1"></i>İncelendi
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="badge bg-secondary">@degerlendirme.Durum</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-light text-dark">
+                                                                <i class="bi bi-clock me-1"></i>Beklemede
+                                                            </span>
+                                                        }
+                                                    </td>
+                                                    <td>@dokuman.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                                    <td>
+                                                        <div class="d-flex gap-2">
+                                                            <a asp-action="DokumanDegerlendir" asp-route-dokumanId="@dokuman.DokumanId" class="btn btn-sm btn-primary">
+                                                                <i class="bi bi-clipboard-check me-1"></i>
+                                                                @(degerlendirme != null ? "Güncelle" : "Değerlendir")
+                                                            </a>
+                                                            <a href="@Url.Action("Details", "Dokuman", new { id = dokuman.DokumanId })" target="_blank" class="btn btn-sm btn-outline-info">
+                                                                <i class="bi bi-eye me-1"></i>Görüntüle
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+            @* Diğer Dokümanlar (madde numarası olmayanlar) *@
+            @if (digerDokumanlar != null && digerDokumanlar.Any())
+            {
+                var digerAccordionId = "digerDokumanlar";
+                var digerCollapseId = $"collapse_{accordionIndex}";
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="@digerAccordionId">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#@digerCollapseId" aria-expanded="false" aria-controls="@digerCollapseId">
+                            <i class="bi bi-folder me-2"></i>
+                            <strong>Diğer Dokümanlar</strong>
+                            <span class="badge bg-secondary ms-2">@digerDokumanlar.Count</span>
+                        </button>
+                    </h2>
+                    <div id="@digerCollapseId" class="accordion-collapse collapse" aria-labelledby="@digerAccordionId" data-bs-parent="#dokumanAccordion">
+                        <div class="accordion-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Doküman Adı</th>
+                                            <th>Doküman Tipi</th>
+                                            <th>Doküman No</th>
+                                            <th>Durum</th>
+                                            <th>Değerlendirme Durumu</th>
+                                            <th>Oluşturma Tarihi</th>
+                                            <th>İşlemler</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var dokuman in digerDokumanlar)
+                                        {
+                                            var degerlendirme = ViewData[$"Degerlendirme_{dokuman.DokumanId}"] as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
+                                            <tr>
+                                                <td><strong>@dokuman.DokumanAdi</strong></td>
+                                                <td>@(dokuman.DokumanTipi?.TipAdi ?? "-")</td>
+                                                <td>@(dokuman.DokumanNo ?? "-")</td>
+                                                <td>
+                                                    @if (dokuman.Durum == "Onaylandi")
+                                                    {
+                                                        <span class="badge bg-success">Onaylandı</span>
+                                                    }
+                                                    else if (dokuman.Durum == "OnayBekliyor")
+                                                    {
+                                                        <span class="badge bg-warning">Onay Bekliyor</span>
+                                                    }
+                                                    else if (dokuman.Durum == "Yayinda")
+                                                    {
+                                                        <span class="badge bg-info">Yayında</span>
+                                                    }
+                                                    else if (dokuman.Durum == "IcTetkikBekliyor")
+                                                    {
+                                                        <span class="badge bg-primary">İç Tetkik Bekliyor</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">@dokuman.Durum</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (degerlendirme != null)
+                                                    {
+                                                        @if (degerlendirme.Durum == "Onaylandi")
+                                                        {
+                                                            <span class="badge bg-success">
+                                                                <i class="bi bi-check-circle me-1"></i>Onaylandı
+                                                            </span>
+                                                        }
+                                                        else if (degerlendirme.Durum == "Reddedildi")
+                                                        {
+                                                            <span class="badge bg-danger">
+                                                                <i class="bi bi-x-circle me-1"></i>Reddedildi
+                                                            </span>
+                                                        }
+                                                        else if (degerlendirme.Durum == "DuzeltmeGerekli")
+                                                        {
+                                                            <span class="badge bg-warning">
+                                                                <i class="bi bi-exclamation-triangle me-1"></i>Düzeltme Gerekli
+                                                            </span>
+                                                        }
+                                                        else if (degerlendirme.Durum == "İncelendi")
+                                                        {
+                                                            <span class="badge bg-info">
+                                                                <i class="bi bi-eye me-1"></i>İncelendi
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary">@degerlendirme.Durum</span>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-light text-dark">
+                                                            <i class="bi bi-clock me-1"></i>Beklemede
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td>@dokuman.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                                <td>
+                                                    <div class="d-flex gap-2">
+                                                        <a asp-action="DokumanDegerlendir" asp-route-dokumanId="@dokuman.DokumanId" class="btn btn-sm btn-primary">
+                                                            <i class="bi bi-clipboard-check me-1"></i>
+                                                            @(degerlendirme != null ? "Güncelle" : "Değerlendir")
+                                                        </a>
+                                                        <a href="@Url.Action("Details", "Dokuman", new { id = dokuman.DokumanId })" target="_blank" class="btn btn-sm btn-outline-info">
+                                                            <i class="bi bi-eye me-1"></i>Görüntüle
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 d-block text-muted mb-3"></i>
+            <h4 class="text-muted">Bu okul için henüz doküman bulunmamaktadır</h4>
+            <p class="text-muted">Okul dokümanları burada görüntülenecektir.</p>
+        </div>
+    }
+</div>
+
+<style>
+    /* Breadcrumb Stilleri */
+    .breadcrumb {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .breadcrumb-item a {
+        color: #0d6efd;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    
+    .breadcrumb-item a:hover {
+        color: #0a58ca;
+        text-decoration: underline;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        color: #6c757d;
+        padding: 0 0.5rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Filtre paneli toggle ikonu
+            $('#filtreCollapse').on('show.bs.collapse', function () {
+                $('[data-bs-target="#filtreCollapse"] i').removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            });
+            $('#filtreCollapse').on('hide.bs.collapse', function () {
+                $('[data-bs-target="#filtreCollapse"] i').removeClass('bi-chevron-up').addClass('bi-chevron-down');
+            });
+
+            // Enter tuşu ile arama
+            $('input[name="arama"]').on('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    $('#filtreForm').submit();
+                }
+            });
+
+            // Filtre paneli açık/kapalı durumunu kontrol et
+            if ($('#filtreCollapse').hasClass('show')) {
+                $('[data-bs-target="#filtreCollapse"] i').removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            }
+        });
+    </script>
+}
+

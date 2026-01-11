@@ -1,0 +1,15 @@
+@model List<KYSYonetim.EntityLayer.Entities.DokumanTipi>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var prosedur in Model)
+    {
+        <li>
+            <a asp-controller="Dokuman" asp-action="Create" asp-route-dokumanTipiId="@prosedur.DokumanTipiId" class="nav-link ms-5 menu-alt-klasor">
+                <i class="bi bi-file-text me-2"></i><span>@(prosedur.Aciklama ?? prosedur.TipAdi)</span>
+                @await Component.InvokeAsync("DokumanDurum", new { tipAdi = prosedur.TipAdi })
+            </a>
+        </li>
+    }
+}
+

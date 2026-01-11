@@ -1,0 +1,83 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var personelBilgisi = ViewBag.PersonelBilgisi as KYSYonetim.EntityLayer.Entities.OkulPersonelBilgisi;
+    var isEdit = personelBilgisi?.OkulPersonelBilgisiId > 0;
+    ViewData["Title"] = "Personel Bilgileri - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.PersonelBilgisi })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Personel Bilgilerini Düzenle" : "Yeni Personel Bilgisi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="PersonelBilgisi" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="PersonelBilgisiSave" method="post">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="OkulPersonelBilgisiId" value="@(personelBilgisi?.OkulPersonelBilgisiId ?? 0)" />
+                }
+                <input type="hidden" name="OkulId" value="@(personelBilgisi?.OkulId ?? 0)" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Öğretmen Sayısı</label>
+                        <input type="number" class="form-control" name="OgretmenSayisi" value="@personelBilgisi?.OgretmenSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">İdareci Sayısı</label>
+                        <input type="number" class="form-control" name="IdareciSayisi" value="@personelBilgisi?.IdareciSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Hizmetli Sayısı</label>
+                        <input type="number" class="form-control" name="HizmetliSayisi" value="@personelBilgisi?.HizmetliSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Memur Sayısı</label>
+                        <input type="number" class="form-control" name="MemurSayisi" value="@personelBilgisi?.MemurSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Güvenlik Görevlisi Sayısı</label>
+                        <input type="number" class="form-control" name="GuvenlikGorevlisiSayisi" value="@personelBilgisi?.GuvenlikGorevlisiSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Psikolog Sayısı</label>
+                        <input type="number" class="form-control" name="PsikologSayisi" value="@personelBilgisi?.PsikologSayisi" min="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Rehber Öğretmen Sayısı</label>
+                        <input type="number" class="form-control" name="RehberOgretmenSayisi" value="@personelBilgisi?.RehberOgretmenSayisi" min="0" />
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="PersonelBilgisi" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

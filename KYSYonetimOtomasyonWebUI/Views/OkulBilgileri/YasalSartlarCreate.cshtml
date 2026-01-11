@@ -1,0 +1,202 @@
+@using KYSYonetim.EntityLayer.Constants
+@{
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var yasalSartlar = ViewBag.YasalSartlar as KYSYonetim.EntityLayer.Entities.OkulYasalSartlar;
+    var detaylar = ViewBag.Detaylar as List<KYSYonetim.EntityLayer.Entities.OkulYasalSartlarDetay> ?? new List<KYSYonetim.EntityLayer.Entities.OkulYasalSartlarDetay>();
+    var isEdit = yasalSartlar?.OkulYasalSartlarId > 0;
+    ViewData["Title"] = "Yasal Şartlar Bilgileri - " + (isEdit ? "Düzenle" : "Yeni Ekle");
+    var baslangicSiraNo = detaylar.Any() ? detaylar.Max(d => d.SiraNo) + 1 : 1;
+}
+
+<div class="mt-4">
+    @await Component.InvokeAsync("MenuAciklama", new { menuKey = MenuKeys.YasalSartlar })
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">@(isEdit ? "Yasal Şartlar Bilgilerini Düzenle" : "Yeni Yasal Şartlar Bilgisi Ekle")</h2>
+            <small class="text-muted">@okul?.OkulAdi</small>
+        </div>
+        <a asp-action="YasalSartlar" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="YasalSartlarSave" method="post" id="yasalSartlarForm">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" name="yasalSartlar.OkulYasalSartlarId" value="@(yasalSartlar?.OkulYasalSartlarId ?? 0)" />
+                }
+                <input type="hidden" name="yasalSartlar.OkulId" value="@(yasalSartlar?.OkulId ?? 0)" />
+
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Aşağıdaki formdan okulunuzun yasal şartlarını ekleyebilir veya düzenleyebilirsiniz.
+                </div>
+
+                <div id="yasalSartlarListesi">
+                    @if (detaylar.Any())
+                    {
+                        @foreach (var detay in detaylar.OrderBy(d => d.SiraNo))
+                        {
+                            <div class="row mb-3 yasalSartlarItem" data-item-id="@detay.OkulYasalSartlarDetayId">
+                                <div class="col-md-3">
+                                    <label class="form-label">Mevzuat Adı <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].MevzuatAdi" value="@detay.MevzuatAdi" required />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Mevzuat No</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].MevzuatNo" value="@detay.MevzuatNo" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Mevzuat Tipi</label>
+                                    <select class="form-select" name="detaylar[@detay.SiraNo].MevzuatTipi">
+                                        <option value="">Seçiniz...</option>
+                                        @if (detay.MevzuatTipi == "Yasa")
+                                        {
+                                            <option value="Yasa" selected>Yasa</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Yasa">Yasa</option>
+                                        }
+                                        @if (detay.MevzuatTipi == "Yönetmelik")
+                                        {
+                                            <option value="Yönetmelik" selected>Yönetmelik</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Yönetmelik">Yönetmelik</option>
+                                        }
+                                        @if (detay.MevzuatTipi == "Genelge")
+                                        {
+                                            <option value="Genelge" selected>Genelge</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Genelge">Genelge</option>
+                                        }
+                                        @if (detay.MevzuatTipi == "Tebliğ")
+                                        {
+                                            <option value="Tebliğ" selected>Tebliğ</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Tebliğ">Tebliğ</option>
+                                        }
+                                        @if (detay.MevzuatTipi == "Karar")
+                                        {
+                                            <option value="Karar" selected>Karar</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Karar">Karar</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Geçerlilik Tarihi</label>
+                                    <input type="date" class="form-control" name="detaylar[@detay.SiraNo].GecerlilikTarihi" value="@(detay.GecerlilikTarihi?.ToString("yyyy-MM-dd"))" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Açıklama</label>
+                                    <input type="text" class="form-control" name="detaylar[@detay.SiraNo].Aciklama" value="@detay.Aciklama" />
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm yasalSartlarSil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="detaylar[@detay.SiraNo].SiraNo" value="@detay.SiraNo" />
+                                @if (isEdit)
+                                {
+                                    <input type="hidden" name="detaylar[@detay.SiraNo].OkulYasalSartlarDetayId" value="@detay.OkulYasalSartlarDetayId" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="yasalSartlarEkle">
+                        <i class="bi bi-plus-circle me-2"></i>Yeni Yasal Şart Ekle
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Kaydet
+                    </button>
+                    <a asp-action="YasalSartlar" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var siraNo = @baslangicSiraNo;
+
+            $('#yasalSartlarEkle').click(function() {
+                var yeniItem = `
+                    <div class="row mb-3 yasalSartlarItem">
+                        <div class="col-md-3">
+                            <label class="form-label">Mevzuat Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].MevzuatAdi" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Mevzuat No</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].MevzuatNo" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Mevzuat Tipi</label>
+                            <select class="form-select" name="detaylar[${siraNo}].MevzuatTipi">
+                                <option value="">Seçiniz...</option>
+                                <option value="Yasa">Yasa</option>
+                                <option value="Yönetmelik">Yönetmelik</option>
+                                <option value="Genelge">Genelge</option>
+                                <option value="Tebliğ">Tebliğ</option>
+                                <option value="Karar">Karar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Geçerlilik Tarihi</label>
+                            <input type="date" class="form-control" name="detaylar[${siraNo}].GecerlilikTarihi" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Açıklama</label>
+                            <input type="text" class="form-control" name="detaylar[${siraNo}].Aciklama" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm yasalSartlarSil">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="detaylar[${siraNo}].SiraNo" value="${siraNo}" />
+                    </div>
+                `;
+                $('#yasalSartlarListesi').append(yeniItem);
+                siraNo++;
+            });
+
+            $(document).on('click', '.yasalSartlarSil', function() {
+                $(this).closest('.yasalSartlarItem').remove();
+            });
+        });
+    </script>
+}
+

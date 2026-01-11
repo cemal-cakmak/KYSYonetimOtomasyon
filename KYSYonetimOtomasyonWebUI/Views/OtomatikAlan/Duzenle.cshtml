@@ -1,0 +1,162 @@
+@model KYSYonetim.EntityLayer.Entities.OtomatikAlan
+@{
+    ViewData["Title"] = "Otomatik Alan Yönetimi";
+    Layout = "_AdminLayout";
+    var okullar = ViewBag.Okullar as List<KYSYonetim.EntityLayer.Entities.Okul> ?? new List<KYSYonetim.EntityLayer.Entities.Okul>();
+}
+
+<div class="mt-4">
+    <h2>Otomatik Alan Yönetimi</h2>
+    <p class="text-muted">Bu formda okulunuzun tüm otomatik alan değerlerini tek seferde yönetebilirsiniz.</p>
+    <hr />
+
+    <form asp-action="Duzenle" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="OkulId" />
+        <input type="hidden" asp-for="LogoYolu" />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Okul</label>
+                <input type="text" class="form-control" value="@(Model.Okul?.OkulAdi ?? "Bilinmiyor")" readonly />
+                <small class="form-text text-muted">Bu kayıt bu okula aittir.</small>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h5 class="mb-3">Logo</h5>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Logo Yükle</label>
+                <input type="file" name="logoFile" id="logoFile" class="form-control" accept="image/*" />
+                <small class="form-text text-muted">PNG, JPG veya JPEG formatında logo yükleyebilirsiniz. (Maksimum 2MB)</small>
+            </div>
+            <div class="col-md-6 mb-3">
+                @if (!string.IsNullOrEmpty(Model.LogoYolu))
+                {
+                    <label class="form-label">Mevcut Logo</label>
+                    <div>
+                        <img src="@Model.LogoYolu" alt="Logo" class="img-thumbnail" style="max-height: 150px; max-width: 200px;" />
+                        <br />
+                        <small class="text-muted">Yeni logo yüklerseniz mevcut logo değiştirilecektir.</small>
+                    </div>
+                }
+                else
+                {
+                    <label class="form-label">Mevcut Logo</label>
+                    <div>
+                        <small class="text-muted">Henüz logo yüklenmemiş.</small>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h5 class="mb-3">Temel Bilgiler</h5>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OkulAdi" class="form-label">Okul Adı ({OkulAdi})</label>
+                <input asp-for="OkulAdi" class="form-control" placeholder="Okul adı" />
+                <span asp-validation-for="OkulAdi" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="KurumKodu" class="form-label">Kurum Kodu ({KurumKodu})</label>
+                <input asp-for="KurumKodu" class="form-control" placeholder="Kurum kodu" />
+                <span asp-validation-for="KurumKodu" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="IlceAdi" class="form-label">İlçe Adı ({IlceAdi})</label>
+                <input asp-for="IlceAdi" class="form-control" placeholder="İlçe adı" />
+                <span asp-validation-for="IlceAdi" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Kaymakamlik" class="form-label">Kaymakamlık ({Kaymakamlik})</label>
+                <input asp-for="Kaymakamlik" class="form-control" placeholder="Örn: Altınordu KAYMAKAMLIĞI" />
+                <small class="form-text text-muted">Boş bırakılırsa otomatik oluşturulur: İlçe Adı + KAYMAKAMLIĞI</small>
+                <span asp-validation-for="Kaymakamlik" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OkulAdres" class="form-label">Okul Adresi ({OkulAdres})</label>
+            <textarea asp-for="OkulAdres" class="form-control" rows="2" placeholder="Okul adresi"></textarea>
+            <span asp-validation-for="OkulAdres" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Telefon" class="form-label">Telefon ({Telefon})</label>
+                <input asp-for="Telefon" class="form-control" placeholder="Telefon numarası" />
+                <span asp-validation-for="Telefon" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="form-label">E-posta ({Email})</label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="E-posta adresi" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h5 class="mb-3">Müdür Bilgileri</h5>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MudurAdi" class="form-label">Müdür Adı ({MudurAdi})</label>
+                <input asp-for="MudurAdi" class="form-control" placeholder="Müdür adı" />
+                <span asp-validation-for="MudurAdi" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="MudurSoyadi" class="form-label">Müdür Soyadı ({MudurSoyadi})</label>
+                <input asp-for="MudurSoyadi" class="form-control" placeholder="Müdür soyadı" />
+                <span asp-validation-for="MudurSoyadi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h5 class="mb-3">Doküman Bilgileri</h5>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="DokumanAdi" class="form-label">Doküman Adı ({DokumanAdi})</label>
+                <input asp-for="DokumanAdi" class="form-control" placeholder="Doküman adı" />
+                <span asp-validation-for="DokumanAdi" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="KYSTemsilcisi" class="form-label">KYS Temsilcisi ({KYSTemsilcisi})</label>
+                <input asp-for="KYSTemsilcisi" class="form-control" placeholder="KYS temsilcisi adı" />
+                <span asp-validation-for="KYSTemsilcisi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Tarih" class="form-label">Tarih ({Tarih})</label>
+            <input asp-for="Tarih" class="form-control" placeholder="dd.MM.yyyy" />
+            <small class="form-text text-muted">Boş bırakılırsa bugünün tarihi otomatik kullanılır.</small>
+            <span asp-validation-for="Tarih" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Kaydet
+            </button>
+            <a asp-action="Listele" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>İptal
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

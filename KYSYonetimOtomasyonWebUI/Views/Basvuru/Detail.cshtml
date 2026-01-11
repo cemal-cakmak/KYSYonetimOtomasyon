@@ -1,0 +1,286 @@
+@model KYSYonetim.DtoLayer.Dtos.Basvuru.BasvuruGetDto
+@using KYSYonetim.EntityLayer.Entities
+@{
+    ViewData["Title"] = "Başvuru Detay";
+    Layout = "_AdminLayout";
+    var okul = ViewBag.Okul as Okul;
+    var durumLoglar = ViewBag.DurumLoglar as List<BasvuruDurumLog>;
+}
+
+<div class="mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Başvuru Detay</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Geri Dön
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Başvuru Bilgileri -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>Başvuru Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Başvuru No:</strong>
+                            <p class="mb-0">@(Model.BasvuruNo ?? "Belirtilmemiş")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Başvuru Tarihi:</strong>
+                            <p class="mb-0">@Model.BasvuruTarihi.ToString("dd.MM.yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Durum:</strong>
+                            <p class="mb-0">
+                                @if (Model.Durum == "Onaylandı")
+                                {
+                                    <span class="badge bg-success">@Model.Durum</span>
+                                }
+                                else if (Model.Durum == "Reddedildi")
+                                {
+                                    <span class="badge bg-danger">@Model.Durum</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">@Model.Durum</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Başvuru ID:</strong>
+                            <p class="mb-0">@Model.BasvuruId</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Notlar:</strong>
+                        <div class="mt-2">
+                            @if (string.IsNullOrEmpty(Model.Notlar))
+                            {
+                                <p class="text-muted fst-italic">Not eklenmemiş</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">@Model.Notlar</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Durum Değiştirme -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-arrow-repeat me-2"></i>Durum Değiştir
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.BasvuruId" />
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Yeni Durum *</label>
+                                <select name="yeniDurum" class="form-select" required>
+                                    <option value="">Seçiniz</option>
+                                    @if (Model.Durum == "Beklemede")
+                                    {
+                                        <option value="Beklemede" selected>Beklemede</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Beklemede">Beklemede</option>
+                                    }
+                                    @if (Model.Durum == "Kontrol Bekliyor")
+                                    {
+                                        <option value="Kontrol Bekliyor" selected>Kontrol Bekliyor</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Kontrol Bekliyor">Kontrol Bekliyor</option>
+                                    }
+                                    @if (Model.Durum == "Onaylandı")
+                                    {
+                                        <option value="Onaylandı" selected>Onaylandı</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Onaylandı">Onaylandı</option>
+                                    }
+                                    @if (Model.Durum == "Reddedildi")
+                                    {
+                                        <option value="Reddedildi" selected>Reddedildi</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Reddedildi">Reddedildi</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Açıklama</label>
+                                <input type="text" name="aciklama" class="form-control" placeholder="Durum değişikliği açıklaması" />
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Durumu Güncelle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Not Güncelleme -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>Notları Güncelle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="UpdateNotes" method="post">
+                        <input type="hidden" name="id" value="@Model.BasvuruId" />
+                        <div class="mb-3">
+                            <label class="form-label">Notlar</label>
+                            <textarea name="notlar" class="form-control" rows="4">@Model.Notlar</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>Notları Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf -->
+        <div class="col-md-4">
+            <!-- Okul Bilgileri -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-building me-2"></i>Okul Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (okul != null)
+                    {
+                        <div class="mb-3">
+                            <strong>Okul Adı:</strong>
+                            <p class="mb-0">@okul.OkulAdi</p>
+                        </div>
+                        @if (!string.IsNullOrEmpty(okul.Adres))
+                        {
+                            <div class="mb-3">
+                                <strong>Adres:</strong>
+                                <p class="mb-0">@okul.Adres</p>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(okul.Telefon))
+                        {
+                            <div class="mb-3">
+                                <strong>Telefon:</strong>
+                                <p class="mb-0">@okul.Telefon</p>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(okul.Email))
+                        {
+                            <div class="mb-3">
+                                <strong>Email:</strong>
+                                <p class="mb-0">@okul.Email</p>
+                            </div>
+                        }
+                        @if (okul.CalisanSayisi.HasValue)
+                        {
+                            <div class="mb-3">
+                                <strong>Çalışan Sayısı:</strong>
+                                <p class="mb-0">@okul.CalisanSayisi</p>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(okul.MudurAdi) || !string.IsNullOrEmpty(okul.MudurSoyadi))
+                        {
+                            <div class="mb-3">
+                                <strong>Müdür:</strong>
+                                <p class="mb-0">@okul.MudurAdi @okul.MudurSoyadi</p>
+                            </div>
+                        }
+                        <a asp-controller="Okul" asp-action="Edit" asp-route-id="@okul.OkulId" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="bi bi-pencil me-2"></i>Okulu Düzenle
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Okul bilgisi bulunamadı</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Başvuru Geçmişi -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Durum Geçmişi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (durumLoglar != null && durumLoglar.Any())
+                    {
+                        <div class="timeline">
+                            @foreach (var log in durumLoglar)
+                            {
+                                <div class="mb-3 pb-3 border-bottom">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            @if (!string.IsNullOrEmpty(log.EskiDurum) && !string.IsNullOrEmpty(log.YeniDurum))
+                                            {
+                                                <strong>@log.EskiDurum</strong>
+                                                <i class="bi bi-arrow-right mx-2"></i>
+                                                <strong>@log.YeniDurum</strong>
+                                            }
+                                            else if (!string.IsNullOrEmpty(log.YeniDurum))
+                                            {
+                                                <strong>@log.YeniDurum</strong>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@log.DegisiklikTarihi.ToString("dd.MM.yyyy HH:mm")</small>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(log.Kullanici))
+                                    {
+                                        <div class="text-muted small mb-1">
+                                            <i class="bi bi-person me-1"></i>@log.Kullanici
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(log.Aciklama))
+                                    {
+                                        <div class="text-muted small">
+                                            @log.Aciklama
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic">Henüz durum değişikliği kaydı yok</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

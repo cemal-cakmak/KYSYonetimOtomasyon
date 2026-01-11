@@ -1,0 +1,305 @@
+@model KYSYonetim.DtoLayer.Dtos.Kullanici.LoginDto
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TSE Kalite Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-image: url('/images/login-bg.png.png');
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Arka plan overlay - formun okunabilirliği için hafif koyu katman */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 0;
+        }
+
+        /* Logo Filigran Stilleri - MEB */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 3%;
+            left: 3%;
+            width: 250px;
+            height: 250px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><rect width="250" height="250" fill="%23ffffff" opacity="0.08" rx="10"/><text x="50%25" y="45%25" font-size="32" font-weight="bold" fill="%23ffffff" text-anchor="middle" opacity="0.3" font-family="Arial">MİLLİ</text><text x="50%25" y="60%25" font-size="32" font-weight="bold" fill="%23ffffff" text-anchor="middle" opacity="0.3" font-family="Arial">EĞİTİM</text><text x="50%25" y="75%25" font-size="24" font-weight="bold" fill="%23ffffff" text-anchor="middle" opacity="0.3" font-family="Arial">BAKANLIĞI</text></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.2;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(1.5px);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+        .login-init-button {
+            padding: 2rem;
+            text-align: center;
+        }
+        .login-init-button .btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .login-body {
+            animation: slideDown 0.5s ease-out;
+        }
+        @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .login-header {
+            background: rgba(102, 126, 234, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .login-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .login-header p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        .login-body {
+            padding: 2rem;
+        }
+        .form-control {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #333;
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            color: #333;
+        }
+        .form-control::placeholder {
+            color: #666;
+        }
+        .form-label {
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: rgba(102, 126, 234, 0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background: rgba(102, 126, 234, 0.6);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .alert {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .form-text {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .text-danger {
+            color: #ffcccc !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .guvenlik-kodu-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .guvenlik-kodu {
+            background: rgba(102, 126, 234, 0.3);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 3px;
+            font-family: 'Courier New', monospace;
+            flex: 0 0 auto;
+            min-width: 150px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        .guvenlik-kodu-input {
+            flex: 1;
+        }
+        .guvenlik-kodu-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h2 class="mb-0">
+                <i class="bi bi-shield-check fs-1 d-block mb-2"></i>
+                TSE Kalite Yönetim Sistemi
+            </h2>
+            <p class="mb-0 mt-2">Giriş Yapın</p>
+        </div>
+        <div class="login-init-button" id="loginInitButton">
+            <button type="button" class="btn btn-primary" onclick="showLoginForm()">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap
+            </button>
+        </div>
+        <div class="login-body" id="loginForm" style="display: none;">
+            @if (ViewData.ModelState.ErrorCount > 0)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label asp-for="KullaniciAdi" class="form-label">
+                        <i class="bi bi-person me-2"></i>Kullanıcı Adı veya Email
+                    </label>
+                    <input asp-for="KullaniciAdi" class="form-control" placeholder="Kullanıcı adı veya email adresinizi giriniz" />
+                    <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle me-1"></i>İç Tetkik Görevlisi için email adresinizi giriniz.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Sifre" class="form-label">
+                        <i class="bi bi-lock me-2"></i>Şifre
+                    </label>
+                    <input asp-for="Sifre" type="password" class="form-control" placeholder="Şifrenizi giriniz" autocomplete="current-password" />
+                    <span asp-validation-for="Sifre" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label guvenlik-kodu-label">
+                        <i class="bi bi-shield-check me-2"></i>Güvenlik Kodu
+                    </label>
+                    <div class="guvenlik-kodu-container">
+                        <div class="guvenlik-kodu">
+                            @ViewBag.GuvenlikKodu
+                        </div>
+                        <input asp-for="GuvenlikKodu" class="form-control guvenlik-kodu-input" placeholder="Güvenlik kodunu giriniz" maxlength="6" style="text-transform: uppercase;" />
+                    </div>
+                    <span asp-validation-for="GuvenlikKodu" class="text-danger"></span>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle me-1"></i>Lütfen soldaki güvenlik kodunu giriniz.
+                    </small>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">
+                        Beni Hatırla
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap
+                </button>
+
+                <div class="text-center mt-3">
+                    <a asp-action="SifreSifirla" class="text-decoration-none text-white">
+                        <i class="bi bi-question-circle me-1"></i>Şifremi Unuttum
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Güvenlik kodu input'unu otomatik büyük harfe çevir
+        document.addEventListener('DOMContentLoaded', function() {
+            var guvenlikKoduInput = document.querySelector('input[name="GuvenlikKodu"]');
+            if (guvenlikKoduInput) {
+                guvenlikKoduInput.addEventListener('input', function(e) {
+                    this.value = this.value.toUpperCase();
+                });
+            }
+
+            // Form hata varsa otomatik aç
+            @if (ViewData.ModelState.ErrorCount > 0)
+            {
+                <text>
+                showLoginForm();
+                </text>
+            }
+        });
+
+        function showLoginForm() {
+            var initButton = document.getElementById('loginInitButton');
+            var loginForm = document.getElementById('loginForm');
+            
+            if (initButton && loginForm) {
+                initButton.style.display = 'none';
+                loginForm.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
+
