@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanOnayGecmisi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -80,12 +81,23 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] DokumanOnayGecmisi gecmis)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanOnayGecmisi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanOnayGecmisiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             gecmis.DegisiklikTarihi = DateTime.Now;
             _onayGecmisiService.Add(gecmis);
+            var dto = new DokumanOnayGecmisiGetDto
+            {
+                LogId = gecmis.LogId,
+                DokumanId = gecmis.DokumanId,
+                EskiDurum = gecmis.EskiDurum,
+                YeniDurum = gecmis.YeniDurum,
+                DegisiklikTarihi = gecmis.DegisiklikTarihi,
+                KullaniciId = gecmis.KullaniciId,
+                Aciklama = gecmis.Aciklama,
+                IslemTipi = gecmis.IslemTipi
+            };
             return CreatedAtAction(nameof(GetById), new { id = gecmis.LogId }, 
-                ApiResponse<DokumanOnayGecmisi>.SuccessResponse(gecmis, "Onay geçmişi başarıyla oluşturuldu"));
+                ApiResponse<DokumanOnayGecmisiGetDto>.SuccessResponse(dto, "Onay geçmişi başarıyla oluşturuldu"));
         }
 
         [HttpDelete("{id}")]

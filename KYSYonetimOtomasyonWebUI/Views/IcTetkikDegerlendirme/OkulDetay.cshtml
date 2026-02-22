@@ -1,4 +1,4 @@
-@model KYSYonetim.EntityLayer.Entities.Okul
+@model KYSYonetim.DtoLayer.Dtos.Okul.OkulGetDto
 @{
     ViewData["Title"] = "Okul Detay";
     Layout = "_AdminLayout";
@@ -62,7 +62,7 @@
                         </tr>
                         <tr>
                             <th>İlçe:</th>
-                            <td>@(Model.Ilce?.IlceAdi ?? "-")</td>
+                            <td>@(Model.IlceAdi ?? "-")</td>
                         </tr>
                         <tr>
                             <th>Adres:</th>

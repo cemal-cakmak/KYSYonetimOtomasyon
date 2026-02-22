@@ -11,6 +11,8 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Abstract
         void Update(KurulumRehberi rehber);
         void Delete(int id);
         void SaveChanges();
+        void AddWithAdimlar(KurulumRehberi rehber, List<KurulumRehberiAdim> adimlar);
+        void UpdateWithAdimlar(KurulumRehberi rehber, List<KurulumRehberiAdim> adimlar);
     }
 }
 

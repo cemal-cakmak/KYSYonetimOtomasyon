@@ -56,7 +56,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] DinamikAlanCreateDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DinamikAlan>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DinamikAlanGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var dinamikAlan = new DinamikAlan
             {
@@ -67,8 +67,16 @@ namespace KYSYonetimOtomasyonApi.Controllers
             };
 
             _dinamikAlanService.Add(dinamikAlan);
+            var createdDto = new DinamikAlanGetDto
+            {
+                DinamikAlanId = dinamikAlan.DinamikAlanId,
+                SablonId = dinamikAlan.SablonId,
+                AlanAdi = dinamikAlan.AlanAdi,
+                AlanTipi = dinamikAlan.AlanTipi,
+                Aciklama = dinamikAlan.Aciklama
+            };
             return CreatedAtAction(nameof(GetById), new { id = dinamikAlan.DinamikAlanId }, 
-                ApiResponse<DinamikAlan>.SuccessResponse(dinamikAlan, "Dinamik alan başarıyla oluşturuldu"));
+                ApiResponse<DinamikAlanGetDto>.SuccessResponse(createdDto, "Dinamik alan başarıyla oluşturuldu"));
         }
 
         [HttpDelete("{id}")]

@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
@@ -27,8 +28,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index()
         {
             // Sadece Admin erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
@@ -40,8 +41,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult ImportOkullar(IFormFile file)
         {
             // Sadece Admin erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
@@ -213,8 +214,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult DownloadOkulTemplate()
         {
             // Sadece Admin erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");

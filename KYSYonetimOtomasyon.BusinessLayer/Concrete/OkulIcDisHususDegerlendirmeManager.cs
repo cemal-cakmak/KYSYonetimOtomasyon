@@ -1,20 +1,16 @@
 using KYSYonetim.DataAccessLayer.Abstract;
-using KYSYonetim.DataAccessLayer.Concrete;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
-using Microsoft.EntityFrameworkCore;
 
 namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
 {
     public class OkulIcDisHususDegerlendirmeManager : IOkulIcDisHususDegerlendirmeService
     {
         private readonly IOkulIcDisHususDegerlendirmeDal _degerlendirmeDal;
-        private readonly Context _context;
 
-        public OkulIcDisHususDegerlendirmeManager(IOkulIcDisHususDegerlendirmeDal degerlendirmeDal, Context context)
+        public OkulIcDisHususDegerlendirmeManager(IOkulIcDisHususDegerlendirmeDal degerlendirmeDal)
         {
             _degerlendirmeDal = degerlendirmeDal;
-            _context = context;
         }
 
         public void AddOrUpdate(OkulIcDisHususDegerlendirme degerlendirme, List<OkulIcDisHususDegerlendirmeDetay> detaylar)
@@ -22,35 +18,20 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
             var mevcut = _degerlendirmeDal.GetByOkulIdWithDetaylar(degerlendirme.OkulId);
             if (mevcut != null)
             {
-                // Mevcut detayları sil
-                _context.OkulIcDisHususDegerlendirmeDetaylari.RemoveRange(mevcut.OkulIcDisHususDegerlendirmeDetaylar);
-                _context.SaveChanges();
-
-                // Ana kaydı güncelle
                 mevcut.GuncellemeTarihi = DateTime.Now;
                 _degerlendirmeDal.Update(mevcut);
-
-                // Yeni detayları ekle
                 foreach (var detay in detaylar)
-                {
                     detay.OkulIcDisHususDegerlendirmeId = mevcut.OkulIcDisHususDegerlendirmeId;
-                    _context.OkulIcDisHususDegerlendirmeDetaylari.Add(detay);
-                }
+                _degerlendirmeDal.SyncDetaylar(mevcut.OkulIcDisHususDegerlendirmeId, detaylar);
             }
             else
             {
-                // Yeni ekle
                 _degerlendirmeDal.Add(degerlendirme);
                 _degerlendirmeDal.SaveChanges();
-
-                // Detayları ekle
                 foreach (var detay in detaylar)
-                {
                     detay.OkulIcDisHususDegerlendirmeId = degerlendirme.OkulIcDisHususDegerlendirmeId;
-                    _context.OkulIcDisHususDegerlendirmeDetaylari.Add(detay);
-                }
+                _degerlendirmeDal.SyncDetaylar(degerlendirme.OkulIcDisHususDegerlendirmeId, detaylar);
             }
-            _context.SaveChanges();
         }
 
         public OkulIcDisHususDegerlendirme? GetByOkulIdWithDetaylar(int okulId)

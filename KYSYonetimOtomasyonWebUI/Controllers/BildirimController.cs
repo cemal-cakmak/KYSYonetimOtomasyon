@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -21,7 +22,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetUnreadCount()
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new { count = 0 });
@@ -34,7 +35,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetNotifications(int? count = null)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new List<object>());
@@ -61,7 +62,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult MarkAsRead(int id)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new { success = false, message = "Kullanıcı bulunamadı." });
@@ -80,7 +81,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult MarkAllAsRead()
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new { success = false, message = "Kullanıcı bulunamadı." });

@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.KurulumRehberi>
+@model List<KYSYonetimOtomasyonWebUI.ViewModels.KurulumRehberiViewModel>
 @{
     ViewData["Title"] = "Kurulum Rehberi Yönetimi";
     Layout = "_AdminLayout";
@@ -68,7 +68,7 @@
                                         }
                                     </td>
                                     <td>
-                                        <span class="badge bg-info">@(rehber.Adimlar?.Count ?? 0) Adım</span>
+                                        <span class="badge bg-info">@rehber.AdimSayisi Adım</span>
                                     </td>
                                     <td>
                                         @if (rehber.Aktif)

@@ -23,6 +23,23 @@ namespace KYSYonetim.DataAccessLayer.EntityFrameWork
                 .Include(o => o.Ilkyardimcilar.OrderBy(i => i.SiraNo))
                 .FirstOrDefault(o => o.OkulId == okulId);
         }
+
+        public void SyncAltKoleksiyonlar(int okulIsgAlanId,
+            IEnumerable<OkulİSGAlanRiskliAlan> riskliAlanlar,
+            IEnumerable<OkulİSGAlanAcilDurum> acilDurumlar,
+            IEnumerable<OkulİSGAlanIlkyardimci> ilkyardimcilar)
+        {
+            var mevcutRisk = _context.OkulİSGAlanRiskliAlanlar.Where(r => r.OkulİSGAlanId == okulIsgAlanId).ToList();
+            var mevcutAcil = _context.OkulİSGAlanAcilDurumlar.Where(a => a.OkulİSGAlanId == okulIsgAlanId).ToList();
+            var mevcutIlk = _context.OkulİSGAlanIlkyardimcilar.Where(i => i.OkulİSGAlanId == okulIsgAlanId).ToList();
+            _context.OkulİSGAlanRiskliAlanlar.RemoveRange(mevcutRisk);
+            _context.OkulİSGAlanAcilDurumlar.RemoveRange(mevcutAcil);
+            _context.OkulİSGAlanIlkyardimcilar.RemoveRange(mevcutIlk);
+            if (riskliAlanlar != null) foreach (var r in riskliAlanlar) _context.OkulİSGAlanRiskliAlanlar.Add(r);
+            if (acilDurumlar != null) foreach (var a in acilDurumlar) _context.OkulİSGAlanAcilDurumlar.Add(a);
+            if (ilkyardimcilar != null) foreach (var i in ilkyardimcilar) _context.OkulİSGAlanIlkyardimcilar.Add(i);
+            _context.SaveChanges();
+        }
     }
 }
 

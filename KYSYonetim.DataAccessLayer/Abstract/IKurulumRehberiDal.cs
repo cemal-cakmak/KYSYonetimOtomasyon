@@ -7,6 +7,7 @@ namespace KYSYonetim.DataAccessLayer.Abstract
     {
         KurulumRehberi? GetActiveWithAdimlar();
         KurulumRehberi? GetByIdWithAdimlar(int id);
+        void SyncAdimlar(int kurulumRehberiId, IEnumerable<KurulumRehberiAdim> adimlar);
     }
 }
 

@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.MenuAciklama;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,13 +22,24 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
 
             var menuAciklama = _menuAciklamaService.GetByMenuKey(menuKey);
             
-            // Eğer açıklama yoksa veya aktif değilse null döndür
             if (menuAciklama == null || !menuAciklama.AktifMi)
             {
                 return View((object?)null);
             }
 
-            return View(menuAciklama);
+            var dto = new MenuAciklamaGetDto
+            {
+                MenuAciklamaId = menuAciklama.MenuAciklamaId,
+                MenuKey = menuAciklama.MenuKey,
+                MenuAdi = menuAciklama.MenuAdi,
+                AnaMenuAdi = menuAciklama.AnaMenuAdi,
+                Aciklama = menuAciklama.Aciklama,
+                AktifMi = menuAciklama.AktifMi,
+                OlusturmaTarihi = menuAciklama.OlusturmaTarihi,
+                GuncellemeTarihi = menuAciklama.GuncellemeTarihi,
+                GuncelleyenKullaniciId = menuAciklama.GuncelleyenKullaniciId
+            };
+            return View(dto);
         }
     }
 }

@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
 using Microsoft.AspNetCore.Mvc;
@@ -18,13 +19,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
         public IActionResult Index(DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, string? durum = null, int? okulId = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().AsQueryable();
 
             // Okul yetkilisi sadece kendi okulunun başvurularını görsün
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int kullaniciOkulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == kullaniciOkulId);
@@ -103,12 +104,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetChartData(DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, string? durum = null, int? okulId = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().AsQueryable();
 
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int kullaniciOkulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == kullaniciOkulId);

@@ -2,6 +2,7 @@ using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
+using KYSYonetimOtomasyonWebUI.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
@@ -162,7 +163,25 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (check != null) return check;
 
             var rehberler = _kurulumRehberiService.GetAll();
-            return View(rehberler);
+            var rehberIds = rehberler.Select(r => r.KurulumRehberiId).ToList();
+            var adimCounts = _context.KurulumRehberiAdimlar
+                .Where(a => rehberIds.Contains(a.KurulumRehberiId))
+                .GroupBy(a => a.KurulumRehberiId)
+                .ToDictionary(g => g.Key, g => g.Count());
+            var model = rehberler.Select(r => new KurulumRehberiViewModel
+            {
+                KurulumRehberiId = r.KurulumRehberiId,
+                Baslik = r.Baslik,
+                AltAciklama = r.AltAciklama,
+                HeroIcerik = r.HeroIcerik,
+                Aktif = r.Aktif,
+                OlusturmaTarihi = r.OlusturmaTarihi,
+                GuncellemeTarihi = r.GuncellemeTarihi,
+                OlusturanKullaniciId = r.OlusturanKullaniciId,
+                Adimlar = new List<KurulumRehberiAdimViewModel>(),
+                AdimSayisi = adimCounts.GetValueOrDefault(r.KurulumRehberiId, 0)
+            }).ToList();
+            return View(model);
         }
 
         /// <summary>
@@ -174,27 +193,52 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             var check = AdminOnly();
             if (check != null) return check;
 
-            KurulumRehberi rehber;
+            KurulumRehberiViewModel model;
             if (id.HasValue && id.Value > 0)
             {
-                rehber = _kurulumRehberiService.GetByIdWithAdimlar(id.Value);
+                var rehber = _kurulumRehberiService.GetByIdWithAdimlar(id.Value);
                 if (rehber == null)
                 {
                     TempData["ErrorMessage"] = "Kurulum rehberi bulunamadı.";
                     return RedirectToAction("AdminIndex");
                 }
+                model = new KurulumRehberiViewModel
+                {
+                    KurulumRehberiId = rehber.KurulumRehberiId,
+                    Baslik = rehber.Baslik,
+                    AltAciklama = rehber.AltAciklama,
+                    HeroIcerik = rehber.HeroIcerik,
+                    Aktif = rehber.Aktif,
+                    OlusturmaTarihi = rehber.OlusturmaTarihi,
+                    GuncellemeTarihi = rehber.GuncellemeTarihi,
+                    OlusturanKullaniciId = rehber.OlusturanKullaniciId,
+                    Adimlar = (rehber.Adimlar ?? new List<KurulumRehberiAdim>()).OrderBy(a => a.Sira).Select(a => new KurulumRehberiAdimViewModel
+                    {
+                        KurulumRehberiAdimId = a.KurulumRehberiAdimId,
+                        KurulumRehberiId = a.KurulumRehberiId,
+                        SiraNo = a.SiraNo,
+                        Baslik = a.Baslik,
+                        Aciklama = a.Aciklama,
+                        Icerik = a.Icerik,
+                        Icon = a.Icon,
+                        Renk = a.Renk,
+                        TamamlanmaKurallari = a.TamamlanmaKurallari,
+                        Sira = a.Sira,
+                        OlusturmaTarihi = a.OlusturmaTarihi
+                    }).ToList()
+                };
             }
             else
             {
-                rehber = new KurulumRehberi
+                model = new KurulumRehberiViewModel
                 {
                     Baslik = "Entegre Yönetim Sistemi Kurulum Yolculuğu",
                     AltAciklama = "Sistemi adım adım tamamlayın. Her adım otomatik olarak bir sonraki aşamayı hazırlar.",
-                    Adimlar = new List<KurulumRehberiAdim>()
+                    Adimlar = new List<KurulumRehberiAdimViewModel>()
                 };
             }
 
-            return View(rehber);
+            return View(model);
         }
 
         /// <summary>
@@ -202,7 +246,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult AdminSave(KurulumRehberi rehber, List<KurulumRehberiAdim> adimlar)
+        public IActionResult AdminSave(KurulumRehberiViewModel model, List<KurulumRehberiAdimViewModel>? adimlar)
         {
             var check = AdminOnly();
             if (check != null) return check;
@@ -216,34 +260,43 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     return RedirectToAction("AdminIndex");
                 }
 
-                if (rehber.KurulumRehberiId > 0)
+                if (model.KurulumRehberiId > 0)
                 {
-                    var mevcut = _kurulumRehberiService.GetByIdWithAdimlar(rehber.KurulumRehberiId);
+                    var mevcut = _kurulumRehberiService.GetByIdWithAdimlar(model.KurulumRehberiId);
                     if (mevcut == null)
                     {
                         TempData["ErrorMessage"] = "Kurulum rehberi bulunamadı.";
                         return RedirectToAction("AdminIndex");
                     }
 
-                    mevcut.Baslik = rehber.Baslik;
-                    mevcut.AltAciklama = rehber.AltAciklama;
-                    mevcut.HeroIcerik = rehber.HeroIcerik;
-                    mevcut.Aktif = rehber.Aktif;
+                    mevcut.Baslik = model.Baslik;
+                    mevcut.AltAciklama = model.AltAciklama;
+                    mevcut.HeroIcerik = model.HeroIcerik;
+                    mevcut.Aktif = model.Aktif;
 
-                    // Mevcut adımları sil
                     if (mevcut.Adimlar != null && mevcut.Adimlar.Any())
                     {
                         _context.KurulumRehberiAdimlar.RemoveRange(mevcut.Adimlar);
                         _context.SaveChanges();
                     }
 
-                    // Yeni adımları ekle
                     if (adimlar != null && adimlar.Any())
                     {
-                        foreach (var adim in adimlar)
+                        foreach (var a in adimlar)
                         {
-                            adim.KurulumRehberiId = mevcut.KurulumRehberiId;
-                            _context.KurulumRehberiAdimlar.Add(adim);
+                            _context.KurulumRehberiAdimlar.Add(new KurulumRehberiAdim
+                            {
+                                KurulumRehberiId = mevcut.KurulumRehberiId,
+                                SiraNo = a.SiraNo,
+                                Baslik = a.Baslik,
+                                Aciklama = a.Aciklama,
+                                Icerik = a.Icerik,
+                                Icon = a.Icon,
+                                Renk = a.Renk,
+                                TamamlanmaKurallari = a.TamamlanmaKurallari,
+                                Sira = a.Sira,
+                                OlusturmaTarihi = a.OlusturmaTarihi != default ? a.OlusturmaTarihi : DateTime.Now
+                            });
                         }
                     }
 
@@ -251,17 +304,34 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 }
                 else
                 {
-                    rehber.OlusturanKullaniciId = kullaniciId.Value;
+                    var rehber = new KurulumRehberi
+                    {
+                        Baslik = model.Baslik,
+                        AltAciklama = model.AltAciklama,
+                        HeroIcerik = model.HeroIcerik,
+                        Aktif = model.Aktif,
+                        OlusturanKullaniciId = kullaniciId.Value
+                    };
                     _kurulumRehberiService.Add(rehber);
                     _kurulumRehberiService.SaveChanges();
 
-                    // Yeni adımları ekle
                     if (adimlar != null && adimlar.Any())
                     {
-                        foreach (var adim in adimlar)
+                        foreach (var a in adimlar)
                         {
-                            adim.KurulumRehberiId = rehber.KurulumRehberiId;
-                            _context.KurulumRehberiAdimlar.Add(adim);
+                            _context.KurulumRehberiAdimlar.Add(new KurulumRehberiAdim
+                            {
+                                KurulumRehberiId = rehber.KurulumRehberiId,
+                                SiraNo = a.SiraNo,
+                                Baslik = a.Baslik,
+                                Aciklama = a.Aciklama,
+                                Icerik = a.Icerik,
+                                Icon = a.Icon,
+                                Renk = a.Renk,
+                                TamamlanmaKurallari = a.TamamlanmaKurallari,
+                                Sira = a.Sira,
+                                OlusturmaTarihi = a.OlusturmaTarihi != default ? a.OlusturmaTarihi : DateTime.Now
+                            });
                         }
                     }
                 }
@@ -273,7 +343,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             catch (Exception ex)
             {
                 TempData["ErrorMessage"] = "Kayıt sırasında bir hata oluştu: " + ex.Message;
-                return View("AdminCreate", rehber);
+                return View("AdminCreate", model);
             }
         }
 

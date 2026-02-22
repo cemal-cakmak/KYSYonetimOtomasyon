@@ -1,3 +1,5 @@
+using KYSYonetim.DtoLayer.Dtos.OkulFizikiYapi;
+using KYSYonetim.DtoLayer.Dtos.OkulPersonelBilgisi;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -90,7 +92,24 @@ namespace KYSYonetimOtomasyonApi.Controllers
             }
 
             var fizikiYapi = _fizikiYapiService.GetByOkulId(okulId);
-            return Ok(ApiResponse<OkulFizikiYapi>.SuccessResponse(fizikiYapi));
+            var dto = fizikiYapi == null ? null : new OkulFizikiYapiGetDto
+            {
+                OkulFizikiYapiId = fizikiYapi.OkulFizikiYapiId,
+                OkulId = fizikiYapi.OkulId,
+                BinaSayisi = fizikiYapi.BinaSayisi,
+                KatSayisi = fizikiYapi.KatSayisi,
+                SinifSayisi = fizikiYapi.SinifSayisi,
+                YemekhaneVarMi = fizikiYapi.YemekhaneVarMi,
+                KantinVarMi = fizikiYapi.KantinVarMi,
+                SporSalonuVarMi = fizikiYapi.SporSalonuVarMi,
+                OtoparkKapasitesi = fizikiYapi.OtoparkKapasitesi,
+                BahceAlani = fizikiYapi.BahceAlani,
+                LaboratuvarSayisi = fizikiYapi.LaboratuvarSayisi,
+                KutuphaneSayisi = fizikiYapi.KutuphaneSayisi,
+                OlusturmaTarihi = fizikiYapi.OlusturmaTarihi,
+                GuncellemeTarihi = fizikiYapi.GuncellemeTarihi
+            };
+            return Ok(ApiResponse<OkulFizikiYapiGetDto?>.SuccessResponse(dto));
         }
 
         [HttpPost("fiziki-yapi")]
@@ -124,7 +143,21 @@ namespace KYSYonetimOtomasyonApi.Controllers
             }
 
             var personelBilgisi = _personelBilgisiService.GetByOkulId(okulId);
-            return Ok(ApiResponse<OkulPersonelBilgisi>.SuccessResponse(personelBilgisi));
+            var dto = personelBilgisi == null ? null : new OkulPersonelBilgisiGetDto
+            {
+                OkulPersonelBilgisiId = personelBilgisi.OkulPersonelBilgisiId,
+                OkulId = personelBilgisi.OkulId,
+                OgretmenSayisi = personelBilgisi.OgretmenSayisi,
+                IdareciSayisi = personelBilgisi.IdareciSayisi,
+                HizmetliSayisi = personelBilgisi.HizmetliSayisi,
+                MemurSayisi = personelBilgisi.MemurSayisi,
+                GuvenlikGorevlisiSayisi = personelBilgisi.GuvenlikGorevlisiSayisi,
+                PsikologSayisi = personelBilgisi.PsikologSayisi,
+                RehberOgretmenSayisi = personelBilgisi.RehberOgretmenSayisi,
+                OlusturmaTarihi = personelBilgisi.OlusturmaTarihi,
+                GuncellemeTarihi = personelBilgisi.GuncellemeTarihi
+            };
+            return Ok(ApiResponse<OkulPersonelBilgisiGetDto?>.SuccessResponse(dto));
         }
 
         [HttpPost("personel-bilgisi")]

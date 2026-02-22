@@ -2,7 +2,6 @@ using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
 using Microsoft.AspNetCore.Mvc;
-using KYSYonetim.DataAccessLayer.Concrete;
 
 namespace KYSYonetimOtomasyonApi.Controllers
 {
@@ -11,14 +10,10 @@ namespace KYSYonetimOtomasyonApi.Controllers
     public class KurulumRehberiController : ControllerBase
     {
         private readonly IKurulumRehberiService _kurulumRehberiService;
-        private readonly Context _context;
 
-        public KurulumRehberiController(
-            IKurulumRehberiService kurulumRehberiService,
-            Context context)
+        public KurulumRehberiController(IKurulumRehberiService kurulumRehberiService)
         {
             _kurulumRehberiService = kurulumRehberiService;
-            _context = context;
         }
 
         /// <summary>
@@ -146,30 +141,20 @@ namespace KYSYonetimOtomasyonApi.Controllers
                 OlusturanKullaniciId = request.OlusturanKullaniciId
             };
 
-            _kurulumRehberiService.Add(rehber);
-            _kurulumRehberiService.SaveChanges();
-
-            // Adımları ekle
-            if (request.Adimlar != null && request.Adimlar.Any())
-            {
-                foreach (var adimDto in request.Adimlar)
+            var adimlar = request.Adimlar?
+                .Select(adimDto => new KurulumRehberiAdim
                 {
-                    var adim = new KurulumRehberiAdim
-                    {
-                        KurulumRehberiId = rehber.KurulumRehberiId,
-                        SiraNo = adimDto.SiraNo,
-                        Baslik = adimDto.Baslik,
-                        Aciklama = adimDto.Aciklama,
-                        Icerik = adimDto.Icerik,
-                        Icon = adimDto.Icon,
-                        Renk = adimDto.Renk,
-                        TamamlanmaKurallari = adimDto.TamamlanmaKurallari,
-                        Sira = adimDto.Sira
-                    };
-                    _context.KurulumRehberiAdimlar.Add(adim);
-                }
-                _context.SaveChanges();
-            }
+                    SiraNo = adimDto.SiraNo,
+                    Baslik = adimDto.Baslik,
+                    Aciklama = adimDto.Aciklama,
+                    Icerik = adimDto.Icerik,
+                    Icon = adimDto.Icon,
+                    Renk = adimDto.Renk,
+                    TamamlanmaKurallari = adimDto.TamamlanmaKurallari,
+                    Sira = adimDto.Sira
+                }).ToList() ?? new List<KurulumRehberiAdim>();
+
+            _kurulumRehberiService.AddWithAdimlar(rehber, adimlar);
 
             var createdRehber = _kurulumRehberiService.GetByIdWithAdimlar(rehber.KurulumRehberiId);
             return CreatedAtAction(nameof(GetById), new { id = rehber.KurulumRehberiId }, 
@@ -195,36 +180,21 @@ namespace KYSYonetimOtomasyonApi.Controllers
             mevcut.HeroIcerik = request.HeroIcerik;
             mevcut.Aktif = request.Aktif;
 
-            // Mevcut adımları sil
-            if (mevcut.Adimlar != null && mevcut.Adimlar.Any())
-            {
-                _context.KurulumRehberiAdimlar.RemoveRange(mevcut.Adimlar);
-                _context.SaveChanges();
-            }
-
-            // Yeni adımları ekle
-            if (request.Adimlar != null && request.Adimlar.Any())
-            {
-                foreach (var adimDto in request.Adimlar)
+            var adimlar = request.Adimlar?
+                .Select(adimDto => new KurulumRehberiAdim
                 {
-                    var adim = new KurulumRehberiAdim
-                    {
-                        KurulumRehberiId = mevcut.KurulumRehberiId,
-                        SiraNo = adimDto.SiraNo,
-                        Baslik = adimDto.Baslik,
-                        Aciklama = adimDto.Aciklama,
-                        Icerik = adimDto.Icerik,
-                        Icon = adimDto.Icon,
-                        Renk = adimDto.Renk,
-                        TamamlanmaKurallari = adimDto.TamamlanmaKurallari,
-                        Sira = adimDto.Sira
-                    };
-                    _context.KurulumRehberiAdimlar.Add(adim);
-                }
-            }
+                    KurulumRehberiId = mevcut.KurulumRehberiId,
+                    SiraNo = adimDto.SiraNo,
+                    Baslik = adimDto.Baslik,
+                    Aciklama = adimDto.Aciklama,
+                    Icerik = adimDto.Icerik,
+                    Icon = adimDto.Icon,
+                    Renk = adimDto.Renk,
+                    TamamlanmaKurallari = adimDto.TamamlanmaKurallari,
+                    Sira = adimDto.Sira
+                }).ToList() ?? new List<KurulumRehberiAdim>();
 
-            _kurulumRehberiService.Update(mevcut);
-            _context.SaveChanges();
+            _kurulumRehberiService.UpdateWithAdimlar(mevcut, adimlar);
 
             var updatedRehber = _kurulumRehberiService.GetByIdWithAdimlar(id);
             return Ok(ApiResponse<object>.SuccessResponse(updatedRehber, "Kurulum rehberi başarıyla güncellendi"));

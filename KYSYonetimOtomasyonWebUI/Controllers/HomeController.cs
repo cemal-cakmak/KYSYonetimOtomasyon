@@ -35,7 +35,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index()
         {
             // İç Tetkik Görevlisi ise değerlendirme sayfasına yönlendir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol == Roles.IcTetkikGorevlisi)
             {
                 return RedirectToAction("Index", "IcTetkikDegerlendirme");
@@ -48,13 +48,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetChartData()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().ToList();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == okulId).ToList();
@@ -111,14 +111,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetDashboardData()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().ToList();
             var okullar = _okulService.GetAll().ToList();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == okulId).ToList();
@@ -208,7 +208,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetOkullar()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             // Sadece Admin okul seçebilir
             if (rol != Roles.Admin)
             {
@@ -233,7 +233,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult SeciliOkuluKaydet([FromBody] SeciliOkulModel model)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             // Sadece Admin okul seçebilir
             if (rol != Roles.Admin)
             {
@@ -243,8 +243,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (model.OkulId == 0)
             {
                 // Tüm okullar seçildi, session'dan temizle
-                HttpContext.Session.Remove("SeciliOkulId");
-                HttpContext.Session.Remove("SeciliOkulAdi");
+                HttpContext.Session.Remove(SessionKeys.SeciliOkulId);
+                HttpContext.Session.Remove(SessionKeys.SeciliOkulAdi);
                 return Json(new { success = true, message = "Tüm okullar seçildi." });
             }
 
@@ -256,8 +256,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Session'a kaydet
-            HttpContext.Session.SetString("SeciliOkulId", model.OkulId.ToString());
-            HttpContext.Session.SetString("SeciliOkulAdi", okul.OkulAdi);
+            HttpContext.Session.SetString(SessionKeys.SeciliOkulId, model.OkulId.ToString());
+            HttpContext.Session.SetString(SessionKeys.SeciliOkulAdi, okul.OkulAdi);
 
             return Json(new { success = true, message = "Okul seçildi.", okulAdi = okul.OkulAdi });
         }
@@ -268,13 +268,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetDokumanChartData()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var dokumanlar = _dokumanService.GetAll().ToList();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     dokumanlar = dokumanlar.Where(d => d.OkulId == okulId).ToList();
@@ -283,7 +283,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Admin için seçili okul filtresi
             else if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out int seciliOkulId) && seciliOkulId > 0)
                 {
                     dokumanlar = dokumanlar.Where(d => d.OkulId == seciliOkulId).ToList();

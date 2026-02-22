@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.Ilce>
+@model List<KYSYonetimOtomasyonWebUI.ViewModels.IlceListViewModel>
 @{
     ViewData["Title"] = "İlçeler";
     Layout = "_AdminLayout";
@@ -62,7 +62,7 @@
                                 }
                             </td>
                             <td>
-                                <span class="badge bg-info">@(ilce.Okullar?.Count ?? 0)</span>
+                                <span class="badge bg-info">@ilce.OkulCount</span>
                             </td>
                             <td>
                                 <a asp-action="Edit" asp-route-id="@ilce.IlceId" class="btn btn-sm btn-info me-1" title="Düzenle">

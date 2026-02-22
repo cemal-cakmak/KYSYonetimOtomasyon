@@ -1,4 +1,4 @@
-@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.EntityLayer.Entities.SistemLog>
+@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.DtoLayer.Dtos.SistemLog.SistemLogGetDto>
 @{
     ViewData["Title"] = "Aktivite Geçmişi";
     Layout = "_AdminLayout";
@@ -113,9 +113,9 @@
                                         <small>@log.IslemTarihi.ToString("dd.MM.yyyy HH:mm:ss")</small>
                                     </td>
                                     <td>
-                                        <strong>@(log.Kullanici?.Ad ?? "") @(log.Kullanici?.Soyad ?? "")</strong>
+                                        <strong>@(log.KullaniciAdSoyad ?? "-")</strong>
                                         <br />
-                                        <small class="text-muted">@(log.Kullanici?.KullaniciAdi ?? "-")</small>
+                                        <small class="text-muted">@(log.KullaniciAdi ?? "-")</small>
                                     </td>
                                     <td>
                                         <strong>@log.IslemAdi</strong>

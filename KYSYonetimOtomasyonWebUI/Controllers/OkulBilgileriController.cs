@@ -83,13 +83,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             // Okul Yetkilisi için sadece kendi okulunun bilgilerini getir
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -136,12 +136,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetFizikiYapi([FromBody] OkulFizikiYapi fizikiYapi)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -165,12 +165,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetPersonelBilgisi([FromBody] OkulPersonelBilgisi personelBilgisi)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -194,12 +194,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetIcPaydas([FromBody] OkulIcPaydasRequest request)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -223,12 +223,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetDisPaydas([FromBody] OkulDisPaydasRequest request)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -252,12 +252,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetİSGAlan([FromBody] OkulİSGAlanRequest request)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -284,12 +284,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult KaydetYasalSartlar([FromBody] OkulYasalSartlarRequest request)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -309,13 +309,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         #region Helper Methods
         private int GetOkulId()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.OkulYetkilisi)
             {
                 return 0;
             }
 
-            var okulIdStr = HttpContext.Session.GetString("OkulId");
+            var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
             if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId))
             {
                 return 0;
@@ -326,7 +326,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
         private IActionResult CheckOkulYetkilisi()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.OkulYetkilisi)
             {
                 TempData["ErrorMessage"] = "Bu sayfa sadece okul yetkilileri için erişilebilir.";

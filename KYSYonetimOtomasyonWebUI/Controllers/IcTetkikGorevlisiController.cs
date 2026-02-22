@@ -1,11 +1,9 @@
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
-using KYSYonetim.DataAccessLayer.Concrete;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
 namespace KYSYonetimOtomasyonWebUI.Controllers
@@ -16,24 +14,21 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         private readonly IIcTetkikGorevlisiService _gorevlisiService;
         private readonly IIcTetkikBelgesiService _belgeService;
         private readonly ISistemLogService _sistemLogService;
-        private readonly Context _context;
 
         public IcTetkikGorevlisiController(
             IIcTetkikGorevlisiService gorevlisiService,
             IIcTetkikBelgesiService belgeService,
-            ISistemLogService sistemLogService,
-            Context context)
+            ISistemLogService sistemLogService)
         {
             _gorevlisiService = gorevlisiService;
             _belgeService = belgeService;
             _sistemLogService = sistemLogService;
-            _context = context;
         }
 
         public IActionResult Index(int page = 1, int pageSize = 10)
         {
             // Sadece Admin iç tetkik görevlisi yönetimi yapabilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -64,7 +59,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create()
         {
             // Sadece Admin iç tetkik görevlisi ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -81,7 +76,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create(IcTetkikGorevlisi gorevlisi, string sifre, string sifreTekrar, int[] seciliBelgeler, string[] belgeNo, DateTime?[] belgeTarihi, string[] belgeVerenKurum, string[] belgeNotlar)
         {
             // Sadece Admin iç tetkik görevlisi ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -157,7 +152,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _gorevlisiService.Add(gorevlisi);
 
             // Sistem loguna kaydet
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 _sistemLogService.AddLog(
@@ -179,7 +174,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Edit(int id)
         {
             // Sadece Admin iç tetkik görevlisi düzenleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -202,7 +197,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Edit(IcTetkikGorevlisi gorevlisi, string sifre, string sifreTekrar, int[] seciliBelgeler, string[] belgeNo, DateTime?[] belgeTarihi, string[] belgeVerenKurum, string[] belgeNotlar)
         {
             // Sadece Admin iç tetkik görevlisi düzenleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -280,18 +275,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 mevcutGorevlisi.Sifre = sifre;
             }
 
-            // Mevcut belgeleri sil
-            var mevcutBelgeler = _context.IcTetkikGorevlisiBelgeleri
-                .Where(b => b.IcTetkikGorevlisiId == mevcutGorevlisi.IcTetkikGorevlisiId)
-                .ToList();
-            _context.IcTetkikGorevlisiBelgeleri.RemoveRange(mevcutBelgeler);
-
-            // Yeni belgeleri ekle
+            // Yeni belgeler listesini oluştur
+            var belgeler = new List<IcTetkikGorevlisiBelge>();
             if (seciliBelgeler != null && seciliBelgeler.Length > 0)
             {
                 for (int i = 0; i < seciliBelgeler.Length; i++)
                 {
-                    var belge = new IcTetkikGorevlisiBelge
+                    belgeler.Add(new IcTetkikGorevlisiBelge
                     {
                         IcTetkikGorevlisiId = mevcutGorevlisi.IcTetkikGorevlisiId,
                         BelgeId = seciliBelgeler[i],
@@ -300,17 +290,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         BelgeVerenKurum = i < belgeVerenKurum.Length ? belgeVerenKurum[i] : null,
                         Notlar = i < belgeNotlar.Length ? belgeNotlar[i] : null,
                         OlusturmaTarihi = DateTime.Now
-                    };
-                    _context.IcTetkikGorevlisiBelgeleri.Add(belge);
+                    });
                 }
             }
 
-            // Mevcut görevliyi güncelle (track edilmiş entity)
-            _gorevlisiService.Update(mevcutGorevlisi);
-            _context.SaveChanges();
+            _gorevlisiService.UpdateWithBelgeler(mevcutGorevlisi, belgeler);
 
             // Sistem loguna kaydet
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 _sistemLogService.AddLog(
@@ -332,7 +319,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Details(int id)
         {
             // Sadece Admin iç tetkik görevlisi detaylarını görebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -354,7 +341,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Delete(int id)
         {
             // Sadece Admin iç tetkik görevlisi silebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -371,7 +358,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _gorevlisiService.Delete(gorevlisi);
 
             // Sistem loguna kaydet
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 _sistemLogService.AddLog(

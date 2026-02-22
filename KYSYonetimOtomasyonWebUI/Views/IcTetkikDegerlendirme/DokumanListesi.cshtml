@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.Dokuman>
+@model List<KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto>
 @{
     ViewData["Title"] = "Doküman Listesi";
     Layout = "_AdminLayout";
@@ -214,8 +214,8 @@
     </div>
 
     @{
-        var dokumanlarGrup = ViewBag.DokumanlarGrup as Dictionary<int, List<KYSYonetim.EntityLayer.Entities.Dokuman>>;
-        var digerDokumanlar = ViewBag.DigerDokumanlar as List<KYSYonetim.EntityLayer.Entities.Dokuman>;
+        var dokumanlarGrup = ViewBag.DokumanlarGrup as Dictionary<int, List<KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto>>;
+        var digerDokumanlar = ViewBag.DigerDokumanlar as List<KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto>;
     }
 
     @if ((dokumanlarGrup != null && dokumanlarGrup.Any()) || (digerDokumanlar != null && digerDokumanlar.Any()))
@@ -265,7 +265,7 @@
                                                 var degerlendirme = ViewData[$"Degerlendirme_{dokuman.DokumanId}"] as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
                                                 <tr>
                                                     <td><strong>@dokuman.DokumanAdi</strong></td>
-                                                    <td>@(dokuman.DokumanTipi?.TipAdi ?? "-")</td>
+                                                    <td>@(dokuman.DokumanTipiAdi ?? "-")</td>
                                                     <td>@(dokuman.DokumanNo ?? "-")</td>
                                                     <td>
                                                         @if (dokuman.Durum == "Onaylandi")
@@ -386,7 +386,7 @@
                                             var degerlendirme = ViewData[$"Degerlendirme_{dokuman.DokumanId}"] as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
                                             <tr>
                                                 <td><strong>@dokuman.DokumanAdi</strong></td>
-                                                <td>@(dokuman.DokumanTipi?.TipAdi ?? "-")</td>
+                                                <td>@(dokuman.DokumanTipiAdi ?? "-")</td>
                                                 <td>@(dokuman.DokumanNo ?? "-")</td>
                                                 <td>
                                                     @if (dokuman.Durum == "Onaylandi")

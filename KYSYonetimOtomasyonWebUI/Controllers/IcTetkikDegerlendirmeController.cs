@@ -1,12 +1,14 @@
+using KYSYonetim.DtoLayer.Dtos.Dokuman;
+using KYSYonetim.DtoLayer.Dtos.DokumanDegerlendirme;
+using KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisiAtama;
+using KYSYonetim.DtoLayer.Dtos.Okul;
 using KYSYonetim.EntityLayer.Entities;
-using KYSYonetim.DataAccessLayer.Concrete;
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
-using KYSYonetim.EntityLayer.Constants;
 
 namespace KYSYonetimOtomasyonWebUI.Controllers
 {
@@ -19,7 +21,6 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         private readonly IBasvuruService _basvuruService;
         private readonly IDokumanService _dokumanService;
         private readonly IDokumanDegerlendirmeService _degerlendirmeService;
-        private readonly Context _context;
 
         public IcTetkikDegerlendirmeController(
             IIcTetkikGorevlisiService gorevlisiService,
@@ -27,8 +28,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             IOkulService okulService,
             IBasvuruService basvuruService,
             IDokumanService dokumanService,
-            IDokumanDegerlendirmeService degerlendirmeService,
-            Context context)
+            IDokumanDegerlendirmeService degerlendirmeService)
         {
             _gorevlisiService = gorevlisiService;
             _atamaService = atamaService;
@@ -36,20 +36,19 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _basvuruService = basvuruService;
             _dokumanService = dokumanService;
             _degerlendirmeService = degerlendirmeService;
-            _context = context;
         }
 
         public IActionResult Index()
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -120,21 +119,39 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.TamamlananDegerlendirme = toplamTamamlananDokuman;
             ViewBag.BuAyDegerlendirme = buAyDegerlendirmeler;
 
-            return View(atamalar);
+            var atamaDtos = atamalar.Select(a => new IcTetkikGorevlisiAtamaGetDto
+            {
+                AtamaId = a.AtamaId,
+                OkulId = a.OkulId,
+                OkulAdi = a.Okul?.OkulAdi,
+                KurumKodu = a.Okul?.KurumKodu,
+                IlceAdi = a.Okul?.Ilce?.IlceAdi,
+                IcTetkikGorevlisiId = a.IcTetkikGorevlisiId,
+                GorevlisiAdi = a.IcTetkikGorevlisi?.Ad,
+                GorevlisiSoyadi = a.IcTetkikGorevlisi?.Soyad,
+                AtamaTarihi = a.AtamaTarihi,
+                BitisTarihi = a.BitisTarihi,
+                Durum = a.Durum ?? string.Empty,
+                Aciklama = a.Aciklama,
+                AtayanKullaniciId = a.AtayanKullaniciId,
+                OlusturmaTarihi = a.OlusturmaTarihi,
+                GuncellemeTarihi = a.GuncellemeTarihi
+            }).ToList();
+            return View(atamaDtos);
         }
 
         [HttpGet]
         public IActionResult OkulDetay(int okulId)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -165,21 +182,37 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.Basvuru = basvuru;
             ViewBag.Atama = atama;
 
-            return View(okul);
+            var okulDto = new OkulGetDto
+            {
+                OkulId = okul.OkulId,
+                OkulAdi = okul.OkulAdi ?? string.Empty,
+                Adres = okul.Adres,
+                Telefon = okul.Telefon,
+                Email = okul.Email,
+                CalisanSayisi = okul.CalisanSayisi,
+                MudurAdi = okul.MudurAdi,
+                MudurSoyadi = okul.MudurSoyadi,
+                KurumKodu = okul.KurumKodu,
+                IlceId = okul.IlceId,
+                IlceAdi = okul.Ilce?.IlceAdi,
+                OlusturmaTarihi = okul.OlusturmaTarihi,
+                Durum = okul.Durum
+            };
+            return View(okulDto);
         }
 
         [HttpGet]
         public IActionResult DokumanListesi(int okulId, string? durum = null, int? madde = null, string? arama = null, string? siralama = null)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -356,8 +389,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return tipCompare != 0 ? tipCompare : string.Compare(a.DokumanAdi, b.DokumanAdi);
             });
 
-            ViewBag.DokumanlarGrup = dokumanlarGrup;
-            ViewBag.DigerDokumanlar = digerDokumanlar;
+            var dokumanlarGrupDto = dokumanlarGrup.ToDictionary(kv => kv.Key, kv => kv.Value.Select(MapToDokumanGetDto).ToList());
+            var digerDokumanlarDto = digerDokumanlar.Select(MapToDokumanGetDto).ToList();
+            var dokumanDtoList = dokumanlar.Select(MapToDokumanGetDto).ToList();
+
+            ViewBag.DokumanlarGrup = dokumanlarGrupDto;
+            ViewBag.DigerDokumanlar = digerDokumanlarDto;
             ViewBag.OkulId = okulId;
             ViewBag.Okul = _okulService.GetById(okulId);
             ViewBag.Durum = durum;
@@ -365,21 +402,21 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.Arama = arama;
             ViewBag.Siralama = siralama;
 
-            return View(dokumanlar);
+            return View(dokumanDtoList);
         }
 
         [HttpGet]
         public IActionResult DokumanDegerlendir(int dokumanId)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -418,7 +455,24 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.Dokuman = dokuman;
             ViewBag.Okul = _okulService.GetById(dokuman.OkulId);
 
-            return View(degerlendirme);
+            var degerlendirmeDto = new DokumanDegerlendirmeGetDto
+            {
+                DegerlendirmeId = degerlendirme.DegerlendirmeId,
+                DokumanId = degerlendirme.DokumanId,
+                DokumanAdi = dokuman.DokumanAdi,
+                IcTetkikGorevlisiId = degerlendirme.IcTetkikGorevlisiId,
+                GorevlisiAdi = degerlendirme.IcTetkikGorevlisi?.Ad,
+                GorevlisiSoyadi = degerlendirme.IcTetkikGorevlisi?.Soyad,
+                Durum = degerlendirme.Durum ?? "Beklemede",
+                Notlar = degerlendirme.Notlar,
+                DuzeltmeNotlari = degerlendirme.DuzeltmeNotlari,
+                IncelemeTarihi = degerlendirme.IncelemeTarihi,
+                OnayTarihi = degerlendirme.OnayTarihi,
+                RedTarihi = degerlendirme.RedTarihi,
+                OlusturmaTarihi = degerlendirme.OlusturmaTarihi,
+                GuncellemeTarihi = degerlendirme.GuncellemeTarihi
+            };
+            return View(degerlendirmeDto);
         }
 
         [HttpPost]
@@ -426,14 +480,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult DokumanDegerlendir(DokumanDegerlendirme degerlendirme)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -566,14 +620,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult DegerlendirmeGecmisi(int? okulId = null, string? durum = null, DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, int page = 1, int pageSize = 20)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -623,9 +677,29 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 .Take(pageSize)
                 .ToList();
 
-            var pagedResult = new Models.PagedResult<DokumanDegerlendirme>
+            var pagedItemsDto = pagedItems.Select(d => new DokumanDegerlendirmeGetDto
             {
-                Items = pagedItems,
+                DegerlendirmeId = d.DegerlendirmeId,
+                DokumanId = d.DokumanId,
+                DokumanAdi = d.Dokuman?.DokumanAdi,
+                DokumanTipiAdi = d.Dokuman?.DokumanTipi?.TipAdi,
+                OkulAdi = d.Dokuman?.Okul?.OkulAdi,
+                IcTetkikGorevlisiId = d.IcTetkikGorevlisiId,
+                GorevlisiAdi = d.IcTetkikGorevlisi?.Ad,
+                GorevlisiSoyadi = d.IcTetkikGorevlisi?.Soyad,
+                Durum = d.Durum ?? string.Empty,
+                Notlar = d.Notlar,
+                DuzeltmeNotlari = d.DuzeltmeNotlari,
+                IncelemeTarihi = d.IncelemeTarihi,
+                OnayTarihi = d.OnayTarihi,
+                RedTarihi = d.RedTarihi,
+                OlusturmaTarihi = d.OlusturmaTarihi,
+                GuncellemeTarihi = d.GuncellemeTarihi
+            }).ToList();
+
+            var pagedResultDto = new Models.PagedResult<DokumanDegerlendirmeGetDto>
+            {
+                Items = pagedItemsDto,
                 TotalCount = totalCount,
                 PageNumber = page,
                 PageSize = pageSize
@@ -635,14 +709,26 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             var atamalar = _atamaService.GetByIcTetkikGorevlisiId(icTetkikGorevlisiId)
                 .Where(a => a.Durum == "Aktif")
                 .ToList();
-            ViewBag.Atamalar = atamalar;
+            var atamaDtos = atamalar.Select(a => new IcTetkikGorevlisiAtamaGetDto
+            {
+                AtamaId = a.AtamaId,
+                OkulId = a.OkulId,
+                OkulAdi = a.Okul?.OkulAdi,
+                KurumKodu = a.Okul?.KurumKodu,
+                IlceAdi = a.Okul?.Ilce?.IlceAdi,
+                IcTetkikGorevlisiId = a.IcTetkikGorevlisiId,
+                AtamaTarihi = a.AtamaTarihi,
+                BitisTarihi = a.BitisTarihi,
+                Durum = a.Durum ?? string.Empty
+            }).ToList();
+            ViewBag.Atamalar = atamaDtos;
             ViewBag.SecilenOkulId = okulId;
             ViewBag.SecilenDurum = durum;
             ViewBag.BaslangicTarihi = baslangicTarihi;
             ViewBag.BitisTarihi = bitisTarihi;
             ViewBag.PageSize = pageSize;
 
-            return View(pagedResult);
+            return View(pagedResultDto);
         }
 
         /// <summary>
@@ -652,14 +738,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Raporlar(DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, int? okulId = null)
         {
             // Sadece İç Tetkik Görevlisi erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.IcTetkikGorevlisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction("Index", "Home");
             }
 
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -748,6 +834,34 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.Atamalar = atamalar;
 
             return View();
+        }
+
+        private static DokumanGetDto MapToDokumanGetDto(Dokuman d)
+        {
+            return new DokumanGetDto
+            {
+                DokumanId = d.DokumanId,
+                OkulId = d.OkulId,
+                DokumanTipiId = d.DokumanTipiId,
+                DokumanAdi = d.DokumanAdi ?? string.Empty,
+                DokumanNo = d.DokumanNo,
+                YayinNo = d.YayinNo,
+                YayinTarihi = d.YayinTarihi,
+                RevizyonTarihi = d.RevizyonTarihi,
+                RevizyonSayisi = d.RevizyonSayisi,
+                KurumKodu = d.KurumKodu,
+                Icerik = d.Icerik,
+                DosyaYolu = d.DosyaYolu,
+                DosyaAdi = d.DosyaAdi,
+                OlusturanKullaniciId = d.OlusturanKullaniciId,
+                OlusturmaTarihi = d.OlusturmaTarihi,
+                GuncellemeTarihi = d.GuncellemeTarihi,
+                Durum = d.Durum ?? "Taslak",
+                OnaylayanKullaniciId = d.OnaylayanKullaniciId,
+                OnayTarihi = d.OnayTarihi,
+                YayinaAlinmaTarihi = d.YayinaAlinmaTarihi,
+                DokumanTipiAdi = d.DokumanTipi?.TipAdi
+            };
         }
     }
 }

@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.MenuAciklama;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -140,14 +141,38 @@ namespace KYSYonetimOtomasyonApi.Controllers
                 existing.GuncellemeTarihi = DateTime.Now;
                 _menuAciklamaService.Update(existing);
 
-                return Ok(ApiResponse<object>.SuccessResponse(existing, "Menü açıklaması başarıyla güncellendi"));
+                var updateDto = new MenuAciklamaGetDto
+                {
+                    MenuAciklamaId = existing.MenuAciklamaId,
+                    MenuKey = existing.MenuKey,
+                    MenuAdi = existing.MenuAdi,
+                    AnaMenuAdi = existing.AnaMenuAdi,
+                    Aciklama = existing.Aciklama,
+                    AktifMi = existing.AktifMi,
+                    OlusturmaTarihi = existing.OlusturmaTarihi,
+                    GuncellemeTarihi = existing.GuncellemeTarihi,
+                    GuncelleyenKullaniciId = existing.GuncelleyenKullaniciId
+                };
+                return Ok(ApiResponse<MenuAciklamaGetDto>.SuccessResponse(updateDto, "Menü açıklaması başarıyla güncellendi"));
             }
             else
             {
                 // Yeni ekleme veya güncelleme (AddOrUpdate)
                 _menuAciklamaService.AddOrUpdate(menuAciklama);
+                var createDto = new MenuAciklamaGetDto
+                {
+                    MenuAciklamaId = menuAciklama.MenuAciklamaId,
+                    MenuKey = menuAciklama.MenuKey,
+                    MenuAdi = menuAciklama.MenuAdi,
+                    AnaMenuAdi = menuAciklama.AnaMenuAdi,
+                    Aciklama = menuAciklama.Aciklama,
+                    AktifMi = menuAciklama.AktifMi,
+                    OlusturmaTarihi = menuAciklama.OlusturmaTarihi,
+                    GuncellemeTarihi = menuAciklama.GuncellemeTarihi,
+                    GuncelleyenKullaniciId = menuAciklama.GuncelleyenKullaniciId
+                };
                 return CreatedAtAction(nameof(GetById), new { id = menuAciklama.MenuAciklamaId }, 
-                    ApiResponse<MenuAciklama>.SuccessResponse(menuAciklama, "Menü açıklaması başarıyla oluşturuldu"));
+                    ApiResponse<MenuAciklamaGetDto>.SuccessResponse(createDto, "Menü açıklaması başarıyla oluşturuldu"));
             }
         }
 

@@ -37,7 +37,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -81,7 +81,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Gonderilen(int page = 1, int pageSize = 10)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -116,8 +116,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Yeni(int? aliciId = null, int? dokumanId = null, int? basvuruId = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -127,14 +127,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Mesajlaşma: Okul Yetkilisi <-> Admin <-> İç Tetkik Görevlisi
             List<Kullanici> kullanicilar = new List<Kullanici>();
 
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
                 // Okul Yetkilisi Admin ve İç Tetkik Görevlilerine mesaj gönderebilir
                 kullanicilar = _kullaniciService.GetAll()
-                    .Where(k => (k.Rol == "Admin" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+                    .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                     .ToList();
             }
-            else if (rol == "Admin")
+            else if (rol == Roles.Admin)
             {
                 // Admin herkese mesaj gönderebilir (Okul Yetkilileri, İç Tetkik Görevlileri ve Admin)
                 kullanicilar = _kullaniciService.GetAll()
@@ -145,7 +145,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             {
                 // İç Tetkik Görevlisi Admin ve Okul Yetkililerine mesaj gönderebilir
                 kullanicilar = _kullaniciService.GetAll()
-                    .Where(k => (k.Rol == "Admin" || k.Rol == "OkulYetkilisi") && k.AktifMi)
+                    .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.OkulYetkilisi) && k.AktifMi)
                     .ToList();
             }
 
@@ -172,7 +172,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Yeni(Mesaj mesaj)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int kullaniciId = 0;
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out kullaniciId))
             {
@@ -198,16 +198,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 {
                     TempData["ErrorMessage"] = $"Form doğrulama hatası: {hatalar}";
                     
-                    var rol = HttpContext.Session.GetString("Rol");
+                    var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                     List<Kullanici> kullanicilar = new List<Kullanici>();
 
-                    if (rol == "OkulYetkilisi")
+                    if (rol == Roles.OkulYetkilisi)
                     {
                         kullanicilar = _kullaniciService.GetAll()
-                            .Where(k => (k.Rol == "Admin" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+                            .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                             .ToList();
                     }
-                    else if (rol == "Admin")
+                    else if (rol == Roles.Admin)
                     {
                         kullanicilar = _kullaniciService.GetAll()
                             .Where(k => k.AktifMi && k.KullaniciId != kullaniciId) // Kendisine mesaj gönderemesin
@@ -216,7 +216,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     else if (rol == Roles.IcTetkikGorevlisi)
                     {
                         kullanicilar = _kullaniciService.GetAll()
-                            .Where(k => (k.Rol == "Admin" || k.Rol == "OkulYetkilisi") && k.AktifMi)
+                            .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.OkulYetkilisi) && k.AktifMi)
                             .ToList();
                     }
 
@@ -229,25 +229,25 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (mesaj.AliciId <= 0)
             {
                 TempData["ErrorMessage"] = "Lütfen bir alıcı seçin.";
-                var rol = HttpContext.Session.GetString("Rol");
+                var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                 List<Kullanici> kullanicilar = new List<Kullanici>();
 
-                if (rol == "OkulYetkilisi")
+                if (rol == Roles.OkulYetkilisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                         .ToList();
                 }
-                else if (rol == "Admin")
+                else if (rol == Roles.Admin)
                 {
-                    kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "OkulYetkilisi" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+kullanicilar = _kullaniciService.GetAll()
+                            .Where(k => (k.Rol == Roles.OkulYetkilisi || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                         .ToList();
                 }
                 else if (rol == Roles.IcTetkikGorevlisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == "OkulYetkilisi") && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.OkulYetkilisi) && k.AktifMi)
                         .ToList();
                 }
 
@@ -260,25 +260,25 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (alici == null)
             {
                 TempData["ErrorMessage"] = "Seçilen alıcı bulunamadı.";
-                var rol = HttpContext.Session.GetString("Rol");
+                var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                 List<Kullanici> kullanicilar = new List<Kullanici>();
 
-                if (rol == "OkulYetkilisi")
+                if (rol == Roles.OkulYetkilisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                         .ToList();
                 }
-                else if (rol == "Admin")
+                else if (rol == Roles.Admin)
                 {
-                    kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "OkulYetkilisi" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+kullanicilar = _kullaniciService.GetAll()
+                            .Where(k => (k.Rol == Roles.OkulYetkilisi || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                         .ToList();
                 }
                 else if (rol == Roles.IcTetkikGorevlisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == "OkulYetkilisi") && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.OkulYetkilisi) && k.AktifMi)
                         .ToList();
                 }
 
@@ -358,16 +358,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     null
                 );
                 
-                var rol = HttpContext.Session.GetString("Rol");
+                var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                 List<Kullanici> kullanicilar = new List<Kullanici>();
 
-                if (rol == "OkulYetkilisi")
+                if (rol == Roles.OkulYetkilisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.IcTetkikGorevlisi) && k.AktifMi)
                         .ToList();
                 }
-                else if (rol == "Admin")
+                else if (rol == Roles.Admin)
                 {
                     kullanicilar = _kullaniciService.GetAll()
                         .Where(k => k.AktifMi && k.KullaniciId != kullaniciId)
@@ -376,7 +376,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 else if (rol == Roles.IcTetkikGorevlisi)
                 {
                     kullanicilar = _kullaniciService.GetAll()
-                        .Where(k => (k.Rol == "Admin" || k.Rol == "OkulYetkilisi") && k.AktifMi)
+                        .Where(k => (k.Rol == Roles.Admin || k.Rol == Roles.OkulYetkilisi) && k.AktifMi)
                         .ToList();
                 }
 
@@ -392,7 +392,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult TestMesajlar()
         {
             var tumMesajlar = _mesajService.GetAll();
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int.TryParse(kullaniciIdStr, out int kullaniciId);
 
             var result = tumMesajlar.Select(m => new
@@ -422,7 +422,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Detay(int id)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -462,7 +462,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult Sil([FromBody] int id)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new { success = false, message = "Kullanıcı bilgisi bulunamadı." });
@@ -507,7 +507,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult GetOkunmamisSayisi()
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return Json(new { count = 0 });

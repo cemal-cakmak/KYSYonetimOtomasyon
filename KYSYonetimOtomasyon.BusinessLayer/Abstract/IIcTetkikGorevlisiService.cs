@@ -14,6 +14,7 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Abstract
         List<IcTetkikGorevlisi> GetAllWithBelgeler();
         List<IcTetkikGorevlisi> GetActiveGorevliler();
         IcTetkikGorevlisi? Login(string email, string sifre);
+        void UpdateWithBelgeler(IcTetkikGorevlisi gorevlisi, List<IcTetkikGorevlisiBelge> belgeler);
     }
 }
 

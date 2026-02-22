@@ -1,0 +1,42 @@
+# GitHub'dan Azure Web App'e otomatik deploy
+# Azure Portal > Web App > Deployment Center'dan GitHub bağlandığında bu workflow kullanılır.
+# Gerekli secret: AZURE_WEBAPP_PUBLISH_PROFILE (Azure'dan indirilen publish profile)
+
+name: Build and deploy to Azure Web App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: ''   # Azure Portal'da oluşturduğun Web App adı (örn. kys-web-xxx)
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore KYSYonetimOtomasyon.sln
+
+      - name: Build
+        run: dotnet build KYSYonetimOtomasyon.sln -c Release --no-restore
+
+      - name: Publish WebUI
+        run: dotnet publish KYSYonetimOtomasyonWebUI/KYSYonetimOtomasyonWebUI.csproj -c Release -o ./publish --no-build
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./publish

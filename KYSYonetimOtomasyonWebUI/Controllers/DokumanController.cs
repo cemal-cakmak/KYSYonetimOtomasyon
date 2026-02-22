@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.Dokuman;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -139,7 +140,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Index(int? dokumanTipiId = null, string? arama = null, string? durum = null, int? tipId = null, DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, int page = 1, int pageSize = 10)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             
             // Okul Yetkilisi için Index sayfasına erişimi engelle, Dokumanlarim sayfasına yönlendir
             if (rol == Roles.OkulYetkilisi)
@@ -153,7 +154,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Admin için seçili okul ID'sini al
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["WarningMessage"] = "Dokümanlara erişmek için lütfen okul seçiniz.";
@@ -163,7 +164,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -707,9 +708,34 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
             ViewBag.Degerlendirmeler = degerlendirmelerDict;
 
-            var pagedResult = new Models.PagedResult<Dokuman>
+            var dtoItems = pagedItems.Select(d => new DokumanGetDto
             {
-                Items = pagedItems,
+                DokumanId = d.DokumanId,
+                OkulId = d.OkulId,
+                DokumanTipiId = d.DokumanTipiId,
+                DokumanAdi = d.DokumanAdi ?? string.Empty,
+                DokumanNo = d.DokumanNo,
+                YayinNo = d.YayinNo,
+                YayinTarihi = d.YayinTarihi,
+                RevizyonTarihi = d.RevizyonTarihi,
+                RevizyonSayisi = d.RevizyonSayisi,
+                KurumKodu = d.KurumKodu,
+                Icerik = d.Icerik,
+                DosyaYolu = d.DosyaYolu,
+                DosyaAdi = d.DosyaAdi,
+                OlusturanKullaniciId = d.OlusturanKullaniciId,
+                OlusturmaTarihi = d.OlusturmaTarihi,
+                GuncellemeTarihi = d.GuncellemeTarihi,
+                Durum = d.Durum ?? "Taslak",
+                OnaylayanKullaniciId = d.OnaylayanKullaniciId,
+                OnayTarihi = d.OnayTarihi,
+                YayinaAlinmaTarihi = d.YayinaAlinmaTarihi,
+                DokumanTipiAdi = d.DokumanTipi?.TipAdi
+            }).ToList();
+
+            var pagedResult = new Models.PagedResult<DokumanGetDto>
+            {
+                Items = dtoItems,
                 TotalCount = totalCount,
                 PageNumber = page,
                 PageSize = pageSize
@@ -726,7 +752,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Dokumanlarim(int madde = 4)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
             
             // Admin veya Okul Yetkilisi erişebilir
@@ -741,7 +767,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (rol == Roles.Admin)
             {
                 // Admin için seçili okul ID'sini al
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["WarningMessage"] = "Dokümanlara erişmek için lütfen okul seçiniz.";
@@ -751,7 +777,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -846,13 +872,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Okul kontrolü
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
             
             if (rol == Roles.Admin)
             {
                 // Admin için seçili okul ID'sini al
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["ErrorMessage"] = "Lütfen önce bir okul seçin.";
@@ -862,7 +888,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out okulId))
                 {
                     // Okul Yetkilisi kontrolü
@@ -956,7 +982,36 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             var aktifIcTetkikGorevlisiAtama = _icTetkikGorevlisiAtamaService.GetActiveByOkulId(dokuman.OkulId);
             ViewBag.AktifIcTetkikGorevlisiAtama = aktifIcTetkikGorevlisiAtama;
 
-            return View(dokuman);
+            var dto = MapToDokumanGetDto(dokuman);
+            return View(dto);
+        }
+
+        private static DokumanGetDto MapToDokumanGetDto(Dokuman d)
+        {
+            return new DokumanGetDto
+            {
+                DokumanId = d.DokumanId,
+                OkulId = d.OkulId,
+                DokumanTipiId = d.DokumanTipiId,
+                DokumanAdi = d.DokumanAdi ?? string.Empty,
+                DokumanNo = d.DokumanNo,
+                YayinNo = d.YayinNo,
+                YayinTarihi = d.YayinTarihi,
+                RevizyonTarihi = d.RevizyonTarihi,
+                RevizyonSayisi = d.RevizyonSayisi,
+                KurumKodu = d.KurumKodu,
+                Icerik = d.Icerik,
+                DosyaYolu = d.DosyaYolu,
+                DosyaAdi = d.DosyaAdi,
+                OlusturanKullaniciId = d.OlusturanKullaniciId,
+                OlusturmaTarihi = d.OlusturmaTarihi,
+                GuncellemeTarihi = d.GuncellemeTarihi,
+                Durum = d.Durum ?? "Taslak",
+                OnaylayanKullaniciId = d.OnaylayanKullaniciId,
+                OnayTarihi = d.OnayTarihi,
+                YayinaAlinmaTarihi = d.YayinaAlinmaTarihi,
+                DokumanTipiAdi = d.DokumanTipi?.TipAdi
+            };
         }
 
         /// <summary>
@@ -966,8 +1021,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(Dokuman dokuman, IFormFile? dosyaYukle)
         {
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int kullaniciId = 0;
             int.TryParse(kullaniciIdStr, out kullaniciId);
             int okulId = 0;
@@ -1039,7 +1094,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Admin için seçili okul ID'sini al
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["ErrorMessage"] = "Lütfen önce bir okul seçin.";
@@ -1049,7 +1104,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else if (rol == Roles.OkulYetkilisi)
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -1091,7 +1146,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 ViewBag.Okul = okul;
                 ViewBag.DokumanTipi = dokumanTipi;
 
-                return View("Details", dokuman);
+                return View("Details", MapToDokumanGetDto(dokuman));
             }
 
             // Mevcut track edilmiş entity'yi güncelle (tracking conflict'i önlemek için)
@@ -1125,7 +1180,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         ViewBag.Okul = okul;
                         ViewBag.DokumanTipi = dokumanTipi;
                         
-                        return View("Details", dokuman);
+                        return View("Details", MapToDokumanGetDto(dokuman));
                     }
 
                     // Dosya uzantısı kontrolü
@@ -1145,7 +1200,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         ViewBag.Okul = okul;
                         ViewBag.DokumanTipi = dokumanTipi;
                         
-                        return View("Details", dokuman);
+                        return View("Details", MapToDokumanGetDto(dokuman));
                     }
 
                     // Eski dosyayı sil (varsa)
@@ -1232,13 +1287,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult CreateNew()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
             
             // 🔒 BAŞVURU EVRAKLARI OKUL KONTROLÜ - Admin okul seçmeden erişemez
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["WarningMessage"] = "Dokümanlara erişmek için lütfen okul seçiniz.";
@@ -1248,7 +1303,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -1299,13 +1354,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
             
             // 🔒 BAŞVURU EVRAKLARI OKUL KONTROLÜ - Admin okul seçmeden erişemez
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["WarningMessage"] = "Dokümanlara erişmek için lütfen okul seçiniz.";
@@ -1315,7 +1370,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -1424,13 +1479,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Dokuman dokuman, IFormFile? dosyaYukle, int? madde = null, string? dokumanTipiAdi = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             // Admin için seçili okul ID'sini al
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["ErrorMessage"] = "Lütfen önce bir okul seçin.";
@@ -1440,7 +1495,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -1534,7 +1589,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             dokuman.OkulId = okulId;
 
             // Kullanıcı ID'sini session'dan al
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 dokuman.OlusturanKullaniciId = kullaniciId;
@@ -1689,14 +1744,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult CreateFromSablon(int sablonId)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             // 🔒 BAŞVURU EVRAKLARI OKUL KONTROLÜ - Admin okul seçmeden erişemez
             // Admin için seçili okul ID'sini al
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["WarningMessage"] = "Dokümanlara erişmek için lütfen okul seçiniz.";
@@ -1706,7 +1761,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             else
             {
                 // Okul Yetkilisi için kendi okul ID'sini al
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilgisi bulunamadı.";
@@ -1765,13 +1820,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         {
             try
             {
-                var rol = HttpContext.Session.GetString("Rol");
+                var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                 int okulId = 0;
 
                 // Okul ID'sini al
                 if (rol == Roles.Admin)
                 {
-                    var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                    var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                     if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                     {
                         return Json(new { success = false, message = "Lütfen önce bir okul seçin." });
@@ -1779,7 +1834,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 }
                 else
                 {
-                    var okulIdStr = HttpContext.Session.GetString("OkulId");
+                    var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                     if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                     {
                         return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -1833,13 +1888,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     return Json(new { success = false, message = "Doküman tipi adı belirtilmedi." });
                 }
 
-                var rol = HttpContext.Session.GetString("Rol");
+                var rol = HttpContext.Session.GetString(SessionKeys.Rol);
                 int okulId = 0;
 
                 // Okul ID'sini al
                 if (rol == Roles.Admin)
                 {
-                    var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                    var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                     if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                     {
                         return Json(new { success = false, message = "Lütfen önce bir okul seçin." });
@@ -1847,7 +1902,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 }
                 else
                 {
-                    var okulIdStr = HttpContext.Session.GetString("OkulId");
+                    var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                     if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                     {
                         return Json(new { success = false, message = "Okul bilgisi bulunamadı." });
@@ -1915,12 +1970,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Okul kontrolü
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out okulId) && okulId > 0)
                 {
                     if (dokuman.OkulId != okulId)
@@ -1932,7 +1987,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
             else
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out okulId))
                 {
                     if (dokuman.OkulId != okulId)
@@ -2058,12 +2113,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Okul kontrolü
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out okulId) && okulId > 0)
                 {
                     if (dokuman.OkulId != okulId)
@@ -2075,7 +2130,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
             else
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out okulId))
                 {
                     if (dokuman.OkulId != okulId)
@@ -3541,8 +3596,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -3649,8 +3704,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -3750,8 +3805,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -3806,7 +3861,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             
             // Sadece Okul Yetkilisi bu işlemi yapabilir
             if (rol != Roles.OkulYetkilisi)
@@ -3823,7 +3878,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Okul Yetkilisi sadece kendi okulunun dokümanlarını gönderebilir
-            var okulIdStr = HttpContext.Session.GetString("OkulId");
+            var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
             if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId) || dokuman.OkulId != okulId)
             {
                 TempData["ErrorMessage"] = "Bu dokümana erişim yetkiniz yok.";
@@ -3836,7 +3891,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _dokumanService.Update(dokuman);
 
             // Onay geçmişine kaydet
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 var log = new DokumanOnayGecmisi
@@ -3869,8 +3924,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -4001,8 +4056,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -4095,8 +4150,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -4156,8 +4211,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int kullaniciId = 0;
             int.TryParse(kullaniciIdStr, out kullaniciId);
             int okulId = 0;
@@ -4177,7 +4232,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Okul kontrolü
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     TempData["ErrorMessage"] = "Lütfen önce bir okul seçin.";
@@ -4186,7 +4241,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
             else if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out okulId))
                 {
                     // Okul Yetkilisi kontrolü

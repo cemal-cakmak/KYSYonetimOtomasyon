@@ -20,7 +20,7 @@
                 </h4>
             </div>
             <ul class="list-unstyled components">
-                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) != Roles.IcTetkikGorevlisi)
                 {
                     <li>
                         <a asp-controller="Home" asp-action="Index" class="nav-link">
@@ -28,7 +28,7 @@
                         </a>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") == "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.IcTetkikGorevlisi)
                 {
                     <li>
                         <a asp-controller="IcTetkikDegerlendirme" asp-action="Index" class="nav-link">
@@ -45,7 +45,7 @@
                                     <i class="bi bi-building me-2"></i><span>Okullar</span>
                                 </a>
                             </li>
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="Import" asp-action="Index" class="nav-link ms-3">
@@ -53,7 +53,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="IcTetkikGorevlisi" asp-action="Index" class="nav-link ms-3">
@@ -71,7 +71,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                     {
                         <li>
                             <a asp-controller="KurulumRehberi" asp-action="Index" class="nav-link ms-3">
@@ -84,7 +84,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="Ilce" asp-action="Index" class="nav-link ms-3">
@@ -120,7 +120,7 @@
                         </a>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) != Roles.IcTetkikGorevlisi)
                 {
                     <li class="mt-3">
                         <a href="#kurumSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
@@ -132,7 +132,7 @@
                                     <i class="bi bi-building me-2"></i><span>Okullar</span>
                                 </a>
                             </li>
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="Import" asp-action="Index" class="nav-link ms-3">
@@ -140,7 +140,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="IcTetkikGorevlisi" asp-action="Index" class="nav-link ms-3">
@@ -158,7 +158,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                     {
                         <li>
                             <a asp-controller="KurulumRehberi" asp-action="Index" class="nav-link ms-3">
@@ -171,7 +171,7 @@
                             </a>
                         </li>
                     }
-                    @if (Context.Session.GetString("Rol") == "Admin")
+                    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                     {
                         <li>
                             <a asp-controller="Ilce" asp-action="Index" class="nav-link ms-3">
@@ -197,7 +197,7 @@
                         </ul>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") != "OkulYetkilisi" && Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi && Context.Session.GetString(SessionKeys.Rol) != Roles.IcTetkikGorevlisi)
                 {
                     <li>
                         <a asp-controller="Kullanici" asp-action="Index" class="nav-link">
@@ -205,7 +205,7 @@
                         </a>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) != Roles.IcTetkikGorevlisi)
                 {
                     <li>
                         <a asp-controller="Basvuru" asp-action="Index" class="nav-link">
@@ -226,7 +226,7 @@
                             </span>
                         </a>
                     </li>
-                @if (Context.Session.GetString("Rol") == "Admin")
+                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
                 {
                     <li>
                         <a asp-controller="AktiviteLog" asp-action="Index" class="nav-link">
@@ -234,7 +234,7 @@
                         </a>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") == "OkulYetkilisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                 {
                     <!-- Kalın Çizgi -->
                     <li class="mt-4 border-top border-secondary my-2"></li>
@@ -411,7 +411,7 @@
                         </ul>
                     </li>
                 }
-                @if (Context.Session.GetString("Rol") != "IcTetkikGorevlisi")
+                @if (Context.Session.GetString(SessionKeys.Rol) != Roles.IcTetkikGorevlisi)
                 {
                 <li class="mt-4 border-top border-secondary pt-3">
                     <a href="#basvuruEvraklariSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="nav-link dropdown-toggle">
@@ -419,7 +419,7 @@
                     </a>
                     <ul class="collapse list-unstyled" id="basvuruEvraklariSubmenu">
                         <!-- Diğer Dokümanlar (En Üstte) -->
-                        @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                        @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                         {
                             <li>
                                 <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="0" class="nav-link ms-3 menu-alt-klasor">
@@ -587,7 +587,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="4" class="nav-link ms-4 menu-alt-klasor">
@@ -680,7 +680,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="5" class="nav-link ms-4 menu-alt-klasor">
@@ -778,7 +778,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="6" class="nav-link ms-4 menu-alt-klasor">
@@ -902,7 +902,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="7" class="nav-link ms-4 menu-alt-klasor">
@@ -972,7 +972,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="8" class="nav-link ms-4 menu-alt-klasor">
@@ -1055,7 +1055,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="9" class="nav-link ms-4 menu-alt-klasor">
@@ -1123,7 +1123,7 @@
                                     </ul>
                                 </li>
                                 <!-- Dokümanlarım (Admin ve Okul Yetkilisi) -->
-                                @if (Context.Session.GetString("Rol") == "Admin" || Context.Session.GetString("Rol") == "OkulYetkilisi")
+                                @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin || Context.Session.GetString(SessionKeys.Rol) == Roles.OkulYetkilisi)
                                 {
                                     <li>
                                         <a asp-controller="Dokuman" asp-action="Dokumanlarim" asp-route-madde="10" class="nav-link ms-4 menu-alt-klasor">
@@ -1149,7 +1149,7 @@
                     </button>
                     <div class="ms-auto d-flex align-items-center gap-3">
                         @{
-                            var rol = Context.Session.GetString("Rol") ?? "";
+                            var rol = Context.Session.GetString(SessionKeys.Rol) ?? "";
                             var seciliOkulIdStr = Context.Session.GetString("SeciliOkulId");
                             var seciliOkulAdi = Context.Session.GetString("SeciliOkulAdi") ?? "";
                             var seciliOkulId = 0;
@@ -1159,7 +1159,7 @@
                             }
                             
                             // Admin için okul seçici göster
-                            var isAdmin = rol == "Admin";
+                            var isAdmin = rol == Roles.Admin;
                             var okulSeciciGoster = isAdmin;
                             var okulAdiGoster = seciliOkulId > 0 && !string.IsNullOrEmpty(seciliOkulAdi) ? seciliOkulAdi : (seciliOkulId > 0 ? "Okul Seçiliyor..." : "Okul Seç");
                         }

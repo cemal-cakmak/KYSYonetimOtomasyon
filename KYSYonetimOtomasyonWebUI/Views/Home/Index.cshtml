@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Dashboard";
     Layout = "_AdminLayout";
 }
@@ -58,7 +58,7 @@
     </div>
 </div>
 
-@if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+@if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi)
 {
     <div class="dashboard-widgets dashboard-grid mb-4">
         <div class="card border-0 shadow-sm" data-widget-id="okulBarChart">
@@ -98,7 +98,7 @@
 </div>
 
 <div class="row g-4">
-    @if (Context.Session.GetString("Rol") == "Admin")
+    @if (Context.Session.GetString(SessionKeys.Rol) == Roles.Admin)
     {
         <div class="col-md-12">
             <div class="row g-4">
@@ -227,7 +227,7 @@
         window.chartInstances = {};
 
         // Grafik verilerini yükle (sadece Okul İstatistikleri için)
-        @if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+        @if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi)
         {
             <text>
             fetch('@Url.Action("GetChartData", "Home")')

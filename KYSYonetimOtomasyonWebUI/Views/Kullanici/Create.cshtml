@@ -57,8 +57,8 @@
                         <label asp-for="Rol" class="form-label">Rol *</label>
                         <select asp-for="Rol" class="form-select" id="rolSelect">
                             <option value="">Rol Seçiniz</option>
-                            <option value="Admin">Admin</option>
-                            <option value="OkulYetkilisi">Okul Yetkilisi</option>
+                            <option value="@Roles.Admin">Admin</option>
+                            <option value="@Roles.OkulYetkilisi">Okul Yetkilisi</option>
                         </select>
                         <span asp-validation-for="Rol" class="text-danger"></span>
                     </div>

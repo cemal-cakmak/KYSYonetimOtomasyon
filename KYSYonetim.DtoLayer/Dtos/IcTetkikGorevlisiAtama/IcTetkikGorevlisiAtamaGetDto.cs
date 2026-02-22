@@ -5,6 +5,8 @@ namespace KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisiAtama
         public int AtamaId { get; set; }
         public int OkulId { get; set; }
         public string? OkulAdi { get; set; }
+        public string? KurumKodu { get; set; }
+        public string? IlceAdi { get; set; }
         public int IcTetkikGorevlisiId { get; set; }
         public string? GorevlisiAdi { get; set; }
         public string? GorevlisiSoyadi { get; set; }

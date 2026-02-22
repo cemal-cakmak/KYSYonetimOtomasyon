@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.OtomatikAlan>
+@model List<KYSYonetimOtomasyonWebUI.ViewModels.OtomatikAlanViewModel>
 @{
     ViewData["Title"] = "Otomatik Alan Yönetimi";
     Layout = "_AdminLayout";
@@ -50,7 +50,7 @@
                     @foreach (var alan in Model)
                     {
                         <tr>
-                            <td>@(alan.Okul?.OkulAdi ?? "Bilinmiyor")</td>
+                            <td>@(alan.OkulAdi ?? "Bilinmiyor")</td>
                             <td>@(alan.OkulAdi ?? "-")</td>
                             <td>@(alan.MudurAdi ?? "-") @(alan.MudurSoyadi ?? "")</td>
                             <td>@(alan.IlceAdi ?? "-")</td>

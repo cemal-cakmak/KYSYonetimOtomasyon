@@ -1,4 +1,4 @@
-@model KYSYonetim.EntityLayer.Entities.Okul
+@model KYSYonetim.DtoLayer.Dtos.Okul.OkulGetDto
 @{
     ViewData["Title"] = "Okul Detay";
     Layout = "_AdminLayout";
@@ -41,7 +41,7 @@
                         </tr>
                         <tr>
                             <th>İlçe:</th>
-                            <td>@(Model.Ilce?.IlceAdi ?? "-")</td>
+                            <td>@(Model.IlceAdi ?? "-")</td>
                         </tr>
                         <tr>
                             <th>Adres:</th>
@@ -190,11 +190,11 @@
 
     <!-- İç Tetkik Görevlisi Atama -->
     @{
-        var rol = Context.Session.GetString("Rol");
+        var rol = Context.Session.GetString(SessionKeys.Rol);
         var aktifAtama = ViewBag.AktifAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
         var atamalar = ViewBag.Atamalar as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>();
     }
-    @if (rol == "Admin")
+    @if (rol == Roles.Admin)
     {
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">

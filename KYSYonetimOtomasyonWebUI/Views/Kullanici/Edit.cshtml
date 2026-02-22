@@ -59,21 +59,21 @@
                         <label asp-for="Rol" class="form-label">Rol *</label>
                         <select asp-for="Rol" class="form-select" id="rolSelect">
                             <option value="">Rol Seçiniz</option>
-                            @if (Model.Rol == "Admin")
+                            @if (Model.Rol == Roles.Admin)
                             {
-                                <option value="Admin" selected>Admin</option>
+                                <option value="@Roles.Admin" selected>Admin</option>
                             }
                             else
                             {
-                                <option value="Admin">Admin</option>
+                                <option value="@Roles.Admin">Admin</option>
                             }
-                            @if (Model.Rol == "OkulYetkilisi")
+                            @if (Model.Rol == Roles.OkulYetkilisi)
                             {
-                                <option value="OkulYetkilisi" selected>Okul Yetkilisi</option>
+                                <option value="@Roles.OkulYetkilisi" selected>Okul Yetkilisi</option>
                             }
                             else
                             {
-                                <option value="OkulYetkilisi">Okul Yetkilisi</option>
+                                <option value="@Roles.OkulYetkilisi">Okul Yetkilisi</option>
                             }
                         </select>
                         <span asp-validation-for="Rol" class="text-danger"></span>
@@ -95,7 +95,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-3" id="okulSelectDiv" style="@(Model.Rol == "OkulYetkilisi" ? "display: block;" : "display: none;")">
+                    <div class="col-md-6 mb-3" id="okulSelectDiv" style="@(Model.Rol == Roles.OkulYetkilisi ? "display: block;" : "display: none;")">
                         <label asp-for="OkulId" class="form-label">Okul</label>
                         <select asp-for="OkulId" class="form-select" id="okulSelect">
                             <option value="">Okul Seçiniz</option>

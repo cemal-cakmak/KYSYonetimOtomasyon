@@ -7,9 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\KYSYonetim.DataAccessLayer\KYSYonetim.DataAccessLayer.csproj" />
+    <ProjectReference Include="..\KYSYonetim.EntityLayer\KYSYonetim.EntityLayer.csproj" />
     <ProjectReference Include="..\KYSYonetimOtomasyon.BusinessLayer\KYSYonetim.BusinessLayer.csproj" />
     <ProjectReference Include="..\KYSYonetim.DtoLayer\KYSYonetim.DtoLayer.csproj" />
+    <ProjectReference Include="..\KYSYonetimOtomasyon.Infrastructure\KYSYonetimOtomasyon.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

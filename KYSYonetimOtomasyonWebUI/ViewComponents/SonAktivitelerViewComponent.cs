@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
@@ -19,16 +20,16 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
 
         public IViewComponentResult Invoke()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var aktiviteler = _durumLogService.GetAll()
                 .OrderByDescending(a => a.DegisiklikTarihi)
                 .Take(10)
                 .ToList();
 
             // Okul yetkilisi için filtreleme
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     var basvuruIds = _basvuruService.GetAll()

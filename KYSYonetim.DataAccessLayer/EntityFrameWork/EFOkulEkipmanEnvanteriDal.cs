@@ -22,6 +22,15 @@ namespace KYSYonetim.DataAccessLayer.EntityFrameWork
                 .FirstOrDefault(o => o.OkulId == okulId);
             return result;
         }
+
+        public void SyncDetaylar(int okulEkipmanEnvanteriId, IEnumerable<OkulEkipmanEnvanteriDetay> detaylar)
+        {
+            var mevcut = _context.OkulEkipmanEnvanteriDetaylari.Where(d => d.OkulEkipmanEnvanteriId == okulEkipmanEnvanteriId).ToList();
+            _context.OkulEkipmanEnvanteriDetaylari.RemoveRange(mevcut);
+            if (detaylar != null)
+                foreach (var d in detaylar) _context.OkulEkipmanEnvanteriDetaylari.Add(d);
+            _context.SaveChanges();
+        }
     }
 }
 

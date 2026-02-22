@@ -1,4 +1,4 @@
-@model KYSYonetim.EntityLayer.Entities.OtomatikAlan
+@model KYSYonetimOtomasyonWebUI.ViewModels.OtomatikAlanViewModel
 @{
     ViewData["Title"] = "Otomatik Alan Yönetimi";
     Layout = "_AdminLayout";
@@ -19,7 +19,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">Okul</label>
-                <input type="text" class="form-control" value="@(Model.Okul?.OkulAdi ?? "Bilinmiyor")" readonly />
+                <input type="text" class="form-control" value="@(Model.OkulAdi ?? "Bilinmiyor")" readonly />
                 <small class="form-text text-muted">Bu kayıt bu okula aittir.</small>
             </div>
         </div>

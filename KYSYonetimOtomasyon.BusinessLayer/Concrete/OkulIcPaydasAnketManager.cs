@@ -1,5 +1,4 @@
 using KYSYonetim.DataAccessLayer.Abstract;
-using KYSYonetim.DataAccessLayer.Concrete;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 
@@ -8,12 +7,10 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
     public class OkulIcPaydasAnketManager : IOkulIcPaydasAnketService
     {
         private readonly IOkulIcPaydasAnketDal _anketDal;
-        private readonly Context _context;
 
-        public OkulIcPaydasAnketManager(IOkulIcPaydasAnketDal anketDal, Context context)
+        public OkulIcPaydasAnketManager(IOkulIcPaydasAnketDal anketDal)
         {
             _anketDal = anketDal;
-            _context = context;
         }
 
         public void AddOrUpdate(OkulIcPaydasAnket anket, List<OkulIcPaydasAnketSoru> sorular)
@@ -21,35 +18,20 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
             var mevcut = _anketDal.GetByOkulIdWithSorular(anket.OkulId);
             if (mevcut != null)
             {
-                // Mevcut soruları sil
-                _context.OkulIcPaydasAnketSorular.RemoveRange(mevcut.OkulIcPaydasAnketSorular);
-                _context.SaveChanges();
-
-                // Ana kaydı güncelle
                 mevcut.GuncellemeTarihi = DateTime.Now;
                 _anketDal.Update(mevcut);
-
-                // Yeni soruları ekle
                 foreach (var soru in sorular)
-                {
                     soru.OkulIcPaydasAnketId = mevcut.OkulIcPaydasAnketId;
-                    _context.OkulIcPaydasAnketSorular.Add(soru);
-                }
+                _anketDal.SyncSorular(mevcut.OkulIcPaydasAnketId, sorular);
             }
             else
             {
-                // Yeni ekle
                 _anketDal.Add(anket);
                 _anketDal.SaveChanges();
-
-                // Soruları ekle
                 foreach (var soru in sorular)
-                {
                     soru.OkulIcPaydasAnketId = anket.OkulIcPaydasAnketId;
-                    _context.OkulIcPaydasAnketSorular.Add(soru);
-                }
+                _anketDal.SyncSorular(anket.OkulIcPaydasAnketId, sorular);
             }
-            _context.SaveChanges();
         }
 
         public OkulIcPaydasAnket? GetByOkulIdWithSorular(int okulId)
@@ -67,9 +49,7 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
                 CevaplayanTipi = cevaplayanTipi,
                 OlusturmaTarihi = DateTime.Now
             };
-
-            _context.OkulIcPaydasAnketCevaplar.Add(cevap);
-            _context.SaveChanges();
+            _anketDal.AddCevap(cevap);
         }
     }
 }

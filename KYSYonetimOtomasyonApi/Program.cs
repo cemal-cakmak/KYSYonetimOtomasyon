@@ -1,9 +1,6 @@
-using KYSYonetim.DataAccessLayer.Abstract;
-using KYSYonetim.DataAccessLayer.Concrete;
-using KYSYonetim.DataAccessLayer.EntityFrameWork;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyon.BusinessLayer.Concrete;
-using Microsoft.EntityFrameworkCore;
+using KYSYonetimOtomasyon.Infrastructure;
 using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -53,38 +50,13 @@ builder.Services.AddCors(options =>
     });
 });
 
-// DbContext
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-    ?? "Server=DESKTOP-5JOSTLD;initial catalog=KYSOtomasyonDb; integrated security=true; TrustServerCertificate=true";
-builder.Services.AddDbContext<Context>(options =>
+// DataAccess (DbContext + Repository'ler) Infrastructure üzerinden
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrEmpty(connectionString))
 {
-    options.UseSqlServer(connectionString);
-});
-
-// Repository'ler
-builder.Services.AddScoped<IOkulDal, EFOkulDal>();
-builder.Services.AddScoped<IBasvuruDal, EFBasvuruDal>();
-builder.Services.AddScoped<ISablonDal, EFSablonDal>();
-builder.Services.AddScoped<IDinamikAlanDal, EFDinamikAlanDal>();
-builder.Services.AddScoped<IOlusturulanDokumanDal, EFOlusturulanDokumanDal>();
-builder.Services.AddScoped<IKlasorYapisiDal, EFKlasorYapisiDal>();
-builder.Services.AddScoped<IBasvuruDurumLogDal, EFBasvuruDurumLogDal>();
-builder.Services.AddScoped<IKullaniciDal, EFKullaniciDal>();
-builder.Services.AddScoped<IIlceDal, EFIlceDal>();
-builder.Services.AddScoped<IBildirimDal, EFBildirimDal>();
-builder.Services.AddScoped<IOtomatikAlanDal, EFOtomatikAlanDal>();
-builder.Services.AddScoped<IDokumanTipiDal, EFDokumanTipiDal>();
-builder.Services.AddScoped<IDokumanDal, EFDokumanDal>();
-builder.Services.AddScoped<IDokumanOnayGecmisiDal, EFDokumanOnayGecmisiDal>();
-builder.Services.AddScoped<IDokumanSablonDal, EFDokumanSablonDal>();
-builder.Services.AddScoped<ISistemLogDal, EFSistemLogDal>();
-builder.Services.AddScoped<IMesajDal, EFMesajDal>();
-builder.Services.AddScoped<IIcTetkikGorevlisiDal, EFIcTetkikGorevlisiDal>();
-builder.Services.AddScoped<IIcTetkikBelgesiDal, EFIcTetkikBelgesiDal>();
-builder.Services.AddScoped<IIcTetkikGorevlisiAtamaDal, EFIcTetkikGorevlisiAtamaDal>();
-builder.Services.AddScoped<IDokumanDegerlendirmeDal, EFDokumanDegerlendirmeDal>();
-builder.Services.AddScoped<IMenuAciklamaDal, EFMenuAciklamaDal>();
-builder.Services.AddScoped<IKurulumRehberiDal, EFKurulumRehberiDal>();
+    throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+}
+builder.Services.AddKYSDataAccess(connectionString);
 
 // Service'ler
 builder.Services.AddScoped<IOkulService, OkulManager>();

@@ -1,9 +1,9 @@
-@model KYSYonetim.EntityLayer.Entities.KurulumRehberi
+@model KYSYonetimOtomasyonWebUI.ViewModels.KurulumRehberiViewModel
 @{
     var isEdit = Model.KurulumRehberiId > 0;
     ViewData["Title"] = isEdit ? "Kurulum Rehberi Düzenle" : "Yeni Kurulum Rehberi Oluştur";
     Layout = "_AdminLayout";
-    var adimlar = Model.Adimlar?.OrderBy(a => a.Sira).ToList() ?? new List<KYSYonetim.EntityLayer.Entities.KurulumRehberiAdim>();
+    var adimlar = Model.Adimlar?.OrderBy(a => a.Sira).ToList() ?? new List<KYSYonetimOtomasyonWebUI.ViewModels.KurulumRehberiAdimViewModel>();
     var baslangicSiraNo = adimlar.Any() ? adimlar.Max(a => a.SiraNo) + 1 : 1;
 }
 

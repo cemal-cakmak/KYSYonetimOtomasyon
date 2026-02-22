@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanSablon;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -108,28 +109,45 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] DokumanSablon sablon)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanSablon>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanSablonGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             sablon.OlusturmaTarihi = DateTime.Now;
             sablon.AktifMi = true;
             sablon.SilindiMi = false;
             _sablonService.Add(sablon);
+            var sablonWithTip = _sablonService.GetByIdWithRelations(sablon.SablonId);
+            var dto = new DokumanSablonGetDto
+            {
+                SablonId = sablon.SablonId,
+                SablonAdi = sablon.SablonAdi,
+                Aciklama = sablon.Aciklama,
+                DokumanTipiId = sablon.DokumanTipiId,
+                Icerik = sablon.Icerik,
+                VarsayilanDokumanNo = sablon.VarsayilanDokumanNo,
+                VarsayilanYayinNo = sablon.VarsayilanYayinNo,
+                VarsayilanKurumKodu = sablon.VarsayilanKurumKodu,
+                OlusturanKullaniciId = sablon.OlusturanKullaniciId,
+                OlusturmaTarihi = sablon.OlusturmaTarihi,
+                GuncellemeTarihi = sablon.GuncellemeTarihi,
+                AktifMi = sablon.AktifMi,
+                DokumanTipiAdi = sablonWithTip?.DokumanTipi?.TipAdi
+            };
             return CreatedAtAction(nameof(GetById), new { id = sablon.SablonId }, 
-                ApiResponse<DokumanSablon>.SuccessResponse(sablon, "Şablon başarıyla oluşturuldu"));
+                ApiResponse<DokumanSablonGetDto>.SuccessResponse(dto, "Şablon başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] DokumanSablon sablon)
         {
             if (id != sablon.SablonId)
-                return BadRequest(ApiResponse<DokumanSablon>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<DokumanSablonGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanSablon>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanSablonGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingSablon = _sablonService.GetById(id);
             if (existingSablon == null)
-                return NotFound(ApiResponse<DokumanSablon>.ErrorResponse("Şablon bulunamadı"));
+                return NotFound(ApiResponse<DokumanSablonGetDto>.ErrorResponse("Şablon bulunamadı"));
 
             existingSablon.SablonAdi = sablon.SablonAdi;
             existingSablon.Aciklama = sablon.Aciklama;
@@ -142,7 +160,24 @@ namespace KYSYonetimOtomasyonApi.Controllers
             existingSablon.GuncellemeTarihi = DateTime.Now;
 
             _sablonService.Update(existingSablon);
-            return Ok(ApiResponse<DokumanSablon>.SuccessResponse(existingSablon, "Şablon başarıyla güncellendi"));
+            var updatedWithRelations = _sablonService.GetByIdWithRelations(id);
+            var dto = new DokumanSablonGetDto
+            {
+                SablonId = existingSablon.SablonId,
+                SablonAdi = existingSablon.SablonAdi,
+                Aciklama = existingSablon.Aciklama,
+                DokumanTipiId = existingSablon.DokumanTipiId,
+                Icerik = existingSablon.Icerik,
+                VarsayilanDokumanNo = existingSablon.VarsayilanDokumanNo,
+                VarsayilanYayinNo = existingSablon.VarsayilanYayinNo,
+                VarsayilanKurumKodu = existingSablon.VarsayilanKurumKodu,
+                OlusturanKullaniciId = existingSablon.OlusturanKullaniciId,
+                OlusturmaTarihi = existingSablon.OlusturmaTarihi,
+                GuncellemeTarihi = existingSablon.GuncellemeTarihi,
+                AktifMi = existingSablon.AktifMi,
+                DokumanTipiAdi = updatedWithRelations?.DokumanTipi?.TipAdi
+            };
+            return Ok(ApiResponse<DokumanSablonGetDto>.SuccessResponse(dto, "Şablon başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

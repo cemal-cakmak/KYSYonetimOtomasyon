@@ -40,7 +40,7 @@
                             <option value="Reddedildi" selected="@(ViewBag.Durum == "Reddedildi")">Reddedildi</option>
                         </select>
                     </div>
-                    @if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+                    @if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi)
                     {
                         <div class="col-md-3">
                             <label class="form-label">Okul</label>
@@ -130,7 +130,7 @@
         </div>
     </div>
 
-    @if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+    @if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi)
     {
         <div class="row g-4 mb-4">
             <div class="col-md-12">
@@ -238,7 +238,7 @@
                         }
                     });
 
-                    @if (Context.Session.GetString("Rol") != "OkulYetkilisi")
+                    @if (Context.Session.GetString(SessionKeys.Rol) != Roles.OkulYetkilisi)
                     {
                         <text>
                         // Bar Chart - Okul İstatistikleri

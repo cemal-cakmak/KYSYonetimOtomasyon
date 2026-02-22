@@ -1,8 +1,9 @@
+using KYSYonetim.DtoLayer.Dtos.SistemLog;
+using KYSYonetim.EntityLayer.Entities;
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
 using Microsoft.AspNetCore.Mvc;
-using KYSYonetim.EntityLayer.Entities;
-using KYSYonetim.EntityLayer.Constants;
 
 namespace KYSYonetimOtomasyonWebUI.Controllers
 {
@@ -24,8 +25,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Index(string? modul = null, string? islemTipi = null, int? kullaniciId = null, DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null, int page = 1, int pageSize = 20)
         {
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int mevcutKullaniciId = 0;
             int.TryParse(kullaniciIdStr, out mevcutKullaniciId);
 
@@ -71,9 +72,27 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 .Take(pageSize)
                 .ToList();
 
-            var pagedResult = new Models.PagedResult<SistemLog>
+            var dtoItems = pagedItems.Select(l => new SistemLogGetDto
             {
-                Items = pagedItems,
+                LogId = l.LogId,
+                KullaniciId = l.KullaniciId,
+                KullaniciAdi = l.Kullanici?.KullaniciAdi,
+                KullaniciAdSoyad = l.Kullanici != null ? $"{l.Kullanici.Ad} {l.Kullanici.Soyad}".Trim() : null,
+                IslemTipi = l.IslemTipi,
+                IslemAdi = l.IslemAdi,
+                Aciklama = l.Aciklama,
+                Modul = l.Modul,
+                EntityTipi = l.EntityTipi,
+                EntityId = l.EntityId,
+                IpAdresi = l.IpAdresi,
+                IslemTarihi = l.IslemTarihi,
+                Durum = l.Durum,
+                HataMesaji = l.HataMesaji
+            }).ToList();
+
+            var pagedResult = new Models.PagedResult<SistemLogGetDto>
+            {
+                Items = dtoItems,
                 TotalCount = totalCount,
                 PageNumber = page,
                 PageSize = pageSize
@@ -103,9 +122,33 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult EntityLog(string entityTipi, int entityId)
         {
             var loglar = _sistemLogService.GetByEntityTipiAndId(entityTipi, entityId);
+            var dtoList = loglar.Select(l => new SistemLogGetDto
+            {
+                LogId = l.LogId,
+                KullaniciId = l.KullaniciId,
+                KullaniciAdi = l.Kullanici?.KullaniciAdi,
+                KullaniciAdSoyad = l.Kullanici != null ? $"{l.Kullanici.Ad} {l.Kullanici.Soyad}".Trim() : null,
+                IslemTipi = l.IslemTipi,
+                IslemAdi = l.IslemAdi,
+                Aciklama = l.Aciklama,
+                Modul = l.Modul,
+                EntityTipi = l.EntityTipi,
+                EntityId = l.EntityId,
+                IpAdresi = l.IpAdresi,
+                IslemTarihi = l.IslemTarihi,
+                Durum = l.Durum,
+                HataMesaji = l.HataMesaji
+            }).ToList();
+            var pagedResult = new Models.PagedResult<SistemLogGetDto>
+            {
+                Items = dtoList,
+                TotalCount = dtoList.Count,
+                PageNumber = 1,
+                PageSize = dtoList.Count
+            };
             ViewBag.EntityTipi = entityTipi;
             ViewBag.EntityId = entityId;
-            return View("Index", loglar);
+            return View("Index", pagedResult);
         }
     }
 }

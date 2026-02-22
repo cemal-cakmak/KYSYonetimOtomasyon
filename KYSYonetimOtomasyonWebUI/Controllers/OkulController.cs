@@ -102,7 +102,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create()
         {
             // Sadece Admin okul ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -116,7 +116,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create(OkulCreateDto dto)
         {
             // Sadece Admin okul ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -158,10 +158,10 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
 
             // Okul yetkilisi sadece kendi okulunu düzenleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol == "OkulYetkilisi")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int kullaniciOkulId) || kullaniciOkulId != okul.OkulId)
                 {
                     TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -223,8 +223,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Delete(int id)
         {
             // Okul yetkilisi okul silemez
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol == "OkulYetkilisi")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol == Roles.OkulYetkilisi)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction(nameof(Index));
@@ -243,7 +243,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             {
                 // Kullanıcıların OkulId'si SetNull constraint ile otomatik NULL olacak
                 // Sistem loguna kaydet
-                var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+                var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
                 if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
                 {
                     _sistemLogService.AddLog(
@@ -311,10 +311,10 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
 
             // Okul yetkilisi sadece kendi okulunu görebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol == "OkulYetkilisi")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int kullaniciOkulId) || kullaniciOkulId != okul.OkulId)
                 {
                     TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -343,7 +343,23 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.Atamalar = atamalar;
             ViewBag.AktifAtama = aktifAtama;
 
-            return View(okul);
+            var dto = new OkulGetDto
+            {
+                OkulId = okul.OkulId,
+                OkulAdi = okul.OkulAdi,
+                Adres = okul.Adres,
+                Telefon = okul.Telefon,
+                Email = okul.Email,
+                CalisanSayisi = okul.CalisanSayisi,
+                MudurAdi = okul.MudurAdi,
+                MudurSoyadi = okul.MudurSoyadi,
+                KurumKodu = okul.KurumKodu,
+                IlceId = okul.IlceId,
+                IlceAdi = okul.Ilce?.IlceAdi,
+                OlusturmaTarihi = okul.OlusturmaTarihi,
+                Durum = okul.Durum
+            };
+            return View(dto);
         }
 
         /// <summary>
@@ -353,8 +369,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult IcTetkikGorevlisiAtama(int okulId)
         {
             // Sadece Admin atama yapabilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction(nameof(Detail), new { id = okulId });
@@ -376,7 +392,23 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             // Mevcut atamayı getir
             var mevcutAtama = _icTetkikGorevlisiAtamaService.GetActiveByOkulId(okulId);
 
-            ViewBag.Okul = okul;
+            var okulDto = new OkulGetDto
+            {
+                OkulId = okul.OkulId,
+                OkulAdi = okul.OkulAdi,
+                Adres = okul.Adres,
+                Telefon = okul.Telefon,
+                Email = okul.Email,
+                CalisanSayisi = okul.CalisanSayisi,
+                MudurAdi = okul.MudurAdi,
+                MudurSoyadi = okul.MudurSoyadi,
+                KurumKodu = okul.KurumKodu,
+                IlceId = okul.IlceId,
+                IlceAdi = okul.Ilce?.IlceAdi,
+                OlusturmaTarihi = okul.OlusturmaTarihi,
+                Durum = okul.Durum
+            };
+            ViewBag.Okul = okulDto;
             ViewBag.Gorevliler = gorevliler;
             ViewBag.MevcutAtama = mevcutAtama;
 
@@ -391,8 +423,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult IcTetkikGorevlisiAtama(int okulId, int icTetkikGorevlisiId, string? aciklama, DateTime? bitisTarihi)
         {
             // Sadece Admin atama yapabilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction(nameof(Detail), new { id = okulId });
@@ -443,7 +475,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         Aciklama = aciklama
                     };
 
-                    var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+                    var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
                     if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
                     {
                         yeniAtama.AtayanKullaniciId = kullaniciId;
@@ -465,7 +497,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     Aciklama = aciklama
                 };
 
-                var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+                var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
                 if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
                 {
                     yeniAtama.AtayanKullaniciId = kullaniciId;
@@ -475,7 +507,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Sistem loguna kaydet
-            var logKullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var logKullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(logKullaniciIdStr) && int.TryParse(logKullaniciIdStr, out int logKullaniciId))
             {
                 _sistemLogService.AddLog(
@@ -501,8 +533,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult IcTetkikGorevlisiAtamaIptal(int okulId, int atamaId)
         {
             // Sadece Admin atama iptal edebilir
-            var rol = HttpContext.Session.GetString("Rol");
-            if (rol != "Admin")
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
                 return RedirectToAction(nameof(Detail), new { id = okulId });
@@ -521,7 +553,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _icTetkikGorevlisiAtamaService.Update(atama);
 
             // Sistem loguna kaydet
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 _sistemLogService.AddLog(

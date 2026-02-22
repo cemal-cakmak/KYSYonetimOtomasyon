@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35919.96 d17.13
@@ -14,6 +14,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.EntityLayer", "KYSYonetim.EntityLayer\KYSYonetim.EntityLayer.csproj", "{789A7A15-2454-4128-A94B-3A6A57EA4190}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetim.DtoLayer", "KYSYonetim.DtoLayer\KYSYonetim.DtoLayer.csproj", "{F9691890-3FF5-41D2-9F12-14194B88DA14}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KYSYonetimOtomasyon.Infrastructure", "KYSYonetimOtomasyon.Infrastructure\KYSYonetimOtomasyon.Infrastructure.csproj", "{B1A1E1A1-1A1A-4A1A-A1A1-1A1A1A1A1A1A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +47,10 @@ Global
 		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F9691890-3FF5-41D2-9F12-14194B88DA14}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1A1E1A1-1A1A-4A1A-A1A1-1A1A1A1A1A1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1A1E1A1-1A1A-4A1A-A1A1-1A1A1A1A1A1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1A1E1A1-1A1A-4A1A-A1A1-1A1A1A1A1A1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1A1E1A1-1A1A-4A1A-A1A1-1A1A1A1A1A1A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,6 +1,8 @@
+using KYSYonetim.DtoLayer.Dtos.Ilce;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
+using KYSYonetimOtomasyonWebUI.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KYSYonetimOtomasyonWebUI.Controllers
@@ -22,7 +24,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index()
         {
             var ilceler = _ilceService.GetAllWithOkullar().OrderBy(i => i.IlceAdi).ToList();
-            return View(ilceler);
+            var model = ilceler.Select(i => new IlceListViewModel
+            {
+                IlceId = i.IlceId,
+                IlceAdi = i.IlceAdi,
+                AktifMi = i.AktifMi,
+                OkulCount = i.Okullar?.Count ?? 0
+            }).ToList();
+            return View(model);
         }
 
         /// <summary>
@@ -31,7 +40,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            var model = new Ilce
+            var model = new IlceGetDto
             {
                 AktifMi = true
             };
@@ -44,21 +53,22 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Ilce ilce)
+        public IActionResult Create(IlceGetDto dto)
         {
             if (!ModelState.IsValid)
             {
-                return View(ilce);
+                return View(dto);
             }
 
             // Aynı İlçe Adı kontrolü
-            var mevcutIlce = _ilceService.GetAll().FirstOrDefault(i => i.IlceAdi == ilce.IlceAdi);
+            var mevcutIlce = _ilceService.GetAll().FirstOrDefault(i => i.IlceAdi == dto.IlceAdi);
             if (mevcutIlce != null)
             {
                 ModelState.AddModelError("IlceAdi", "Bu ilçe zaten mevcut.");
-                return View(ilce);
+                return View(dto);
             }
 
+            var ilce = new Ilce { IlceAdi = dto.IlceAdi, AktifMi = dto.AktifMi };
             _ilceService.Add(ilce);
             SetSuccessMessage("İlçe başarıyla oluşturuldu.");
 
@@ -78,7 +88,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(ilce);
+            var model = new IlceGetDto { IlceId = ilce.IlceId, IlceAdi = ilce.IlceAdi, AktifMi = ilce.AktifMi };
+            return View(model);
         }
 
         /// <summary>
@@ -86,9 +97,9 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Ilce ilce)
+        public IActionResult Edit(IlceGetDto dto)
         {
-            var mevcutIlce = _ilceService.GetById(ilce.IlceId);
+            var mevcutIlce = _ilceService.GetById(dto.IlceId);
             if (mevcutIlce == null)
             {
                 SetErrorMessage("İlçe bulunamadı.");
@@ -97,20 +108,19 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(ilce);
+                return View(dto);
             }
 
             // Aynı İlçe Adı kontrolü (kendisi hariç)
-            var ayniIlceAdi = _ilceService.GetAll().FirstOrDefault(i => i.IlceAdi == ilce.IlceAdi && i.IlceId != ilce.IlceId);
+            var ayniIlceAdi = _ilceService.GetAll().FirstOrDefault(i => i.IlceAdi == dto.IlceAdi && i.IlceId != dto.IlceId);
             if (ayniIlceAdi != null)
             {
                 ModelState.AddModelError("IlceAdi", "Bu ilçe zaten mevcut.");
-                return View(ilce);
+                return View(dto);
             }
 
-            // Mevcut track edilmiş entity'yi güncelle
-            mevcutIlce.IlceAdi = ilce.IlceAdi;
-            mevcutIlce.AktifMi = ilce.AktifMi;
+            mevcutIlce.IlceAdi = dto.IlceAdi;
+            mevcutIlce.AktifMi = dto.AktifMi;
 
             _ilceService.Update(mevcutIlce);
             SetSuccessMessage("İlçe başarıyla güncellendi.");

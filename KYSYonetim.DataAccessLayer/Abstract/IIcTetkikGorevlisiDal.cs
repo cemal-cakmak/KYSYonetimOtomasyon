@@ -8,6 +8,7 @@ namespace KYSYonetim.DataAccessLayer.Abstract
         IcTetkikGorevlisi? GetByIdWithBelgeler(int id);
         List<IcTetkikGorevlisi> GetAllWithBelgeler();
         IcTetkikGorevlisi? GetByEmail(string email);
+        void SyncBelgeler(int icTetkikGorevlisiId, IEnumerable<IcTetkikGorevlisiBelge> belgeler);
     }
 }
 

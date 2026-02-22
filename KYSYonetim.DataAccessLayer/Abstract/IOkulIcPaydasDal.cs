@@ -6,6 +6,7 @@ namespace KYSYonetim.DataAccessLayer.Abstract
     public interface IOkulIcPaydasDal : IGenericRepository<OkulIcPaydas>
     {
         OkulIcPaydas? GetByOkulIdWithDetaylar(int okulId);
+        void SyncDetaylar(int okulIcPaydasId, IEnumerable<OkulIcPaydasDetay> detaylar);
     }
 }
 

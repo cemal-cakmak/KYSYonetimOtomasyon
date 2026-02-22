@@ -29,9 +29,9 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Login()
         {
             // Eğer zaten giriş yapılmışsa dashboard'a yönlendir
-            var kullaniciId = HttpContext.Session.GetString("KullaniciId");
-            var icTetkikGorevlisiId = HttpContext.Session.GetString("IcTetkikGorevlisiId");
-            var rol = HttpContext.Session.GetString("Rol");
+            var kullaniciId = HttpContext.Session.GetString(SessionKeys.KullaniciId);
+            var icTetkikGorevlisiId = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
 
             if (!string.IsNullOrEmpty(kullaniciId))
             {
@@ -50,7 +50,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             var guvenlikKodu = new string(Enumerable.Repeat(chars, 6)
                 .Select(s => s[random.Next(s.Length)]).ToArray());
 
-            HttpContext.Session.SetString("GuvenlikKodu", guvenlikKodu);
+            HttpContext.Session.SetString(SessionKeys.GuvenlikKodu, guvenlikKodu);
             ViewBag.GuvenlikKodu = guvenlikKodu;
 
             return View();
@@ -60,7 +60,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Login(LoginDto dto)
         {
             // Güvenlik kodu kontrolü
-            var sessionKod = HttpContext.Session.GetString("GuvenlikKodu");
+            var sessionKod = HttpContext.Session.GetString(SessionKeys.GuvenlikKodu);
             if (string.IsNullOrEmpty(sessionKod) || dto.GuvenlikKodu != sessionKod)
             {
                 ModelState.AddModelError("GuvenlikKodu", "Güvenlik kodu hatalı!");
@@ -70,7 +70,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
                 var guvenlikKodu = new string(Enumerable.Repeat(chars, 6)
                     .Select(s => s[random.Next(s.Length)]).ToArray());
-                HttpContext.Session.SetString("GuvenlikKodu", guvenlikKodu);
+                HttpContext.Session.SetString(SessionKeys.GuvenlikKodu, guvenlikKodu);
                 ViewBag.GuvenlikKodu = guvenlikKodu;
                 
                 return View(dto);
@@ -83,7 +83,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
                 var guvenlikKodu = new string(Enumerable.Repeat(chars, 6)
                     .Select(s => s[random.Next(s.Length)]).ToArray());
-                HttpContext.Session.SetString("GuvenlikKodu", guvenlikKodu);
+                HttpContext.Session.SetString(SessionKeys.GuvenlikKodu, guvenlikKodu);
                 ViewBag.GuvenlikKodu = guvenlikKodu;
                 
                 return View(dto);
@@ -110,14 +110,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         if (icTetkikGorevlisi != null)
                         {
                             // İç Tetkik Görevlisi login başarılı
-                            HttpContext.Session.SetString("IcTetkikGorevlisiId", icTetkikGorevlisi.IcTetkikGorevlisiId.ToString());
+                            HttpContext.Session.SetString(SessionKeys.IcTetkikGorevlisiId, icTetkikGorevlisi.IcTetkikGorevlisiId.ToString());
                             // Mesajlaşma sistemi için KullaniciId de set edilmeli
-                            HttpContext.Session.SetString("KullaniciId", icTetkikGorevlisi.IcTetkikGorevlisiId.ToString());
-                            HttpContext.Session.SetString("KullaniciAdi", icTetkikGorevlisi.Email);
-                            HttpContext.Session.SetString("Rol", Roles.IcTetkikGorevlisi);
-                            HttpContext.Session.SetString("Ad", icTetkikGorevlisi.Ad);
-                            HttpContext.Session.SetString("Soyad", icTetkikGorevlisi.Soyad);
-                            HttpContext.Session.SetString("Email", icTetkikGorevlisi.Email);
+                            HttpContext.Session.SetString(SessionKeys.KullaniciId, icTetkikGorevlisi.IcTetkikGorevlisiId.ToString());
+                            HttpContext.Session.SetString(SessionKeys.KullaniciAdi, icTetkikGorevlisi.Email);
+                            HttpContext.Session.SetString(SessionKeys.Rol, Roles.IcTetkikGorevlisi);
+                            HttpContext.Session.SetString(SessionKeys.Ad, icTetkikGorevlisi.Ad);
+                            HttpContext.Session.SetString(SessionKeys.Soyad, icTetkikGorevlisi.Soyad);
+                            HttpContext.Session.SetString(SessionKeys.Email, icTetkikGorevlisi.Email);
 
                             _logger.LogInformation("Başarılı İç Tetkik Görevlisi login. IcTetkikGorevlisiId: {Id}, Email: {Email}", 
                                 icTetkikGorevlisi.IcTetkikGorevlisiId, icTetkikGorevlisi.Email);
@@ -176,22 +176,22 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                     const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
                     var guvenlikKodu = new string(Enumerable.Repeat(chars, 6)
                         .Select(s => s[random.Next(s.Length)]).ToArray());
-                    HttpContext.Session.SetString("GuvenlikKodu", guvenlikKodu);
+                    HttpContext.Session.SetString(SessionKeys.GuvenlikKodu, guvenlikKodu);
                     ViewBag.GuvenlikKodu = guvenlikKodu;
                     
                     return View(dto);
                 }
 
                 // Session'a kullanıcı bilgilerini kaydet
-                HttpContext.Session.SetString("KullaniciId", kullanici.KullaniciId.ToString());
-                HttpContext.Session.SetString("KullaniciAdi", kullanici.KullaniciAdi);
-                HttpContext.Session.SetString("Rol", kullanici.Rol);
-                HttpContext.Session.SetString("Ad", kullanici.Ad ?? "");
-                HttpContext.Session.SetString("Soyad", kullanici.Soyad ?? "");
+                HttpContext.Session.SetString(SessionKeys.KullaniciId, kullanici.KullaniciId.ToString());
+                HttpContext.Session.SetString(SessionKeys.KullaniciAdi, kullanici.KullaniciAdi);
+                HttpContext.Session.SetString(SessionKeys.Rol, kullanici.Rol);
+                HttpContext.Session.SetString(SessionKeys.Ad, kullanici.Ad ?? "");
+                HttpContext.Session.SetString(SessionKeys.Soyad, kullanici.Soyad ?? "");
 
                 if (kullanici.OkulId.HasValue)
                 {
-                    HttpContext.Session.SetString("OkulId", kullanici.OkulId.Value.ToString());
+                    HttpContext.Session.SetString(SessionKeys.OkulId, kullanici.OkulId.Value.ToString());
                 }
 
                 _logger.LogInformation("Başarılı login. KullaniciId: {KullaniciId}, KullaniciAdi: {KullaniciAdi}, Rol: {Rol}", 
@@ -224,7 +224,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
                 var guvenlikKodu = new string(Enumerable.Repeat(chars, 6)
                     .Select(s => s[random.Next(s.Length)]).ToArray());
-                HttpContext.Session.SetString("GuvenlikKodu", guvenlikKodu);
+                HttpContext.Session.SetString(SessionKeys.GuvenlikKodu, guvenlikKodu);
                 ViewBag.GuvenlikKodu = guvenlikKodu;
                 
                 return View(dto);
@@ -244,7 +244,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult SifreDegistir()
         {
             // Sadece giriş yapmış kullanıcılar erişebilir
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr))
             {
                 return RedirectToAction("Login", "Auth");
@@ -259,7 +259,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Sadece OkulYetkilisi ve ilk giriş yapanlar zorunlu şifre değiştirme sayfasına erişebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol == Roles.OkulYetkilisi && kullanici.IlkGirisMi)
             {
                 ViewBag.Zorunlu = true;
@@ -276,7 +276,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult SifreDegistir(string mevcutSifre, string yeniSifre, string yeniSifreTekrar)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr))
             {
                 return RedirectToAction("Login", "Auth");
@@ -290,7 +290,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return RedirectToAction("Login", "Auth");
             }
 
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var zorunlu = rol == Roles.OkulYetkilisi && kullanici.IlkGirisMi;
             ViewBag.Zorunlu = zorunlu;
 
@@ -374,8 +374,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
             // Şifre sıfırlama token'ı oluştur (basit bir yaklaşım - production'da daha güvenli olmalı)
             var token = Guid.NewGuid().ToString();
-            HttpContext.Session.SetString($"SifreSifirlaToken_{kullanici.KullaniciId}", token);
-            HttpContext.Session.SetString($"SifreSifirlaKullaniciId", kullanici.KullaniciId.ToString());
+            HttpContext.Session.SetString(SessionKeys.SifreSifirlaTokenPrefix + kullanici.KullaniciId, token);
+            HttpContext.Session.SetString(SessionKeys.SifreSifirlaKullaniciId, kullanici.KullaniciId.ToString());
 
             // TODO: Email gönderimi burada yapılacak
             // Şimdilik token'ı session'da tutuyoruz
@@ -388,7 +388,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult SifreSifirlaOnay(string token)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("SifreSifirlaKullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.SifreSifirlaKullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr))
             {
                 TempData["ErrorMessage"] = "Geçersiz veya süresi dolmuş token.";
@@ -396,7 +396,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             var kullaniciId = int.Parse(kullaniciIdStr);
-            var sessionToken = HttpContext.Session.GetString($"SifreSifirlaToken_{kullaniciId}");
+            var sessionToken = HttpContext.Session.GetString(SessionKeys.SifreSifirlaTokenPrefix + kullaniciId);
             
             if (sessionToken != token)
             {
@@ -411,7 +411,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult SifreSifirlaOnay(string token, string yeniSifre, string yeniSifreTekrar)
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("SifreSifirlaKullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.SifreSifirlaKullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr))
             {
                 TempData["ErrorMessage"] = "Geçersiz veya süresi dolmuş token.";
@@ -419,7 +419,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             var kullaniciId = int.Parse(kullaniciIdStr);
-            var sessionToken = HttpContext.Session.GetString($"SifreSifirlaToken_{kullaniciId}");
+            var sessionToken = HttpContext.Session.GetString(SessionKeys.SifreSifirlaTokenPrefix + kullaniciId);
             
             if (sessionToken != token)
             {
@@ -463,8 +463,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _kullaniciService.Update(kullanici);
 
             // Token'ları temizle
-            HttpContext.Session.Remove($"SifreSifirlaToken_{kullaniciId}");
-            HttpContext.Session.Remove("SifreSifirlaKullaniciId");
+            HttpContext.Session.Remove(SessionKeys.SifreSifirlaTokenPrefix + kullaniciId);
+            HttpContext.Session.Remove(SessionKeys.SifreSifirlaKullaniciId);
 
             TempData["SuccessMessage"] = "Şifreniz başarıyla sıfırlandı. Giriş yapabilirsiniz.";
             return RedirectToAction("Login", "Auth");

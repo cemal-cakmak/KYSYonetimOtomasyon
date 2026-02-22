@@ -15,7 +15,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         protected string? GetRol()
         {
-            return HttpContext.Session.GetString("Rol");
+            return HttpContext.Session.GetString(SessionKeys.Rol);
         }
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         protected int? GetKullaniciId()
         {
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 return kullaniciId;
@@ -36,7 +36,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         protected int? GetIcTetkikGorevlisiId()
         {
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 return icTetkikGorevlisiId;
@@ -49,7 +49,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         protected int? GetOkulId()
         {
-            var okulIdStr = HttpContext.Session.GetString("OkulId");
+            var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
             if (int.TryParse(okulIdStr, out int okulId))
             {
                 return okulId;
@@ -62,7 +62,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         protected int? GetSeciliOkulId()
         {
-            var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+            var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
             if (int.TryParse(seciliOkulIdStr, out int seciliOkulId))
             {
                 return seciliOkulId;

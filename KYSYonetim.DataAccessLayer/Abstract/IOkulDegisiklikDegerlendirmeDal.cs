@@ -6,6 +6,7 @@ namespace KYSYonetim.DataAccessLayer.Abstract
     public interface IOkulDegisiklikDegerlendirmeDal : IGenericRepository<OkulDegisiklikDegerlendirme>
     {
         OkulDegisiklikDegerlendirme? GetByOkulIdWithDetaylar(int okulId);
+        void SyncDetaylar(int okulDegisiklikDegerlendirmeId, IEnumerable<OkulDegisiklikDegerlendirmeDetay> detaylar);
     }
 }
 

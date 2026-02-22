@@ -1,10 +1,9 @@
 @model KYSYonetim.DtoLayer.Dtos.Basvuru.BasvuruGetDto
-@using KYSYonetim.EntityLayer.Entities
 @{
     ViewData["Title"] = "Başvuru Detay";
     Layout = "_AdminLayout";
-    var okul = ViewBag.Okul as Okul;
-    var durumLoglar = ViewBag.DurumLoglar as List<BasvuruDurumLog>;
+    var okul = ViewBag.Okul as KYSYonetim.DtoLayer.Dtos.Okul.OkulGetDto;
+    var durumLoglar = ViewBag.DurumLoglar as List<KYSYonetim.DtoLayer.Dtos.Basvuru.BasvuruDurumLogGetDto>;
 }
 
 <div class="mt-4">

@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>
+@model List<KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisiAtama.IcTetkikGorevlisiAtamaGetDto>
 @{
     ViewData["Title"] = "Atanan Okullar";
     Layout = "_AdminLayout";
@@ -141,7 +141,7 @@
                     <div class="card h-100 shadow-sm border-0 okul-kart" style="transition: all 0.3s ease;">
                         <div class="card-header bg-primary text-white position-relative">
                             <h5 class="card-title mb-0">
-                                <i class="bi bi-building me-2"></i>@atama.Okul?.OkulAdi
+                                <i class="bi bi-building me-2"></i>@(atama.OkulAdi ?? "Okul")
                             </h5>
                             @* Durum Rozetleri *@
                             <div class="position-absolute top-0 end-0 p-2">
@@ -204,11 +204,11 @@
                             @* Okul Bilgileri *@
                             <div class="mb-3">
                                 <small class="text-muted d-block">Kurum Kodu:</small>
-                                <strong>@(atama.Okul?.KurumKodu ?? "-")</strong>
+                                <strong>@(atama.KurumKodu ?? "-")</strong>
                             </div>
                             <div class="mb-3">
                                 <small class="text-muted d-block">İlçe:</small>
-                                <strong>@(atama.Okul?.Ilce?.IlceAdi ?? "-")</strong>
+                                <strong>@(atama.IlceAdi ?? "-")</strong>
                             </div>
                             <div class="mb-3">
                                 <small class="text-muted d-block">Atama Tarihi:</small>

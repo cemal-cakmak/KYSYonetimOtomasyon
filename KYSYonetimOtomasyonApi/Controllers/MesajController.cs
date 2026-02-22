@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.Mesaj;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -125,7 +126,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] Mesaj mesaj)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Mesaj>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<MesajGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             mesaj.GonderimTarihi = DateTime.Now;
             mesaj.OkunduMu = false;
@@ -134,8 +135,22 @@ namespace KYSYonetimOtomasyonApi.Controllers
             mesaj.AliciTarafindanSilindiMi = false;
 
             _mesajService.Add(mesaj);
+            var dto = new MesajGetDto
+            {
+                MesajId = mesaj.MesajId,
+                GondericiId = mesaj.GondericiId,
+                AliciId = mesaj.AliciId,
+                Baslik = mesaj.Baslik,
+                Icerik = mesaj.Icerik,
+                GonderimTarihi = mesaj.GonderimTarihi,
+                OkunmaTarihi = mesaj.OkunmaTarihi,
+                OkunduMu = mesaj.OkunduMu,
+                SilindiMi = mesaj.SilindiMi,
+                IlgiliDokumanId = mesaj.IlgiliDokumanId,
+                IlgiliBasvuruId = mesaj.IlgiliBasvuruId
+            };
             return CreatedAtAction(nameof(GetById), new { id = mesaj.MesajId }, 
-                ApiResponse<Mesaj>.SuccessResponse(mesaj, "Mesaj başarıyla gönderildi"));
+                ApiResponse<MesajGetDto>.SuccessResponse(dto, "Mesaj başarıyla gönderildi"));
         }
 
         [HttpPost("{id}/okundu")]
@@ -153,20 +168,34 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Update(int id, [FromBody] Mesaj mesaj)
         {
             if (id != mesaj.MesajId)
-                return BadRequest(ApiResponse<Mesaj>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<MesajGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Mesaj>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<MesajGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingMesaj = _mesajService.GetById(id);
             if (existingMesaj == null)
-                return NotFound(ApiResponse<Mesaj>.ErrorResponse("Mesaj bulunamadı"));
+                return NotFound(ApiResponse<MesajGetDto>.ErrorResponse("Mesaj bulunamadı"));
 
             existingMesaj.Baslik = mesaj.Baslik;
             existingMesaj.Icerik = mesaj.Icerik;
 
             _mesajService.Update(existingMesaj);
-            return Ok(ApiResponse<Mesaj>.SuccessResponse(existingMesaj, "Mesaj başarıyla güncellendi"));
+            var dto = new MesajGetDto
+            {
+                MesajId = existingMesaj.MesajId,
+                GondericiId = existingMesaj.GondericiId,
+                AliciId = existingMesaj.AliciId,
+                Baslik = existingMesaj.Baslik,
+                Icerik = existingMesaj.Icerik,
+                GonderimTarihi = existingMesaj.GonderimTarihi,
+                OkunmaTarihi = existingMesaj.OkunmaTarihi,
+                OkunduMu = existingMesaj.OkunduMu,
+                SilindiMi = existingMesaj.SilindiMi,
+                IlgiliDokumanId = existingMesaj.IlgiliDokumanId,
+                IlgiliBasvuruId = existingMesaj.IlgiliBasvuruId
+            };
+            return Ok(ApiResponse<MesajGetDto>.SuccessResponse(dto, "Mesaj başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

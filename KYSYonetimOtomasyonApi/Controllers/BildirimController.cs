@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.Bildirim;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -106,13 +107,14 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] Bildirim bildirim)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Bildirim>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<BildirimGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             bildirim.OlusturmaTarihi = DateTime.Now;
             bildirim.OkunduMu = false;
             _bildirimService.Add(bildirim);
+            var dto = new BildirimGetDto { BildirimId = bildirim.BildirimId, KullaniciId = bildirim.KullaniciId, Baslik = bildirim.Baslik, Mesaj = bildirim.Mesaj, Tip = bildirim.Tip, OkunduMu = bildirim.OkunduMu, OlusturmaTarihi = bildirim.OlusturmaTarihi, Link = bildirim.Link };
             return CreatedAtAction(nameof(GetById), new { id = bildirim.BildirimId }, 
-                ApiResponse<Bildirim>.SuccessResponse(bildirim, "Bildirim başarıyla oluşturuldu"));
+                ApiResponse<BildirimGetDto>.SuccessResponse(dto, "Bildirim başarıyla oluşturuldu"));
         }
 
         [HttpPost("{id}/okundu")]

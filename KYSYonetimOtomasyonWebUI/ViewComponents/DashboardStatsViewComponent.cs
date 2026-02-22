@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
@@ -22,7 +23,7 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
 
         public IViewComponentResult Invoke()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulSayisi;
             int basvuruSayisi;
             int onaylananBasvuruSayisi;
@@ -30,9 +31,9 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
             int reddedilenBasvuruSayisi;
 
             // Okul yetkilisi için filtreleme
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId))
                 {
                     okulSayisi = 0;
@@ -66,18 +67,18 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
             var dokumanlar = _dokumanService.GetAll().ToList();
             
             // Okul yetkilisi için filtreleme
-            if (rol == "OkulYetkilisi")
+            if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     dokumanlar = dokumanlar.Where(d => d.OkulId == okulId).ToList();
                 }
             }
             // Admin için seçili okul filtresi
-            else if (rol == "Admin")
+            else if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out int seciliOkulId) && seciliOkulId > 0)
                 {
                     dokumanlar = dokumanlar.Where(d => d.OkulId == seciliOkulId).ToList();

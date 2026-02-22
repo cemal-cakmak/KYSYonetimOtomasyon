@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.IcTetkikBelgesi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -66,13 +67,13 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] IcTetkikBelgesi belge)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<IcTetkikBelgesi>.ErrorResponse("Geçersiz veri", 
+                return BadRequest(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("Geçersiz veri", 
                     ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // Aynı Belge Adı kontrolü
             var mevcutBelge = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == belge.BelgeAdi);
             if (mevcutBelge != null)
-                return BadRequest(ApiResponse<IcTetkikBelgesi>.ErrorResponse("Bu belge adı zaten mevcut"));
+                return BadRequest(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("Bu belge adı zaten mevcut"));
 
             // SiraNo otomatik atama
             if (belge.SiraNo == 0)
@@ -82,9 +83,9 @@ namespace KYSYonetimOtomasyonApi.Controllers
 
             belge.OlusturmaTarihi = DateTime.Now;
             _belgeService.Add(belge);
-
+            var dto = new IcTetkikBelgesiGetDto { BelgeId = belge.BelgeId, BelgeAdi = belge.BelgeAdi, Aciklama = belge.Aciklama, SiraNo = belge.SiraNo, AktifMi = belge.AktifMi, OlusturmaTarihi = belge.OlusturmaTarihi };
             return CreatedAtAction(nameof(GetById), new { id = belge.BelgeId }, 
-                ApiResponse<IcTetkikBelgesi>.SuccessResponse(belge, "İç tetkik belgesi başarıyla oluşturuldu"));
+                ApiResponse<IcTetkikBelgesiGetDto>.SuccessResponse(dto, "İç tetkik belgesi başarıyla oluşturuldu"));
         }
 
         /// <summary>
@@ -94,20 +95,20 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Update(int id, [FromBody] IcTetkikBelgesi belge)
         {
             if (id != belge.BelgeId)
-                return BadRequest(ApiResponse<IcTetkikBelgesi>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             var mevcutBelge = _belgeService.GetById(id);
             if (mevcutBelge == null)
-                return NotFound(ApiResponse<IcTetkikBelgesi>.ErrorResponse("İç tetkik belgesi bulunamadı"));
+                return NotFound(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("İç tetkik belgesi bulunamadı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<IcTetkikBelgesi>.ErrorResponse("Geçersiz veri", 
+                return BadRequest(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("Geçersiz veri", 
                     ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // Aynı Belge Adı kontrolü (kendisi hariç)
             var ayniBelgeAdi = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == belge.BelgeAdi && b.BelgeId != id);
             if (ayniBelgeAdi != null)
-                return BadRequest(ApiResponse<IcTetkikBelgesi>.ErrorResponse("Bu belge adı zaten mevcut"));
+                return BadRequest(ApiResponse<IcTetkikBelgesiGetDto>.ErrorResponse("Bu belge adı zaten mevcut"));
 
             // Mevcut entity'yi güncelle
             mevcutBelge.BelgeAdi = belge.BelgeAdi;
@@ -116,8 +117,8 @@ namespace KYSYonetimOtomasyonApi.Controllers
             mevcutBelge.AktifMi = belge.AktifMi;
 
             _belgeService.Update(mevcutBelge);
-
-            return Ok(ApiResponse<IcTetkikBelgesi>.SuccessResponse(mevcutBelge, "İç tetkik belgesi başarıyla güncellendi"));
+            var dto = new IcTetkikBelgesiGetDto { BelgeId = mevcutBelge.BelgeId, BelgeAdi = mevcutBelge.BelgeAdi, Aciklama = mevcutBelge.Aciklama, SiraNo = mevcutBelge.SiraNo, AktifMi = mevcutBelge.AktifMi, OlusturmaTarihi = mevcutBelge.OlusturmaTarihi };
+            return Ok(ApiResponse<IcTetkikBelgesiGetDto>.SuccessResponse(dto, "İç tetkik belgesi başarıyla güncellendi"));
         }
 
         /// <summary>

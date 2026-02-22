@@ -60,7 +60,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] SablonCreateDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Sablon>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<SablonGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var sablon = new Sablon
             {
@@ -73,8 +73,18 @@ namespace KYSYonetimOtomasyonApi.Controllers
             };
 
             _sablonService.Add(sablon);
+            var createdDto = new SablonGetDto
+            {
+                SablonId = sablon.SablonId,
+                SablonAdi = sablon.SablonAdi,
+                SablonDosyaYolu = sablon.SablonDosyaYolu,
+                SablonTipi = sablon.SablonTipi,
+                Aciklama = sablon.Aciklama,
+                AktifMi = sablon.AktifMi,
+                OlusturmaTarihi = sablon.OlusturmaTarihi
+            };
             return CreatedAtAction(nameof(GetById), new { id = sablon.SablonId }, 
-                ApiResponse<Sablon>.SuccessResponse(sablon, "Şablon başarıyla oluşturuldu"));
+                ApiResponse<SablonGetDto>.SuccessResponse(createdDto, "Şablon başarıyla oluşturuldu"));
         }
 
         [HttpDelete("{id}")]

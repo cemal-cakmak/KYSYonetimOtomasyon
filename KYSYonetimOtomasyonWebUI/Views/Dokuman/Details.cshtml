@@ -1,4 +1,4 @@
-@model KYSYonetim.EntityLayer.Entities.Dokuman
+@model KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto
 @{
     ViewData["Title"] = "Doküman Detayı";
     Layout = "_AdminLayout";
@@ -8,7 +8,7 @@
     var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
     var dokumanTipi = ViewBag.DokumanTipi as KYSYonetim.EntityLayer.Entities.DokumanTipi;
     var onayGecmisi = ViewBag.OnayGecmisi as List<KYSYonetim.EntityLayer.Entities.DokumanOnayGecmisi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanOnayGecmisi>();
-    var rol = Context.Session.GetString("Rol");
+    var rol = Context.Session.GetString(SessionKeys.Rol);
     var kullaniciIdStr = Context.Session.GetString("KullaniciId");
     int kullaniciId = 0;
     int.TryParse(kullaniciIdStr, out kullaniciId);
@@ -87,7 +87,7 @@
                 </div>
                 @{
                     // İç Tetkik Görevlisi değerlendirme durumu (değişkenler dosya başında tanımlı)
-                    if (rol == "OkulYetkilisi")
+                    if (rol == Roles.OkulYetkilisi)
                     {
                         if (!string.IsNullOrEmpty(icTetkikDegerlendirmeDurumu))
                         {
@@ -128,7 +128,7 @@
             </div>
         </div>
         <div id="viewModeButtons" style="display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0.5rem;">
-            @if (rol == "Admin")
+            @if (rol == Roles.Admin)
             {
                 @* Admin için: Her durumda onay/ret yetkisi (özel yetki ayrıcalığı) *@
                 string onayButonText = "Onayla";
@@ -160,7 +160,7 @@
                 bool duzenlenebilir = true;
                 // duzenlenebilirIcTetkikKontrolu ve icTetkikDegerlendirmeDurumu dosya başında tanımlı
                 
-                if (rol == "OkulYetkilisi")
+                if (rol == Roles.OkulYetkilisi)
                 {
                     // Okul Yetkilisi sadece kendi oluşturduğu ve "Taslak" veya "Reddedildi" durumundaki dokümanları düzenleyebilir
                     if (Model.OlusturanKullaniciId != kullaniciId || (durum != "Taslak" && durum != "Reddedildi"))
@@ -182,14 +182,14 @@
                     <i class="bi bi-pencil"></i>
                 </button>
             }
-            else if (rol == "OkulYetkilisi" && !duzenlenebilirIcTetkikKontrolu)
+            else if (rol == Roles.OkulYetkilisi && !duzenlenebilirIcTetkikKontrolu)
             {
                 <button type="button" class="btn btn-primary" disabled title="@(icTetkikDegerlendirmeDurumu == "Onaylandi" ? "Bu doküman İç Tetkik Görevlisi tarafından onaylanmıştır. Onaylanmış dokümanlar düzenlenemez." : "Bu doküman İç Tetkik Görevlisi değerlendirmesindedir. Değerlendirme tamamlanana kadar düzenleme yapılamaz.")">
                     <i class="bi bi-pencil"></i>
                 </button>
             }
             @* Okul Yetkilisi için: Taslak veya Reddedildi durumundaki dokümanları Admin Onayına Gönder *@
-            @if (rol == "OkulYetkilisi" && (durum == "Taslak" || durum == "Reddedildi"))
+            @if (rol == Roles.OkulYetkilisi && (durum == "Taslak" || durum == "Reddedildi"))
             {
                 <form id="adminOnayinaGonderForm" asp-action="AdminOnayinaGonder" method="post" style="display: inline;" class="no-spinner">
                     @Html.AntiForgeryToken()
@@ -203,7 +203,7 @@
             @{
                 var aktifIcTetkikGorevlisiAtama = ViewBag.AktifIcTetkikGorevlisiAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
             }
-            @if (rol == "OkulYetkilisi" && (durum == "Onaylandi" || durum == "Onaylandı") && aktifIcTetkikGorevlisiAtama != null && durum != "IcTetkikBekliyor")
+            @if (rol == Roles.OkulYetkilisi && (durum == "Onaylandi" || durum == "Onaylandı") && aktifIcTetkikGorevlisiAtama != null && durum != "IcTetkikBekliyor")
             {
                 <form id="icTetkikGorevlisiOnayinaGonderForm" asp-action="IcTetkikGorevlisiOnayinaGonder" method="post" style="display: inline;" class="no-spinner">
                     @Html.AntiForgeryToken()
@@ -219,7 +219,7 @@
             <a asp-action="DownloadWord" asp-route-id="@Model.DokumanId" class="btn btn-success" title="Word İndir">
                 <i class="bi bi-file-earmark-word"></i>
             </a>
-            @if (rol == "OkulYetkilisi")
+            @if (rol == Roles.OkulYetkilisi)
             {
                 <a asp-action="Dokumanlarim" asp-route-madde="4" class="btn btn-secondary" title="Geri Dön">
                     <i class="bi bi-arrow-left"></i>
@@ -254,7 +254,7 @@
                         <strong>Doküman Adı:</strong> @Model.DokumanAdi
                     </div>
                     <div class="col-md-6">
-                        <strong>Doküman Tipi:</strong> @(Model.DokumanTipi?.TipAdi ?? "-")
+                        <strong>Doküman Tipi:</strong> @(Model.DokumanTipiAdi ?? "-")
                     </div>
                 </div>
                 <div class="row mb-3">
@@ -300,7 +300,7 @@
                         <strong>Oluşturulma Tarihi:</strong> @Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
                     </div>
                     <div class="col-md-6">
-                        <strong>Oluşturan:</strong> @(Model.OlusturanKullanici != null ? $"{Model.OlusturanKullanici.Ad} {Model.OlusturanKullanici.Soyad}" : "-")
+                        <strong>Oluşturan:</strong> -
                     </div>
                 </div>
                 @if (Model.OnayTarihi.HasValue)
@@ -310,7 +310,7 @@
                             <strong>Onay Tarihi:</strong> @Model.OnayTarihi.Value.ToString("dd.MM.yyyy HH:mm")
                         </div>
                         <div class="col-md-6">
-                            <strong>Onaylayan:</strong> @(Model.OnaylayanKullanici != null ? $"{Model.OnaylayanKullanici.Ad} {Model.OnaylayanKullanici.Soyad}" : "-")
+                            <strong>Onaylayan:</strong> -
                         </div>
                     </div>
                 }
@@ -360,7 +360,7 @@
         @{
             var icTetkikDegerlendirme = ViewBag.IcTetkikDegerlendirme as KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme;
         }
-        @if (rol == "OkulYetkilisi" && icTetkikDegerlendirme != null)
+        @if (rol == Roles.OkulYetkilisi && icTetkikDegerlendirme != null)
         {
             <div class="card mt-4">
                 <div class="card-header bg-info text-white">
@@ -676,7 +676,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="onayModalLabel">
                     <i class="bi bi-check-circle me-2"></i>Dokümanı @{
-                        if (rol == "Admin")
+                        if (rol == Roles.Admin)
                         {
                             if (durum == "Onaylandi" || durum == "Onaylandı")
                             {
@@ -711,7 +711,7 @@
                     <input type="hidden" name="id" value="@Model.DokumanId" />
                     @Html.AntiForgeryToken()
                     <p>"@Model.DokumanAdi" dokümanını @{
-                        if (rol == "Admin")
+                        if (rol == Roles.Admin)
                         {
                             if (durum == "Onaylandi" || durum == "Onaylandı")
                             {
@@ -747,7 +747,7 @@
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
                     <button type="submit" class="btn btn-success">
                         <i class="bi bi-check-circle me-2"></i>@{
-                            if (rol == "Admin")
+                            if (rol == Roles.Admin)
                             {
                                 if (durum == "Onaylandi" || durum == "Onaylandı")
                                 {

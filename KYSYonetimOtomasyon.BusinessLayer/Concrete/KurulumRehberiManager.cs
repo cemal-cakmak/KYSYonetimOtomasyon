@@ -52,6 +52,25 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
         {
             _kurulumRehberiDal.SaveChanges();
         }
+
+        public void AddWithAdimlar(KurulumRehberi rehber, List<KurulumRehberiAdim> adimlar)
+        {
+            _kurulumRehberiDal.Add(rehber);
+            _kurulumRehberiDal.SaveChanges();
+            if (adimlar != null && adimlar.Any())
+            {
+                foreach (var a in adimlar)
+                    a.KurulumRehberiId = rehber.KurulumRehberiId;
+                _kurulumRehberiDal.SyncAdimlar(rehber.KurulumRehberiId, adimlar);
+            }
+        }
+
+        public void UpdateWithAdimlar(KurulumRehberi rehber, List<KurulumRehberiAdim> adimlar)
+        {
+            rehber.GuncellemeTarihi = DateTime.Now;
+            _kurulumRehberiDal.Update(rehber);
+            _kurulumRehberiDal.SyncAdimlar(rehber.KurulumRehberiId, adimlar ?? new List<KurulumRehberiAdim>());
+        }
     }
 }
 

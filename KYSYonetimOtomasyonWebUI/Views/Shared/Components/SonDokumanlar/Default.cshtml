@@ -1,4 +1,4 @@
-@model List<KYSYonetim.EntityLayer.Entities.Dokuman>
+@model List<KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto>
 
 @if (Model == null || !Model.Any())
 {
@@ -15,7 +15,7 @@ else
             <a asp-controller="Dokuman" asp-action="Details" asp-route-id="@dokuman.DokumanId" class="list-group-item list-group-item-action">
                 <div class="d-flex w-100 justify-content-between align-items-start">
                     <div class="flex-grow-1">
-                        <h6 class="mb-1">@(dokuman.DokumanTipi?.TipAdi ?? "Doküman")</h6>
+                        <h6 class="mb-1">@(dokuman.DokumanTipiAdi ?? "Doküman")</h6>
                         <p class="mb-1 small text-muted">
                             <i class="bi bi-file-earmark-text me-1"></i>@dokuman.DokumanNo
                         </p>

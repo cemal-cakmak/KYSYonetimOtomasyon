@@ -38,5 +38,6 @@ artifacts/
 *.userosscache
 *.sln.docstates
 
-## Connection strings (production - uncomment if you don't want to commit)
-# appsettings.Production.json
+## Connection strings - production'da Azure'da tanımlanacak, repo'ya atma
+appsettings.Production.json
+**/appsettings.Production.json

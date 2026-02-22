@@ -38,13 +38,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             string? durum = null,
             int? okulId = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().AsQueryable();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int kullaniciOkulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == kullaniciOkulId);
@@ -135,13 +135,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             string? ilce = null,
             bool? durum = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var okullar = _okulService.GetAllWithIlce().AsQueryable();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int kullaniciOkulId))
                 {
                     okullar = okullar.Where(o => o.OkulId == kullaniciOkulId);
@@ -229,13 +229,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult ExportBasvurularPdf()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var basvurular = _basvuruService.GetAll().ToList();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     basvurular = basvurular.Where(b => b.OkulId == okulId).ToList();
@@ -312,13 +312,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult ExportOkullarPdf()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             var okullar = _okulService.GetAllWithIlce().ToList();
 
             // Okul yetkilisi için filtreleme
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out int okulId))
                 {
                     okullar = okullar.Where(o => o.OkulId == okulId).ToList();

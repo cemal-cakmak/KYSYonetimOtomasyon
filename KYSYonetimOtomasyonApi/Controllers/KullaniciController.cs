@@ -68,21 +68,21 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] KullaniciCreateDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // Kullanıcı adı kontrolü
             var existingKullanici = _kullaniciService.GetByKullaniciAdi(dto.KullaniciAdi);
             if (existingKullanici != null)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Bu kullanıcı adı zaten kullanılıyor"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Bu kullanıcı adı zaten kullanılıyor"));
 
             // Email kontrolü
             var existingEmail = _kullaniciService.GetByEmail(dto.Email);
             if (existingEmail != null)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
 
             // OkulYetkilisi için OkulId zorunlu
             if (dto.Rol == "OkulYetkilisi" && !dto.OkulId.HasValue)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Okul yetkilisi için okul seçimi zorunludur"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Okul yetkilisi için okul seçimi zorunludur"));
 
             var kullanici = new Kullanici
             {
@@ -99,36 +99,50 @@ namespace KYSYonetimOtomasyonApi.Controllers
             };
 
             _kullaniciService.Add(kullanici);
+            var createdDto = new KullaniciGetDto
+            {
+                KullaniciId = kullanici.KullaniciId,
+                KullaniciAdi = kullanici.KullaniciAdi,
+                Email = kullanici.Email,
+                Rol = kullanici.Rol,
+                Ad = kullanici.Ad,
+                Soyad = kullanici.Soyad,
+                OkulId = kullanici.OkulId,
+                OkulAdi = null,
+                AktifMi = kullanici.AktifMi,
+                OlusturmaTarihi = kullanici.OlusturmaTarihi,
+                SonGirisTarihi = kullanici.SonGirisTarihi
+            };
             return CreatedAtAction(nameof(GetById), new { id = kullanici.KullaniciId }, 
-                ApiResponse<Kullanici>.SuccessResponse(kullanici, "Kullanıcı başarıyla oluşturuldu"));
+                ApiResponse<KullaniciGetDto>.SuccessResponse(createdDto, "Kullanıcı başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] KullaniciUpdateDto dto)
         {
             if (id != dto.KullaniciId)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var kullanici = _kullaniciService.GetById(id);
             if (kullanici == null)
-                return NotFound(ApiResponse<Kullanici>.ErrorResponse("Kullanıcı bulunamadı"));
+                return NotFound(ApiResponse<KullaniciGetDto>.ErrorResponse("Kullanıcı bulunamadı"));
 
             // Kullanıcı adı kontrolü (kendisi hariç)
             var existingKullaniciAdi = _kullaniciService.GetByKullaniciAdi(dto.KullaniciAdi);
             if (existingKullaniciAdi != null && existingKullaniciAdi.KullaniciId != id)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Bu kullanıcı adı zaten kullanılıyor"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Bu kullanıcı adı zaten kullanılıyor"));
 
             // Email kontrolü (kendisi hariç)
             var existingEmail = _kullaniciService.GetByEmail(dto.Email);
             if (existingEmail != null && existingEmail.KullaniciId != id)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
 
             // OkulYetkilisi için OkulId zorunlu
             if (dto.Rol == "OkulYetkilisi" && !dto.OkulId.HasValue)
-                return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Okul yetkilisi için okul seçimi zorunludur"));
+                return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Okul yetkilisi için okul seçimi zorunludur"));
 
             kullanici.KullaniciAdi = dto.KullaniciAdi;
             kullanici.Email = dto.Email;
@@ -142,13 +156,27 @@ namespace KYSYonetimOtomasyonApi.Controllers
             if (!string.IsNullOrEmpty(dto.Sifre))
             {
                 if (dto.Sifre != dto.SifreTekrar)
-                    return BadRequest(ApiResponse<Kullanici>.ErrorResponse("Şifreler eşleşmiyor"));
+                    return BadRequest(ApiResponse<KullaniciGetDto>.ErrorResponse("Şifreler eşleşmiyor"));
                 
                 kullanici.SifreHash = dto.Sifre;
             }
 
             _kullaniciService.Update(kullanici);
-            return Ok(ApiResponse<Kullanici>.SuccessResponse(kullanici, "Kullanıcı başarıyla güncellendi"));
+            var updatedDto = new KullaniciGetDto
+            {
+                KullaniciId = kullanici.KullaniciId,
+                KullaniciAdi = kullanici.KullaniciAdi,
+                Email = kullanici.Email,
+                Rol = kullanici.Rol,
+                Ad = kullanici.Ad,
+                Soyad = kullanici.Soyad,
+                OkulId = kullanici.OkulId,
+                OkulAdi = kullanici.Okul?.OkulAdi,
+                AktifMi = kullanici.AktifMi,
+                OlusturmaTarihi = kullanici.OlusturmaTarihi,
+                SonGirisTarihi = kullanici.SonGirisTarihi
+            };
+            return Ok(ApiResponse<KullaniciGetDto>.SuccessResponse(updatedDto, "Kullanıcı başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

@@ -1,8 +1,8 @@
-@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.EntityLayer.Entities.DokumanDegerlendirme>
+@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.DtoLayer.Dtos.DokumanDegerlendirme.DokumanDegerlendirmeGetDto>
 @{
     ViewData["Title"] = "Değerlendirme Geçmişi";
     Layout = "_AdminLayout";
-    var atamalar = ViewBag.Atamalar as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama>();
+    var atamalar = ViewBag.Atamalar as List<KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisiAtama.IcTetkikGorevlisiAtamaGetDto> ?? new List<KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisiAtama.IcTetkikGorevlisiAtamaGetDto>();
     var secilenOkulId = ViewBag.SecilenOkulId as int?;
     var secilenDurum = ViewBag.SecilenDurum as string;
     var baslangicTarihi = ViewBag.BaslangicTarihi as DateTime?;
@@ -73,11 +73,11 @@
                                 {
                                     @if (secilenOkulId.HasValue && secilenOkulId.Value == atama.OkulId)
                                     {
-                                        <option value="@atama.OkulId" selected>@atama.Okul?.OkulAdi</option>
+                                        <option value="@atama.OkulId" selected>@(atama.OkulAdi ?? "Okul")</option>
                                     }
                                     else
                                     {
-                                        <option value="@atama.OkulId">@atama.Okul?.OkulAdi</option>
+                                        <option value="@atama.OkulId">@(atama.OkulAdi ?? "Okul")</option>
                                     }
                                 }
                             </select>
@@ -184,17 +184,15 @@
                         <tbody>
                             @foreach (var degerlendirme in Model.Items)
                             {
-                                var dokuman = degerlendirme.Dokuman;
-                                var okul = dokuman?.Okul;
                                 var degerlendirmeTarihi = degerlendirme.GuncellemeTarihi ?? degerlendirme.OlusturmaTarihi;
                                 
                                 <tr>
                                     <td>
-                                        <strong>@(dokuman?.DokumanAdi ?? "-")</strong>
+                                        <strong>@(degerlendirme.DokumanAdi ?? "-")</strong>
                                         <br />
-                                        <small class="text-muted">@(dokuman?.DokumanTipi?.TipAdi ?? "-")</small>
+                                        <small class="text-muted">@(degerlendirme.DokumanTipiAdi ?? "-")</small>
                                     </td>
-                                    <td>@(okul?.OkulAdi ?? "-")</td>
+                                    <td>@(degerlendirme.OkulAdi ?? "-")</td>
                                     <td>
                                         @if (degerlendirme.Durum == "Onaylandi")
                                         {
@@ -221,12 +219,9 @@
                                         <small>@degerlendirmeTarihi.ToString("dd.MM.yyyy HH:mm")</small>
                                     </td>
                                     <td>
-                                        @if (dokuman != null)
-                                        {
-                                            <a asp-action="DokumanDegerlendir" asp-route-dokumanId="@dokuman.DokumanId" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-eye me-1"></i>Detay
-                                            </a>
-                                        }
+                                        <a asp-action="DokumanDegerlendir" asp-route-dokumanId="@degerlendirme.DokumanId" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>Detay
+                                    </a>
                                     </td>
                                 </tr>
                             }

@@ -36,7 +36,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index(int page = 1, int pageSize = 10)
         {
             // Sadece Admin kullanıcı yönetimi yapabilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -80,7 +80,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create()
         {
             // Sadece Admin kullanıcı ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -95,7 +95,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Create(KullaniciCreateDto dto)
         {
             // Sadece Admin kullanıcı ekleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -185,7 +185,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Edit(int id)
         {
             // Sadece Admin kullanıcı düzenleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -216,7 +216,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Edit(KullaniciUpdateDto dto)
         {
             // Sadece Admin kullanıcı düzenleyebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -319,7 +319,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Delete(int id)
         {
             // Sadece Admin kullanıcı silebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol != Roles.Admin)
             {
                 TempData["ErrorMessage"] = "Bu işlem için yetkiniz bulunmamaktadır.";
@@ -331,7 +331,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
 
             // Kendi kullanıcısını silemez
-            var currentKullaniciId = HttpContext.Session.GetString("KullaniciId");
+            var currentKullaniciId = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (currentKullaniciId != null && int.TryParse(currentKullaniciId, out int currentId) && currentId == id)
             {
                 TempData["ErrorMessage"] = "Kendi kullanıcınızı silemezsiniz.";
@@ -358,12 +358,12 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Profil()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             
             // İç Tetkik Görevlisi için özel profil sayfası
             if (rol == Roles.IcTetkikGorevlisi)
             {
-                var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+                var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
                 if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
                 {
                     TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -382,7 +382,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Normal kullanıcı için mevcut profil sayfası
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -415,7 +415,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult Profil(KullaniciUpdateDto dto)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             
             // İç Tetkik Görevlisi için özel profil güncelleme
             if (rol == Roles.IcTetkikGorevlisi)
@@ -423,7 +423,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return IcTetkikGorevlisiProfil();
             }
 
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (string.IsNullOrEmpty(kullaniciIdStr) || !int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 TempData["ErrorMessage"] = "Kullanıcı bilgisi bulunamadı.";
@@ -515,11 +515,11 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _kullaniciService.Update(existingKullanici);
 
             // Session'ı güncelle (kullanıcı adı değişmiş olabilir)
-            HttpContext.Session.SetString("KullaniciId", existingKullanici.KullaniciId.ToString());
-            HttpContext.Session.SetString("KullaniciAdi", existingKullanici.KullaniciAdi);
-            HttpContext.Session.SetString("Ad", existingKullanici.Ad ?? "");
-            HttpContext.Session.SetString("Soyad", existingKullanici.Soyad ?? "");
-            HttpContext.Session.SetString("Email", existingKullanici.Email ?? "");
+            HttpContext.Session.SetString(SessionKeys.KullaniciId, existingKullanici.KullaniciId.ToString());
+            HttpContext.Session.SetString(SessionKeys.KullaniciAdi, existingKullanici.KullaniciAdi);
+            HttpContext.Session.SetString(SessionKeys.Ad, existingKullanici.Ad ?? "");
+            HttpContext.Session.SetString(SessionKeys.Soyad, existingKullanici.Soyad ?? "");
+            HttpContext.Session.SetString(SessionKeys.Email, existingKullanici.Email ?? "");
 
             TempData["SuccessMessage"] = "Profil bilgileriniz başarıyla güncellendi.";
             return RedirectToAction(nameof(Profil));
@@ -531,7 +531,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpPost]
         public IActionResult IcTetkikGorevlisiProfil()
         {
-            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString("IcTetkikGorevlisiId");
+            var icTetkikGorevlisiIdStr = HttpContext.Session.GetString(SessionKeys.IcTetkikGorevlisiId);
             if (string.IsNullOrEmpty(icTetkikGorevlisiIdStr) || !int.TryParse(icTetkikGorevlisiIdStr, out int icTetkikGorevlisiId))
             {
                 TempData["ErrorMessage"] = "İç tetkik görevlisi bilgisi bulunamadı.";
@@ -637,9 +637,9 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             _icTetkikGorevlisiService.Update(gorevlisiToUpdate);
 
             // Session'ı güncelle
-            HttpContext.Session.SetString("Ad", gorevlisiToUpdate.Ad);
-            HttpContext.Session.SetString("Soyad", gorevlisiToUpdate.Soyad);
-            HttpContext.Session.SetString("Email", gorevlisiToUpdate.Email);
+            HttpContext.Session.SetString(SessionKeys.Ad, gorevlisiToUpdate.Ad);
+            HttpContext.Session.SetString(SessionKeys.Soyad, gorevlisiToUpdate.Soyad);
+            HttpContext.Session.SetString(SessionKeys.Email, gorevlisiToUpdate.Email);
 
             TempData["SuccessMessage"] = "Profil başarıyla güncellendi.";
             return RedirectToAction(nameof(Profil));
@@ -651,8 +651,8 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult AktiviteRaporu(int? kullaniciId = null, DateTime? baslangicTarihi = null, DateTime? bitisTarihi = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             int mevcutKullaniciId = 0;
             int.TryParse(kullaniciIdStr, out mevcutKullaniciId);
 
@@ -725,12 +725,27 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.BitisTarihi = bitisTarihi;
 
             // Kullanıcı listesi (Sadece Admin için)
-            if (rol == "Admin")
+            if (rol == Roles.Admin)
             {
                 ViewBag.Kullanicilar = _kullaniciService.GetAll().OrderBy(k => k.Ad).ThenBy(k => k.Soyad).ToList();
             }
 
-            return View(loglar);
+            var dtoList = loglar.Select(l => new KYSYonetim.DtoLayer.Dtos.SistemLog.SistemLogGetDto
+            {
+                LogId = l.LogId,
+                KullaniciId = l.KullaniciId,
+                IslemTipi = l.IslemTipi,
+                IslemAdi = l.IslemAdi,
+                Aciklama = l.Aciklama,
+                Modul = l.Modul,
+                EntityTipi = l.EntityTipi,
+                EntityId = l.EntityId,
+                IpAdresi = l.IpAdresi,
+                IslemTarihi = l.IslemTarihi,
+                Durum = l.Durum,
+                HataMesaji = l.HataMesaji
+            }).ToList();
+            return View(dtoList);
         }
     }
 }

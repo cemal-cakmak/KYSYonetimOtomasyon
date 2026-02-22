@@ -58,7 +58,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] KlasorYapisiCreateDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<KlasorYapisi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<KlasorYapisiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var klasor = new KlasorYapisi
             {
@@ -70,8 +70,17 @@ namespace KYSYonetimOtomasyonApi.Controllers
             };
 
             _klasorYapisiService.Add(klasor);
+            var createdDto = new KlasorYapisiGetDto
+            {
+                KlasorId = klasor.KlasorId,
+                KlasorAdi = klasor.KlasorAdi,
+                SiraNo = klasor.SiraNo,
+                UstKlasorId = klasor.UstKlasorId,
+                Aciklama = klasor.Aciklama,
+                AktifMi = klasor.AktifMi
+            };
             return CreatedAtAction(nameof(GetById), new { id = klasor.KlasorId }, 
-                ApiResponse<KlasorYapisi>.SuccessResponse(klasor, "Klasör başarıyla oluşturuldu"));
+                ApiResponse<KlasorYapisiGetDto>.SuccessResponse(createdDto, "Klasör başarıyla oluşturuldu"));
         }
 
         [HttpDelete("{id}")]

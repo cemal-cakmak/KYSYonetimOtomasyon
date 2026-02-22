@@ -107,7 +107,7 @@
                                         @{
                                             var rol = ViewBag.Rol as string ?? "";
                                         }
-                                        @if (rol == "Admin")
+                                        @if (rol == Roles.Admin)
                                         {
                                             @* Tüm dokümanlar için aynı butonlar: Görüntüle, Sil *@
                                             <a asp-action="Details" asp-route-id="@dokuman.DokumanId" class="btn btn-sm btn-info">
@@ -121,7 +121,7 @@
                                             }
                                             @* Onay Bekliyor durumunda Details sayfasında Onayla/Reddet butonları olacak *@
                                         }
-                                        else if (rol == "OkulYetkilisi")
+                                        else if (rol == Roles.OkulYetkilisi)
                                         {
                                             @* Tüm dokümanlar için aynı butonlar: Görüntüle, PDF, Sil *@
                                             <div class="d-flex gap-1" style="flex-wrap: nowrap;">
@@ -155,7 +155,7 @@
             @{
                 var rol = ViewBag.Rol as string ?? "";
             }
-            @if (rol == "Admin")
+            @if (rol == Roles.Admin)
             {
                 <text>Bu madde için henüz onaya sunulmuş doküman bulunmamaktadır.</text>
             }

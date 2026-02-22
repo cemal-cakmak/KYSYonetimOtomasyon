@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanTipi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -74,26 +75,27 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] DokumanTipi tip)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanTipi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanTipiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             tip.OlusturmaTarihi = DateTime.Now;
             _dokumanTipiService.Add(tip);
+            var dto = new DokumanTipiGetDto { DokumanTipiId = tip.DokumanTipiId, TipAdi = tip.TipAdi, Aciklama = tip.Aciklama, SiraNo = tip.SiraNo, AktifMi = tip.AktifMi, OlusturmaTarihi = tip.OlusturmaTarihi };
             return CreatedAtAction(nameof(GetById), new { id = tip.DokumanTipiId }, 
-                ApiResponse<DokumanTipi>.SuccessResponse(tip, "Doküman tipi başarıyla oluşturuldu"));
+                ApiResponse<DokumanTipiGetDto>.SuccessResponse(dto, "Doküman tipi başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] DokumanTipi tip)
         {
             if (id != tip.DokumanTipiId)
-                return BadRequest(ApiResponse<DokumanTipi>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<DokumanTipiGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanTipi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanTipiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingTip = _dokumanTipiService.GetById(id);
             if (existingTip == null)
-                return NotFound(ApiResponse<DokumanTipi>.ErrorResponse("Doküman tipi bulunamadı"));
+                return NotFound(ApiResponse<DokumanTipiGetDto>.ErrorResponse("Doküman tipi bulunamadı"));
 
             existingTip.TipAdi = tip.TipAdi;
             existingTip.Aciklama = tip.Aciklama;
@@ -101,7 +103,8 @@ namespace KYSYonetimOtomasyonApi.Controllers
             existingTip.AktifMi = tip.AktifMi;
 
             _dokumanTipiService.Update(existingTip);
-            return Ok(ApiResponse<DokumanTipi>.SuccessResponse(existingTip, "Doküman tipi başarıyla güncellendi"));
+            var updatedDto = new DokumanTipiGetDto { DokumanTipiId = existingTip.DokumanTipiId, TipAdi = existingTip.TipAdi, Aciklama = existingTip.Aciklama, SiraNo = existingTip.SiraNo, AktifMi = existingTip.AktifMi, OlusturmaTarihi = existingTip.OlusturmaTarihi };
+            return Ok(ApiResponse<DokumanTipiGetDto>.SuccessResponse(updatedDto, "Doküman tipi başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

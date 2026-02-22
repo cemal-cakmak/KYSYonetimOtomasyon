@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "İç Tetkik Görevlisi Atama";
     Layout = "_AdminLayout";
-    var okul = ViewBag.Okul as KYSYonetim.EntityLayer.Entities.Okul;
+    var okul = ViewBag.Okul as KYSYonetim.DtoLayer.Dtos.Okul.OkulGetDto;
     var gorevliler = ViewBag.Gorevliler as List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi> ?? new List<KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisi>();
     var mevcutAtama = ViewBag.MevcutAtama as KYSYonetim.EntityLayer.Entities.IcTetkikGorevlisiAtama;
 }

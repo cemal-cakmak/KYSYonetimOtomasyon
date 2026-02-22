@@ -1,4 +1,5 @@
 using KYSYonetim.DtoLayer.Dtos.Basvuru;
+using KYSYonetim.DtoLayer.Dtos.Okul;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -32,13 +33,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
         public IActionResult Index(int page = 1, int pageSize = 10)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             List<Basvuru> basvurular;
 
             // Okul yetkilisi sadece kendi okulunun başvurularını görsün
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilginiz bulunamadı. Lütfen yönetici ile iletişime geçin.";
@@ -82,13 +83,13 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             List<Okul> okullar;
 
             // Okul yetkilisi sadece kendi okulunu seçebilir
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId))
                 {
                     TempData["ErrorMessage"] = "Okul bilginiz bulunamadı. Lütfen yönetici ile iletişime geçin.";
@@ -103,19 +104,34 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 okullar = _okulService.GetAll();
             }
 
-            ViewBag.Okullar = okullar;
+            ViewBag.Okullar = okullar.Select(o => new OkulGetDto
+            {
+                OkulId = o.OkulId,
+                OkulAdi = o.OkulAdi ?? string.Empty,
+                Adres = o.Adres,
+                Telefon = o.Telefon,
+                Email = o.Email,
+                CalisanSayisi = o.CalisanSayisi,
+                MudurAdi = o.MudurAdi,
+                MudurSoyadi = o.MudurSoyadi,
+                KurumKodu = o.KurumKodu,
+                IlceId = o.IlceId,
+                IlceAdi = o.Ilce?.IlceAdi,
+                OlusturmaTarihi = o.OlusturmaTarihi,
+                Durum = o.Durum
+            }).ToList();
             return View();
         }
 
         [HttpPost]
         public IActionResult Create(BasvuruCreateDto dto)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             
             // Okul yetkilisi sadece kendi okulu için başvuru oluşturabilir
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId) || dto.OkulId != okulId)
                 {
                     TempData["ErrorMessage"] = "Sadece kendi okulunuz için başvuru oluşturabilirsiniz.";
@@ -128,7 +144,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 List<Okul> okullar;
                 if (rol == Roles.OkulYetkilisi)
                 {
-                    var okulIdStr = HttpContext.Session.GetString("OkulId");
+                    var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                     if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId))
                     {
                         okullar = new List<Okul>();
@@ -143,7 +159,22 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 {
                     okullar = _okulService.GetAll();
                 }
-                ViewBag.Okullar = okullar;
+                ViewBag.Okullar = okullar.Select(o => new OkulGetDto
+                {
+                    OkulId = o.OkulId,
+                    OkulAdi = o.OkulAdi ?? string.Empty,
+                    Adres = o.Adres,
+                    Telefon = o.Telefon,
+                    Email = o.Email,
+                    CalisanSayisi = o.CalisanSayisi,
+                    MudurAdi = o.MudurAdi,
+                    MudurSoyadi = o.MudurSoyadi,
+                    KurumKodu = o.KurumKodu,
+                    IlceId = o.IlceId,
+                    IlceAdi = o.Ilce?.IlceAdi,
+                    OlusturmaTarihi = o.OlusturmaTarihi,
+                    Durum = o.Durum
+                }).ToList();
                 return View(dto);
             }
 
@@ -168,7 +199,23 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (basvuru == null)
                 return NotFound();
 
-            ViewBag.Okullar = _okulService.GetAll();
+            var okullarEdit = _okulService.GetAll();
+            ViewBag.Okullar = okullarEdit.Select(o => new OkulGetDto
+            {
+                OkulId = o.OkulId,
+                OkulAdi = o.OkulAdi ?? string.Empty,
+                Adres = o.Adres,
+                Telefon = o.Telefon,
+                Email = o.Email,
+                CalisanSayisi = o.CalisanSayisi,
+                MudurAdi = o.MudurAdi,
+                MudurSoyadi = o.MudurSoyadi,
+                KurumKodu = o.KurumKodu,
+                IlceId = o.IlceId,
+                IlceAdi = o.Ilce?.IlceAdi,
+                OlusturmaTarihi = o.OlusturmaTarihi,
+                Durum = o.Durum
+            }).ToList();
 
             var dto = new BasvuruUpdateDto
             {
@@ -187,7 +234,23 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Okullar = _okulService.GetAll();
+                var okullarPost = _okulService.GetAll();
+                ViewBag.Okullar = okullarPost.Select(o => new OkulGetDto
+                {
+                    OkulId = o.OkulId,
+                    OkulAdi = o.OkulAdi ?? string.Empty,
+                    Adres = o.Adres,
+                    Telefon = o.Telefon,
+                    Email = o.Email,
+                    CalisanSayisi = o.CalisanSayisi,
+                    MudurAdi = o.MudurAdi,
+                    MudurSoyadi = o.MudurSoyadi,
+                    KurumKodu = o.KurumKodu,
+                    IlceId = o.IlceId,
+                    IlceAdi = o.Ilce?.IlceAdi,
+                    OlusturmaTarihi = o.OlusturmaTarihi,
+                    Durum = o.Durum
+                }).ToList();
                 return View(dto);
             }
 
@@ -213,10 +276,10 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return NotFound();
 
             // Okul yetkilisi sadece kendi okulunun başvurularını görebilir
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out int okulId) || basvuru.OkulId != okulId)
                 {
                     TempData["ErrorMessage"] = "Bu başvuruyu görüntüleme yetkiniz bulunmamaktadır.";
@@ -227,8 +290,32 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             var okul = _okulService.GetById(basvuru.OkulId);
             var durumLoglar = _durumLogService.GetAll().Where(l => l.BasvuruId == id).OrderByDescending(l => l.DegisiklikTarihi).ToList();
 
-            ViewBag.Okul = okul;
-            ViewBag.DurumLoglar = durumLoglar;
+            ViewBag.Okul = okul != null ? new OkulGetDto
+            {
+                OkulId = okul.OkulId,
+                OkulAdi = okul.OkulAdi ?? string.Empty,
+                Adres = okul.Adres,
+                Telefon = okul.Telefon,
+                Email = okul.Email,
+                CalisanSayisi = okul.CalisanSayisi,
+                MudurAdi = okul.MudurAdi,
+                MudurSoyadi = okul.MudurSoyadi,
+                KurumKodu = okul.KurumKodu,
+                IlceId = okul.IlceId,
+                IlceAdi = okul.Ilce?.IlceAdi,
+                OlusturmaTarihi = okul.OlusturmaTarihi,
+                Durum = okul.Durum
+            } : null;
+            ViewBag.DurumLoglar = durumLoglar.Select(l => new BasvuruDurumLogGetDto
+            {
+                LogId = l.LogId,
+                BasvuruId = l.BasvuruId,
+                EskiDurum = l.EskiDurum,
+                YeniDurum = l.YeniDurum,
+                DegisiklikTarihi = l.DegisiklikTarihi,
+                Kullanici = l.Kullanici,
+                Aciklama = l.Aciklama
+            }).ToList();
 
             var dto = new BasvuruGetDto
             {

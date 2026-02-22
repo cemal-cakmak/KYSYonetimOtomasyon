@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanSablon;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -151,14 +152,14 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Index(int? dokumanTipiId = null)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             List<DokumanSablon> sablonlar;
             int okulId = 0;
 
             // Okul Yetkilisi için sadece kendi okulunun görebileceği şablonları getir
             if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (!string.IsNullOrEmpty(okulIdStr) && int.TryParse(okulIdStr, out okulId))
                 {
                     if (dokumanTipiId.HasValue && dokumanTipiId.Value > 0)
@@ -235,10 +236,33 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 }
             }
 
-            ViewBag.KategorizeEdilmisSablonlar = kategorizeEdilmisSablonlar;
-            ViewBag.DigerSablonlar = digerSablonlar;
+            var dtoList = sablonlar.Select(MapToDokumanSablonGetDto).ToList();
+            var kategorizeDto = kategorizeEdilmisSablonlar.ToDictionary(k => k.Key, v => v.Value.Select(MapToDokumanSablonGetDto).ToList());
+            var digerDto = digerSablonlar.Select(MapToDokumanSablonGetDto).ToList();
+            ViewBag.KategorizeEdilmisSablonlar = kategorizeDto;
+            ViewBag.DigerSablonlar = digerDto;
 
-            return View(sablonlar);
+            return View(dtoList);
+        }
+
+        private static DokumanSablonGetDto MapToDokumanSablonGetDto(DokumanSablon s)
+        {
+            return new DokumanSablonGetDto
+            {
+                SablonId = s.SablonId,
+                SablonAdi = s.SablonAdi ?? string.Empty,
+                Aciklama = s.Aciklama,
+                DokumanTipiId = s.DokumanTipiId,
+                Icerik = s.Icerik,
+                VarsayilanDokumanNo = s.VarsayilanDokumanNo,
+                VarsayilanYayinNo = s.VarsayilanYayinNo,
+                VarsayilanKurumKodu = s.VarsayilanKurumKodu,
+                OlusturanKullaniciId = s.OlusturanKullaniciId,
+                OlusturmaTarihi = s.OlusturmaTarihi,
+                GuncellemeTarihi = s.GuncellemeTarihi,
+                AktifMi = s.AktifMi,
+                DokumanTipiAdi = s.DokumanTipi?.TipAdi
+            };
         }
 
         /// <summary>
@@ -260,11 +284,11 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.OkulBilgileri = GetOkulBilgileriPlaceholderListesi();
 
             // Admin için seçili okulun iç/dış paydaşlarını al (placeholder seçildiğinde şablona eklenecek)
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int seciliOkulId = 0;
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out seciliOkulId) && seciliOkulId > 0)
                 {
                     // İç Paydaşlar - Tablo formatında
@@ -854,7 +878,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             }
 
             // Kullanıcı ID'sini session'dan al
-            var kullaniciIdStr = HttpContext.Session.GetString("KullaniciId");
+            var kullaniciIdStr = HttpContext.Session.GetString(SessionKeys.KullaniciId);
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int kullaniciId))
             {
                 sablon.OlusturanKullaniciId = kullaniciId;
@@ -907,11 +931,11 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             ViewBag.OkulBilgileri = GetOkulBilgileriPlaceholderListesi();
 
             // Admin için seçili okulun iç/dış paydaşlarını al (placeholder seçildiğinde şablona eklenecek)
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int seciliOkulId = 0;
             if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (!string.IsNullOrEmpty(seciliOkulIdStr) && int.TryParse(seciliOkulIdStr, out seciliOkulId) && seciliOkulId > 0)
                 {
                     // İç Paydaşlar - Tablo formatında

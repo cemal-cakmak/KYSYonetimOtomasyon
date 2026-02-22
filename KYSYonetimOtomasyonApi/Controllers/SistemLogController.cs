@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.SistemLog;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -129,15 +130,30 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] SistemLog log)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<SistemLog>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<SistemLogGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             log.IslemTarihi = DateTime.Now;
             if (string.IsNullOrEmpty(log.Durum))
                 log.Durum = "Basarili";
 
             _sistemLogService.Add(log);
+            var dto = new SistemLogGetDto
+            {
+                LogId = log.LogId,
+                KullaniciId = log.KullaniciId,
+                IslemTipi = log.IslemTipi,
+                IslemAdi = log.IslemAdi,
+                Aciklama = log.Aciklama,
+                Modul = log.Modul,
+                EntityTipi = log.EntityTipi,
+                EntityId = log.EntityId,
+                IpAdresi = log.IpAdresi,
+                IslemTarihi = log.IslemTarihi,
+                Durum = log.Durum,
+                HataMesaji = log.HataMesaji
+            };
             return CreatedAtAction(nameof(GetById), new { id = log.LogId }, 
-                ApiResponse<SistemLog>.SuccessResponse(log, "Log başarıyla oluşturuldu"));
+                ApiResponse<SistemLogGetDto>.SuccessResponse(dto, "Log başarıyla oluşturuldu"));
         }
     }
 }

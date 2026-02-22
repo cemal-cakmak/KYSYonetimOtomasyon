@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.Dokuman;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -101,32 +102,56 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] Dokuman dokuman)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Dokuman>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // DokumanTipi kontrolü
             var dokumanTipi = _dokumanTipiService.GetById(dokuman.DokumanTipiId);
             if (dokumanTipi == null)
-                return BadRequest(ApiResponse<Dokuman>.ErrorResponse("Doküman tipi bulunamadı"));
+                return BadRequest(ApiResponse<DokumanGetDto>.ErrorResponse("Doküman tipi bulunamadı"));
 
             dokuman.OlusturmaTarihi = DateTime.Now;
             dokuman.Durum = "Taslak";
             _dokumanService.Add(dokuman);
+            var dto = new DokumanGetDto
+            {
+                DokumanId = dokuman.DokumanId,
+                OkulId = dokuman.OkulId,
+                DokumanTipiId = dokuman.DokumanTipiId,
+                DokumanAdi = dokuman.DokumanAdi,
+                DokumanNo = dokuman.DokumanNo,
+                YayinNo = dokuman.YayinNo,
+                YayinTarihi = dokuman.YayinTarihi,
+                RevizyonTarihi = dokuman.RevizyonTarihi,
+                RevizyonSayisi = dokuman.RevizyonSayisi,
+                KurumKodu = dokuman.KurumKodu,
+                Icerik = dokuman.Icerik,
+                DosyaYolu = dokuman.DosyaYolu,
+                DosyaAdi = dokuman.DosyaAdi,
+                OlusturanKullaniciId = dokuman.OlusturanKullaniciId,
+                OlusturmaTarihi = dokuman.OlusturmaTarihi,
+                GuncellemeTarihi = dokuman.GuncellemeTarihi,
+                Durum = dokuman.Durum,
+                OnaylayanKullaniciId = dokuman.OnaylayanKullaniciId,
+                OnayTarihi = dokuman.OnayTarihi,
+                YayinaAlinmaTarihi = dokuman.YayinaAlinmaTarihi,
+                DokumanTipiAdi = dokumanTipi.TipAdi
+            };
             return CreatedAtAction(nameof(GetById), new { id = dokuman.DokumanId }, 
-                ApiResponse<Dokuman>.SuccessResponse(dokuman, "Doküman başarıyla oluşturuldu"));
+                ApiResponse<DokumanGetDto>.SuccessResponse(dto, "Doküman başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] Dokuman dokuman)
         {
             if (id != dokuman.DokumanId)
-                return BadRequest(ApiResponse<Dokuman>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<DokumanGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Dokuman>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingDokuman = _dokumanService.GetById(id);
             if (existingDokuman == null)
-                return NotFound(ApiResponse<Dokuman>.ErrorResponse("Doküman bulunamadı"));
+                return NotFound(ApiResponse<DokumanGetDto>.ErrorResponse("Doküman bulunamadı"));
 
             existingDokuman.DokumanAdi = dokuman.DokumanAdi;
             existingDokuman.DokumanNo = dokuman.DokumanNo;
@@ -140,7 +165,32 @@ namespace KYSYonetimOtomasyonApi.Controllers
             existingDokuman.GuncellemeTarihi = DateTime.Now;
 
             _dokumanService.Update(existingDokuman);
-            return Ok(ApiResponse<Dokuman>.SuccessResponse(existingDokuman, "Doküman başarıyla güncellendi"));
+            var tipi = _dokumanTipiService.GetById(existingDokuman.DokumanTipiId);
+            var dto = new DokumanGetDto
+            {
+                DokumanId = existingDokuman.DokumanId,
+                OkulId = existingDokuman.OkulId,
+                DokumanTipiId = existingDokuman.DokumanTipiId,
+                DokumanAdi = existingDokuman.DokumanAdi,
+                DokumanNo = existingDokuman.DokumanNo,
+                YayinNo = existingDokuman.YayinNo,
+                YayinTarihi = existingDokuman.YayinTarihi,
+                RevizyonTarihi = existingDokuman.RevizyonTarihi,
+                RevizyonSayisi = existingDokuman.RevizyonSayisi,
+                KurumKodu = existingDokuman.KurumKodu,
+                Icerik = existingDokuman.Icerik,
+                DosyaYolu = existingDokuman.DosyaYolu,
+                DosyaAdi = existingDokuman.DosyaAdi,
+                OlusturanKullaniciId = existingDokuman.OlusturanKullaniciId,
+                OlusturmaTarihi = existingDokuman.OlusturmaTarihi,
+                GuncellemeTarihi = existingDokuman.GuncellemeTarihi,
+                Durum = existingDokuman.Durum,
+                OnaylayanKullaniciId = existingDokuman.OnaylayanKullaniciId,
+                OnayTarihi = existingDokuman.OnayTarihi,
+                YayinaAlinmaTarihi = existingDokuman.YayinaAlinmaTarihi,
+                DokumanTipiAdi = tipi?.TipAdi
+            };
+            return Ok(ApiResponse<DokumanGetDto>.SuccessResponse(dto, "Doküman başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

@@ -1,11 +1,11 @@
-@model List<KYSYonetim.EntityLayer.Entities.DokumanSablon>
+@model List<KYSYonetim.DtoLayer.Dtos.DokumanSablon.DokumanSablonGetDto>
 @{
     ViewData["Title"] = "Doküman Şablonları";
     Layout = "_AdminLayout";
     var dokumanTipleri = ViewBag.DokumanTipleri as List<KYSYonetim.EntityLayer.Entities.DokumanTipi> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanTipi>();
     var seciliDokumanTipiId = ViewBag.SeciliDokumanTipiId as int?;
-    var kategorizeEdilmisSablonlar = ViewBag.KategorizeEdilmisSablonlar as Dictionary<int, List<KYSYonetim.EntityLayer.Entities.DokumanSablon>> ?? new Dictionary<int, List<KYSYonetim.EntityLayer.Entities.DokumanSablon>>();
-    var digerSablonlar = ViewBag.DigerSablonlar as List<KYSYonetim.EntityLayer.Entities.DokumanSablon> ?? new List<KYSYonetim.EntityLayer.Entities.DokumanSablon>();
+    var kategorizeEdilmisSablonlar = ViewBag.KategorizeEdilmisSablonlar as Dictionary<int, List<KYSYonetim.DtoLayer.Dtos.DokumanSablon.DokumanSablonGetDto>> ?? new Dictionary<int, List<KYSYonetim.DtoLayer.Dtos.DokumanSablon.DokumanSablonGetDto>>();
+    var digerSablonlar = ViewBag.DigerSablonlar as List<KYSYonetim.DtoLayer.Dtos.DokumanSablon.DokumanSablonGetDto> ?? new List<KYSYonetim.DtoLayer.Dtos.DokumanSablon.DokumanSablonGetDto>();
 }
 
 <div class="mt-4">
@@ -109,7 +109,7 @@
                                                     <strong>@sablon.SablonAdi</strong>
                                                 </td>
                                                 <td>
-                                                    <span class="badge bg-info">@(sablon.DokumanTipi?.TipAdi ?? "-")</span>
+                                                    <span class="badge bg-info">@(sablon.DokumanTipiAdi ?? "-")</span>
                                                 </td>
                                                 <td>
                                                     @if (!string.IsNullOrEmpty(sablon.Aciklama))
@@ -193,7 +193,7 @@
                                                     <strong>@sablon.SablonAdi</strong>
                                                 </td>
                                                 <td>
-                                                    <span class="badge bg-info">@(sablon.DokumanTipi?.TipAdi ?? "-")</span>
+                                                    <span class="badge bg-info">@(sablon.DokumanTipiAdi ?? "-")</span>
                                                 </td>
                                                 <td>
                                                     @if (!string.IsNullOrEmpty(sablon.Aciklama))

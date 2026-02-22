@@ -5,6 +5,8 @@ namespace KYSYonetim.DtoLayer.Dtos.DokumanDegerlendirme
         public int DegerlendirmeId { get; set; }
         public int DokumanId { get; set; }
         public string? DokumanAdi { get; set; }
+        public string? DokumanTipiAdi { get; set; }
+        public string? OkulAdi { get; set; }
         public int IcTetkikGorevlisiId { get; set; }
         public string? GorevlisiAdi { get; set; }
         public string? GorevlisiSoyadi { get; set; }

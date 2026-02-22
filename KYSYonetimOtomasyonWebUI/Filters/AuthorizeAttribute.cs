@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -8,8 +9,8 @@ namespace KYSYonetimOtomasyonWebUI.Filters
         public override void OnActionExecuting(ActionExecutingContext context)
         {
             var session = context.HttpContext.Session;
-            var kullaniciId = session.GetString("KullaniciId");
-            var icTetkikGorevlisiId = session.GetString("IcTetkikGorevlisiId");
+            var kullaniciId = session.GetString(SessionKeys.KullaniciId);
+            var icTetkikGorevlisiId = session.GetString(SessionKeys.IcTetkikGorevlisiId);
 
             // Normal kullanıcı veya İç Tetkik Görevlisi giriş yapmış olmalı
             if (string.IsNullOrEmpty(kullaniciId) && string.IsNullOrEmpty(icTetkikGorevlisiId))

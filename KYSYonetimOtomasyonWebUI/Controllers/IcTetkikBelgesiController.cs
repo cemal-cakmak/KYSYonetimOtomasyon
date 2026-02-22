@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.IcTetkikBelgesi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
@@ -22,7 +23,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index()
         {
             var belgeler = _belgeService.GetAll().OrderBy(b => b.SiraNo).ToList();
-            return View(belgeler);
+            var model = belgeler.Select(b => new IcTetkikBelgesiGetDto
+            {
+                BelgeId = b.BelgeId,
+                BelgeAdi = b.BelgeAdi ?? string.Empty,
+                Aciklama = b.Aciklama,
+                SiraNo = b.SiraNo,
+                AktifMi = b.AktifMi,
+                OlusturmaTarihi = b.OlusturmaTarihi
+            }).ToList();
+            return View(model);
         }
 
         /// <summary>
@@ -31,7 +41,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            var model = new IcTetkikBelgesi
+            var model = new IcTetkikBelgesiGetDto
             {
                 AktifMi = true,
                 SiraNo = _belgeService.GetAll().Any() ? _belgeService.GetAll().Max(b => b.SiraNo) + 1 : 1
@@ -45,21 +55,27 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(IcTetkikBelgesi belge)
+        public IActionResult Create(IcTetkikBelgesiGetDto dto)
         {
             if (!ModelState.IsValid)
             {
-                return View(belge);
+                return View(dto);
             }
 
-            // Aynı Belge Adı kontrolü
-            var mevcutBelge = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == belge.BelgeAdi);
+            var mevcutBelge = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == dto.BelgeAdi);
             if (mevcutBelge != null)
             {
                 ModelState.AddModelError("BelgeAdi", "Bu belge zaten mevcut.");
-                return View(belge);
+                return View(dto);
             }
 
+            var belge = new IcTetkikBelgesi
+            {
+                BelgeAdi = dto.BelgeAdi,
+                Aciklama = dto.Aciklama,
+                SiraNo = dto.SiraNo,
+                AktifMi = dto.AktifMi
+            };
             _belgeService.Add(belge);
             SetSuccessMessage("İç tetkik belgesi başarıyla oluşturuldu.");
 
@@ -79,7 +95,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(belge);
+            var model = new IcTetkikBelgesiGetDto
+            {
+                BelgeId = belge.BelgeId,
+                BelgeAdi = belge.BelgeAdi ?? string.Empty,
+                Aciklama = belge.Aciklama,
+                SiraNo = belge.SiraNo,
+                AktifMi = belge.AktifMi,
+                OlusturmaTarihi = belge.OlusturmaTarihi
+            };
+            return View(model);
         }
 
         /// <summary>
@@ -87,9 +112,9 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(IcTetkikBelgesi belge)
+        public IActionResult Edit(IcTetkikBelgesiGetDto dto)
         {
-            var mevcutBelge = _belgeService.GetById(belge.BelgeId);
+            var mevcutBelge = _belgeService.GetById(dto.BelgeId);
             if (mevcutBelge == null)
             {
                 SetErrorMessage("İç tetkik belgesi bulunamadı.");
@@ -98,22 +123,20 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(belge);
+                return View(dto);
             }
 
-            // Aynı Belge Adı kontrolü (kendisi hariç)
-            var ayniBelgeAdi = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == belge.BelgeAdi && b.BelgeId != belge.BelgeId);
+            var ayniBelgeAdi = _belgeService.GetAll().FirstOrDefault(b => b.BelgeAdi == dto.BelgeAdi && b.BelgeId != dto.BelgeId);
             if (ayniBelgeAdi != null)
             {
                 ModelState.AddModelError("BelgeAdi", "Bu belge zaten mevcut.");
-                return View(belge);
+                return View(dto);
             }
 
-            // Mevcut track edilmiş entity'yi güncelle
-            mevcutBelge.BelgeAdi = belge.BelgeAdi;
-            mevcutBelge.Aciklama = belge.Aciklama;
-            mevcutBelge.SiraNo = belge.SiraNo;
-            mevcutBelge.AktifMi = belge.AktifMi;
+            mevcutBelge.BelgeAdi = dto.BelgeAdi;
+            mevcutBelge.Aciklama = dto.Aciklama;
+            mevcutBelge.SiraNo = dto.SiraNo;
+            mevcutBelge.AktifMi = dto.AktifMi;
 
             _belgeService.Update(mevcutBelge);
             SetSuccessMessage("İç tetkik belgesi başarıyla güncellendi.");

@@ -36,6 +36,20 @@ namespace KYSYonetim.DataAccessLayer.EntityFrameWork
             return _context.IcTetkikGorevlileri
                 .FirstOrDefault(g => g.Email.ToLower() == email.ToLower());
         }
+
+        public void SyncBelgeler(int icTetkikGorevlisiId, IEnumerable<IcTetkikGorevlisiBelge> belgeler)
+        {
+            var mevcut = _context.IcTetkikGorevlisiBelgeleri
+                .Where(b => b.IcTetkikGorevlisiId == icTetkikGorevlisiId)
+                .ToList();
+            _context.IcTetkikGorevlisiBelgeleri.RemoveRange(mevcut);
+            if (belgeler != null)
+            {
+                foreach (var b in belgeler)
+                    _context.IcTetkikGorevlisiBelgeleri.Add(b);
+            }
+            _context.SaveChanges();
+        }
     }
 }
 

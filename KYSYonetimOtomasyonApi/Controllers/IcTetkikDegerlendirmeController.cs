@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanDegerlendirme;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -52,7 +53,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         {
             var degerlendirme = _degerlendirmeService.GetById(id);
             if (degerlendirme == null)
-                return NotFound(ApiResponse<DokumanDegerlendirme>.ErrorResponse("Değerlendirme bulunamadı"));
+                return NotFound(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("Değerlendirme bulunamadı"));
 
             var result = new
             {
@@ -124,39 +125,40 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] DokumanDegerlendirme degerlendirme)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanDegerlendirme>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // Doküman kontrolü
             var dokuman = _dokumanService.GetById(degerlendirme.DokumanId);
             if (dokuman == null)
-                return BadRequest(ApiResponse<DokumanDegerlendirme>.ErrorResponse("Doküman bulunamadı"));
+                return BadRequest(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("Doküman bulunamadı"));
 
             // İç Tetkik Görevlisi kontrolü
             var gorevlisi = _gorevlisiService.GetById(degerlendirme.IcTetkikGorevlisiId);
             if (gorevlisi == null)
-                return BadRequest(ApiResponse<DokumanDegerlendirme>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
+                return BadRequest(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
 
             degerlendirme.OlusturmaTarihi = DateTime.Now;
             if (string.IsNullOrEmpty(degerlendirme.Durum))
                 degerlendirme.Durum = "Beklemede";
 
             _degerlendirmeService.Add(degerlendirme);
+            var dto = new DokumanDegerlendirmeGetDto { DegerlendirmeId = degerlendirme.DegerlendirmeId, DokumanId = degerlendirme.DokumanId, DokumanAdi = dokuman.DokumanAdi, IcTetkikGorevlisiId = degerlendirme.IcTetkikGorevlisiId, GorevlisiAdi = gorevlisi.Ad, GorevlisiSoyadi = gorevlisi.Soyad, Durum = degerlendirme.Durum ?? "Beklemede", Notlar = degerlendirme.Notlar, DuzeltmeNotlari = degerlendirme.DuzeltmeNotlari, IncelemeTarihi = degerlendirme.IncelemeTarihi, OnayTarihi = degerlendirme.OnayTarihi, RedTarihi = degerlendirme.RedTarihi, OlusturmaTarihi = degerlendirme.OlusturmaTarihi, GuncellemeTarihi = degerlendirme.GuncellemeTarihi };
             return CreatedAtAction(nameof(GetById), new { id = degerlendirme.DegerlendirmeId }, 
-                ApiResponse<DokumanDegerlendirme>.SuccessResponse(degerlendirme, "Değerlendirme başarıyla oluşturuldu"));
+                ApiResponse<DokumanDegerlendirmeGetDto>.SuccessResponse(dto, "Değerlendirme başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] DokumanDegerlendirme degerlendirme)
         {
             if (id != degerlendirme.DegerlendirmeId)
-                return BadRequest(ApiResponse<DokumanDegerlendirme>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<DokumanDegerlendirme>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingDegerlendirme = _degerlendirmeService.GetById(id);
             if (existingDegerlendirme == null)
-                return NotFound(ApiResponse<DokumanDegerlendirme>.ErrorResponse("Değerlendirme bulunamadı"));
+                return NotFound(ApiResponse<DokumanDegerlendirmeGetDto>.ErrorResponse("Değerlendirme bulunamadı"));
 
             existingDegerlendirme.Durum = degerlendirme.Durum;
             existingDegerlendirme.Notlar = degerlendirme.Notlar;
@@ -186,7 +188,10 @@ namespace KYSYonetimOtomasyonApi.Controllers
             }
 
             _degerlendirmeService.Update(existingDegerlendirme);
-            return Ok(ApiResponse<DokumanDegerlendirme>.SuccessResponse(existingDegerlendirme, "Değerlendirme başarıyla güncellendi"));
+            var dok = _dokumanService.GetById(existingDegerlendirme.DokumanId);
+            var gor = _gorevlisiService.GetById(existingDegerlendirme.IcTetkikGorevlisiId);
+            var updatedDto = new DokumanDegerlendirmeGetDto { DegerlendirmeId = existingDegerlendirme.DegerlendirmeId, DokumanId = existingDegerlendirme.DokumanId, DokumanAdi = dok?.DokumanAdi, IcTetkikGorevlisiId = existingDegerlendirme.IcTetkikGorevlisiId, GorevlisiAdi = gor?.Ad, GorevlisiSoyadi = gor?.Soyad, Durum = existingDegerlendirme.Durum ?? "", Notlar = existingDegerlendirme.Notlar, DuzeltmeNotlari = existingDegerlendirme.DuzeltmeNotlari, IncelemeTarihi = existingDegerlendirme.IncelemeTarihi, OnayTarihi = existingDegerlendirme.OnayTarihi, RedTarihi = existingDegerlendirme.RedTarihi, OlusturmaTarihi = existingDegerlendirme.OlusturmaTarihi, GuncellemeTarihi = existingDegerlendirme.GuncellemeTarihi };
+            return Ok(ApiResponse<DokumanDegerlendirmeGetDto>.SuccessResponse(updatedDto, "Değerlendirme başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

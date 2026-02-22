@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.DokumanTipi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonWebUI.Filters;
@@ -22,7 +23,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public IActionResult Index()
         {
             var tipler = _dokumanTipiService.GetAll().OrderBy(t => t.SiraNo).ToList();
-            return View(tipler);
+            var model = tipler.Select(t => new DokumanTipiGetDto
+            {
+                DokumanTipiId = t.DokumanTipiId,
+                TipAdi = t.TipAdi ?? string.Empty,
+                Aciklama = t.Aciklama,
+                SiraNo = t.SiraNo,
+                AktifMi = t.AktifMi,
+                OlusturmaTarihi = t.OlusturmaTarihi
+            }).ToList();
+            return View(model);
         }
 
         /// <summary>
@@ -31,7 +41,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            var model = new DokumanTipi
+            var model = new DokumanTipiGetDto
             {
                 AktifMi = true,
                 SiraNo = _dokumanTipiService.GetAll().Any() ? _dokumanTipiService.GetAll().Max(t => t.SiraNo) + 1 : 1
@@ -45,21 +55,27 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(DokumanTipi dokumanTipi)
+        public IActionResult Create(DokumanTipiGetDto dto)
         {
             if (!ModelState.IsValid)
             {
-                return View(dokumanTipi);
+                return View(dto);
             }
 
-            // Aynı TipAdi kontrolü
-            var mevcutTip = _dokumanTipiService.GetAll().FirstOrDefault(t => t.TipAdi == dokumanTipi.TipAdi);
+            var mevcutTip = _dokumanTipiService.GetAll().FirstOrDefault(t => t.TipAdi == dto.TipAdi);
             if (mevcutTip != null)
             {
                 ModelState.AddModelError("TipAdi", "Bu doküman tipi zaten mevcut.");
-                return View(dokumanTipi);
+                return View(dto);
             }
 
+            var dokumanTipi = new DokumanTipi
+            {
+                TipAdi = dto.TipAdi,
+                Aciklama = dto.Aciklama,
+                SiraNo = dto.SiraNo,
+                AktifMi = dto.AktifMi
+            };
             _dokumanTipiService.Add(dokumanTipi);
             SetSuccessMessage("Doküman tipi başarıyla oluşturuldu.");
 
@@ -79,7 +95,16 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(dokumanTipi);
+            var model = new DokumanTipiGetDto
+            {
+                DokumanTipiId = dokumanTipi.DokumanTipiId,
+                TipAdi = dokumanTipi.TipAdi ?? string.Empty,
+                Aciklama = dokumanTipi.Aciklama,
+                SiraNo = dokumanTipi.SiraNo,
+                AktifMi = dokumanTipi.AktifMi,
+                OlusturmaTarihi = dokumanTipi.OlusturmaTarihi
+            };
+            return View(model);
         }
 
         /// <summary>
@@ -87,9 +112,9 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(DokumanTipi dokumanTipi)
+        public IActionResult Edit(DokumanTipiGetDto dto)
         {
-            var mevcutTip = _dokumanTipiService.GetById(dokumanTipi.DokumanTipiId);
+            var mevcutTip = _dokumanTipiService.GetById(dto.DokumanTipiId);
             if (mevcutTip == null)
             {
                 SetErrorMessage("Doküman tipi bulunamadı.");
@@ -98,22 +123,20 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(dokumanTipi);
+                return View(dto);
             }
 
-            // Aynı TipAdi kontrolü (kendisi hariç)
-            var ayniTipAdi = _dokumanTipiService.GetAll().FirstOrDefault(t => t.TipAdi == dokumanTipi.TipAdi && t.DokumanTipiId != dokumanTipi.DokumanTipiId);
+            var ayniTipAdi = _dokumanTipiService.GetAll().FirstOrDefault(t => t.TipAdi == dto.TipAdi && t.DokumanTipiId != dto.DokumanTipiId);
             if (ayniTipAdi != null)
             {
                 ModelState.AddModelError("TipAdi", "Bu doküman tipi zaten mevcut.");
-                return View(dokumanTipi);
+                return View(dto);
             }
 
-            // Mevcut track edilmiş entity'yi güncelle
-            mevcutTip.TipAdi = dokumanTipi.TipAdi;
-            mevcutTip.Aciklama = dokumanTipi.Aciklama;
-            mevcutTip.SiraNo = dokumanTipi.SiraNo;
-            mevcutTip.AktifMi = dokumanTipi.AktifMi;
+            mevcutTip.TipAdi = dto.TipAdi;
+            mevcutTip.Aciklama = dto.Aciklama;
+            mevcutTip.SiraNo = dto.SiraNo;
+            mevcutTip.AktifMi = dto.AktifMi;
 
             _dokumanTipiService.Update(mevcutTip);
             SetSuccessMessage("Doküman tipi başarıyla güncellendi.");

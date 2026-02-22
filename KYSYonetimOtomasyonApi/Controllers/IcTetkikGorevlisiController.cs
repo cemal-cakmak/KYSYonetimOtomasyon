@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.IcTetkikGorevlisi;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -43,7 +44,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         {
             var gorevlisi = _gorevlisiService.GetById(id);
             if (gorevlisi == null)
-                return NotFound(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
+                return NotFound(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
 
             var result = new
             {
@@ -68,7 +69,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         {
             var gorevlisi = _gorevlisiService.GetByIdWithBelgeler(id);
             if (gorevlisi == null)
-                return NotFound(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
+                return NotFound(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
 
             var result = new
             {
@@ -102,38 +103,39 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] IcTetkikGorevlisi gorevlisi)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             // Email kontrolü
             var existingGorevlisi = _gorevlisiService.GetByEmail(gorevlisi.Email);
             if (existingGorevlisi != null)
-                return BadRequest(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
+                return BadRequest(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
 
             gorevlisi.OlusturmaTarihi = DateTime.Now;
             gorevlisi.AktifMi = true;
 
             _gorevlisiService.Add(gorevlisi);
+            var createdDto = new IcTetkikGorevlisiGetDto { IcTetkikGorevlisiId = gorevlisi.IcTetkikGorevlisiId, Ad = gorevlisi.Ad, Soyad = gorevlisi.Soyad, Email = gorevlisi.Email, Telefon = gorevlisi.Telefon, Adres = gorevlisi.Adres, Unvan = gorevlisi.Unvan, Notlar = gorevlisi.Notlar, AktifMi = gorevlisi.AktifMi, OlusturmaTarihi = gorevlisi.OlusturmaTarihi, GuncellemeTarihi = gorevlisi.GuncellemeTarihi };
             return CreatedAtAction(nameof(GetById), new { id = gorevlisi.IcTetkikGorevlisiId }, 
-                ApiResponse<IcTetkikGorevlisi>.SuccessResponse(gorevlisi, "İç tetkik görevlisi başarıyla oluşturuldu"));
+                ApiResponse<IcTetkikGorevlisiGetDto>.SuccessResponse(createdDto, "İç tetkik görevlisi başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] IcTetkikGorevlisi gorevlisi)
         {
             if (id != gorevlisi.IcTetkikGorevlisiId)
-                return BadRequest(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingGorevlisi = _gorevlisiService.GetById(id);
             if (existingGorevlisi == null)
-                return NotFound(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
+                return NotFound(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("İç tetkik görevlisi bulunamadı"));
 
             // Email kontrolü (kendisi hariç)
             var existingEmail = _gorevlisiService.GetByEmail(gorevlisi.Email);
             if (existingEmail != null && existingEmail.IcTetkikGorevlisiId != id)
-                return BadRequest(ApiResponse<IcTetkikGorevlisi>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
+                return BadRequest(ApiResponse<IcTetkikGorevlisiGetDto>.ErrorResponse("Bu email adresi zaten kullanılıyor"));
 
             existingGorevlisi.Ad = gorevlisi.Ad;
             existingGorevlisi.Soyad = gorevlisi.Soyad;
@@ -152,7 +154,8 @@ namespace KYSYonetimOtomasyonApi.Controllers
             }
 
             _gorevlisiService.Update(existingGorevlisi);
-            return Ok(ApiResponse<IcTetkikGorevlisi>.SuccessResponse(existingGorevlisi, "İç tetkik görevlisi başarıyla güncellendi"));
+            var updatedDto = new IcTetkikGorevlisiGetDto { IcTetkikGorevlisiId = existingGorevlisi.IcTetkikGorevlisiId, Ad = existingGorevlisi.Ad, Soyad = existingGorevlisi.Soyad, Email = existingGorevlisi.Email, Telefon = existingGorevlisi.Telefon, Adres = existingGorevlisi.Adres, Unvan = existingGorevlisi.Unvan, Notlar = existingGorevlisi.Notlar, AktifMi = existingGorevlisi.AktifMi, OlusturmaTarihi = existingGorevlisi.OlusturmaTarihi, GuncellemeTarihi = existingGorevlisi.GuncellemeTarihi };
+            return Ok(ApiResponse<IcTetkikGorevlisiGetDto>.SuccessResponse(updatedDto, "İç tetkik görevlisi başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

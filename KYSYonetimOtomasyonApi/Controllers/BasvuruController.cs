@@ -58,7 +58,7 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] BasvuruCreateDto dto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Basvuru>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<BasvuruGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var basvuru = new Basvuru
             {
@@ -70,22 +70,31 @@ namespace KYSYonetimOtomasyonApi.Controllers
             };
 
             _basvuruService.Add(basvuru);
+            var createdDto = new BasvuruGetDto
+            {
+                BasvuruId = basvuru.BasvuruId,
+                OkulId = basvuru.OkulId,
+                BasvuruNo = basvuru.BasvuruNo,
+                BasvuruTarihi = basvuru.BasvuruTarihi,
+                Durum = basvuru.Durum,
+                Notlar = basvuru.Notlar
+            };
             return CreatedAtAction(nameof(GetById), new { id = basvuru.BasvuruId }, 
-                ApiResponse<Basvuru>.SuccessResponse(basvuru, "Başvuru başarıyla oluşturuldu"));
+                ApiResponse<BasvuruGetDto>.SuccessResponse(createdDto, "Başvuru başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] BasvuruUpdateDto dto)
         {
             if (id != dto.BasvuruId)
-                return BadRequest(ApiResponse<Basvuru>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<BasvuruGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Basvuru>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<BasvuruGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var basvuru = _basvuruService.GetById(id);
             if (basvuru == null)
-                return NotFound(ApiResponse<Basvuru>.ErrorResponse("Başvuru bulunamadı"));
+                return NotFound(ApiResponse<BasvuruGetDto>.ErrorResponse("Başvuru bulunamadı"));
 
             basvuru.OkulId = dto.OkulId;
             basvuru.BasvuruNo = dto.BasvuruNo;
@@ -93,7 +102,16 @@ namespace KYSYonetimOtomasyonApi.Controllers
             basvuru.Notlar = dto.Notlar;
 
             _basvuruService.Update(basvuru);
-            return Ok(ApiResponse<Basvuru>.SuccessResponse(basvuru, "Başvuru başarıyla güncellendi"));
+            var updatedDto = new BasvuruGetDto
+            {
+                BasvuruId = basvuru.BasvuruId,
+                OkulId = basvuru.OkulId,
+                BasvuruNo = basvuru.BasvuruNo,
+                BasvuruTarihi = basvuru.BasvuruTarihi,
+                Durum = basvuru.Durum,
+                Notlar = basvuru.Notlar
+            };
+            return Ok(ApiResponse<BasvuruGetDto>.SuccessResponse(updatedDto, "Başvuru başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.MenuAciklama;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
@@ -42,7 +43,18 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
                         MenuKey = menu.Key,
                         MenuAdi = menu.MenuAdi,
                         AnaMenuAdi = group.Key,
-                        MenuAciklama = aciklama
+                        MenuAciklama = aciklama == null ? null : new MenuAciklamaGetDto
+                        {
+                            MenuAciklamaId = aciklama.MenuAciklamaId,
+                            MenuKey = aciklama.MenuKey,
+                            MenuAdi = aciklama.MenuAdi,
+                            AnaMenuAdi = aciklama.AnaMenuAdi,
+                            Aciklama = aciklama.Aciklama,
+                            AktifMi = aciklama.AktifMi,
+                            OlusturmaTarihi = aciklama.OlusturmaTarihi,
+                            GuncellemeTarihi = aciklama.GuncellemeTarihi,
+                            GuncelleyenKullaniciId = aciklama.GuncelleyenKullaniciId
+                        }
                     });
                 }
             }
@@ -198,7 +210,21 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
             if (adminCheck != null) return adminCheck;
 
             var menuAciklama = _menuAciklamaService.GetByMenuKey(menuKey);
-            return View(menuAciklama);
+            if (menuAciklama == null)
+                return NotFound();
+            var dto = new MenuAciklamaGetDto
+            {
+                MenuAciklamaId = menuAciklama.MenuAciklamaId,
+                MenuKey = menuAciklama.MenuKey,
+                MenuAdi = menuAciklama.MenuAdi,
+                AnaMenuAdi = menuAciklama.AnaMenuAdi,
+                Aciklama = menuAciklama.Aciklama,
+                AktifMi = menuAciklama.AktifMi,
+                OlusturmaTarihi = menuAciklama.OlusturmaTarihi,
+                GuncellemeTarihi = menuAciklama.GuncellemeTarihi,
+                GuncelleyenKullaniciId = menuAciklama.GuncelleyenKullaniciId
+            };
+            return View(dto);
         }
     }
 
@@ -218,7 +244,7 @@ namespace KYSYonetimOtomasyonWebUI.Controllers
         public string MenuKey { get; set; } = string.Empty;
         public string MenuAdi { get; set; } = string.Empty;
         public string AnaMenuAdi { get; set; } = string.Empty;
-        public MenuAciklama? MenuAciklama { get; set; }
+        public MenuAciklamaGetDto? MenuAciklama { get; set; }
     }
 }
 

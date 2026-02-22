@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 
 namespace KYSYonetimOtomasyonWebUI.Middleware
@@ -54,7 +55,7 @@ namespace KYSYonetimOtomasyonWebUI.Middleware
             response.StatusCode = (int)statusCode;
 
             // Kullanıcı ID'sini al (varsa)
-            var kullaniciIdStr = context.Session?.GetString("KullaniciId");
+            var kullaniciIdStr = context.Session?.GetString(SessionKeys.KullaniciId);
             int kullaniciId = 0;
             if (!string.IsNullOrEmpty(kullaniciIdStr) && int.TryParse(kullaniciIdStr, out int parsedId))
             {
@@ -109,7 +110,7 @@ namespace KYSYonetimOtomasyonWebUI.Middleware
             else
             {
                 // Normal istekler için session'a hata mesajı ekle ve yönlendir
-                context.Session?.SetString("ErrorMessage", errorMessage);
+                context.Session?.SetString(SessionKeys.ErrorMessage, errorMessage);
                 
                 // Home sayfasına yönlendir
                 context.Response.Redirect("/Home/Index");

@@ -1,4 +1,4 @@
-@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.EntityLayer.Entities.Dokuman>
+@model KYSYonetimOtomasyonWebUI.Models.PagedResult<KYSYonetim.DtoLayer.Dtos.Dokuman.DokumanGetDto>
 @{
     var isProsedurler = ViewBag.IsProsedurler as bool? ?? false;
     var isProsesler = ViewBag.IsProsesler as bool? ?? false;
@@ -347,7 +347,7 @@
                                 }
                             </td>
                             <td>
-                                <span class="badge bg-info">@(dokuman.DokumanTipi?.TipAdi ?? "-")</span>
+                                <span class="badge bg-info">@(dokuman.DokumanTipiAdi ?? "-")</span>
                             </td>
                             <td>
                                 @{
@@ -456,14 +456,14 @@
                                     <i class="bi bi-file-earmark-pdf"></i>
                                 </a>
                                 @{
-                                    var rol = Context.Session.GetString("Rol");
+                                    var rol = Context.Session.GetString(SessionKeys.Rol);
                                     var kullaniciIdStr = Context.Session.GetString("KullaniciId");
                                     int kullaniciId = 0;
                                     int.TryParse(kullaniciIdStr, out kullaniciId);
                                     bool silinebilir = true;
                                     
                                     // Okul Yetkilisi sadece kendi oluşturduğu ve "Taslak" durumundaki dokümanları silebilir
-                                    if (rol == "OkulYetkilisi")
+                                    if (rol == Roles.OkulYetkilisi)
                                     {
                                         if (dokuman.OlusturanKullaniciId != kullaniciId || dokuman.Durum != "Taslak")
                                         {

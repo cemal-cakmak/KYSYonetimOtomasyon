@@ -63,6 +63,13 @@ namespace KYSYonetimOtomasyon.BusinessLayer.Concrete
             return _gorevlisiDal.GetByEmail(email);
         }
 
+        public void UpdateWithBelgeler(IcTetkikGorevlisi gorevlisi, List<IcTetkikGorevlisiBelge> belgeler)
+        {
+            gorevlisi.GuncellemeTarihi = DateTime.Now;
+            _gorevlisiDal.Update(gorevlisi);
+            _gorevlisiDal.SyncBelgeler(gorevlisi.IcTetkikGorevlisiId, belgeler ?? new List<IcTetkikGorevlisiBelge>());
+        }
+
         public IcTetkikGorevlisi? Login(string email, string sifre)
         {
             try

@@ -1,3 +1,4 @@
+using KYSYonetim.DtoLayer.Dtos.Ilce;
 using KYSYonetim.EntityLayer.Entities;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using KYSYonetimOtomasyonApi.Models;
@@ -51,31 +52,33 @@ namespace KYSYonetimOtomasyonApi.Controllers
         public IActionResult Create([FromBody] Ilce ilce)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Ilce>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<IlceGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             _ilceService.Add(ilce);
+            var dto = new IlceGetDto { IlceId = ilce.IlceId, IlceAdi = ilce.IlceAdi, AktifMi = ilce.AktifMi };
             return CreatedAtAction(nameof(GetById), new { id = ilce.IlceId }, 
-                ApiResponse<Ilce>.SuccessResponse(ilce, "İlçe başarıyla oluşturuldu"));
+                ApiResponse<IlceGetDto>.SuccessResponse(dto, "İlçe başarıyla oluşturuldu"));
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] Ilce ilce)
         {
             if (id != ilce.IlceId)
-                return BadRequest(ApiResponse<Ilce>.ErrorResponse("ID uyuşmazlığı"));
+                return BadRequest(ApiResponse<IlceGetDto>.ErrorResponse("ID uyuşmazlığı"));
 
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<Ilce>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
+                return BadRequest(ApiResponse<IlceGetDto>.ErrorResponse("Geçersiz veri", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()));
 
             var existingIlce = _ilceService.GetById(id);
             if (existingIlce == null)
-                return NotFound(ApiResponse<Ilce>.ErrorResponse("İlçe bulunamadı"));
+                return NotFound(ApiResponse<IlceGetDto>.ErrorResponse("İlçe bulunamadı"));
 
             existingIlce.IlceAdi = ilce.IlceAdi;
             existingIlce.AktifMi = ilce.AktifMi;
 
             _ilceService.Update(existingIlce);
-            return Ok(ApiResponse<Ilce>.SuccessResponse(existingIlce, "İlçe başarıyla güncellendi"));
+            var dto = new IlceGetDto { IlceId = existingIlce.IlceId, IlceAdi = existingIlce.IlceAdi, AktifMi = existingIlce.AktifMi };
+            return Ok(ApiResponse<IlceGetDto>.SuccessResponse(dto, "İlçe başarıyla güncellendi"));
         }
 
         [HttpDelete("{id}")]

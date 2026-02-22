@@ -1,3 +1,4 @@
+using KYSYonetim.EntityLayer.Constants;
 using KYSYonetimOtomasyon.BusinessLayer.Abstract;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
@@ -17,20 +18,20 @@ namespace KYSYonetimOtomasyonWebUI.ViewComponents
 
         public IViewComponentResult Invoke(string tipAdi)
         {
-            var rol = HttpContext.Session.GetString("Rol");
+            var rol = HttpContext.Session.GetString(SessionKeys.Rol);
             int okulId = 0;
 
-            if (rol == "Admin")
+            if (rol == Roles.Admin)
             {
-                var seciliOkulIdStr = HttpContext.Session.GetString("SeciliOkulId");
+                var seciliOkulIdStr = HttpContext.Session.GetString(SessionKeys.SeciliOkulId);
                 if (string.IsNullOrEmpty(seciliOkulIdStr) || !int.TryParse(seciliOkulIdStr, out okulId) || okulId == 0)
                 {
                     return View(new DokumanDurumModel { TipAdi = tipAdi, Olusturuldu = false, Tamamlandi = false });
                 }
             }
-            else if (rol == "OkulYetkilisi")
+            else if (rol == Roles.OkulYetkilisi)
             {
-                var okulIdStr = HttpContext.Session.GetString("OkulId");
+                var okulIdStr = HttpContext.Session.GetString(SessionKeys.OkulId);
                 if (string.IsNullOrEmpty(okulIdStr) || !int.TryParse(okulIdStr, out okulId))
                 {
                     return View(new DokumanDurumModel { TipAdi = tipAdi, Olusturuldu = false, Tamamlandi = false });

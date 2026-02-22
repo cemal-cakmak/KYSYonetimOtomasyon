@@ -1,4 +1,4 @@
-@model KYSYonetim.EntityLayer.Entities.MenuAciklama
+@model KYSYonetim.DtoLayer.Dtos.MenuAciklama.MenuAciklamaGetDto
 
 @if (Model != null && Model.AktifMi)
 {
@@ -14,14 +14,11 @@
                 <div class="menu-aciklama-content">
                     @Html.Raw(Model.Aciklama)
                 </div>
-                @if (Model.GuncellemeTarihi != null)
-                {
-                    <hr class="my-2">
-                    <small class="text-muted">
-                        <i class="bi bi-clock-history me-1"></i>
-                        Son güncelleme: @Model.GuncellemeTarihi.ToString("dd.MM.yyyy HH:mm")
-                    </small>
-                }
+                <hr class="my-2">
+                <small class="text-muted">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Son güncelleme: @Model.GuncellemeTarihi.ToString("dd.MM.yyyy HH:mm")
+                </small>
             </div>
         </div>
     </div>

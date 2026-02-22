@@ -1,0 +1,215 @@
+BAŞVURU EVRAKLARI - SOL MENÜ MADDELER VE DOKÜMANLAR LİSTESİ
+================================================================
+
+GENEL MENÜ ÖĞELERİ
+------------------
+- Diğer Dokümanlar
+- Yeni Doküman
+
+
+4. KURULUŞUN BAĞLAMI
+====================
+
+4.1 Kuruluşun ve Bağlamının Anlaşılması
+----------------------------------------
+1. P-04-01 Entegre Kuruluşun Bağlamı Prosedürü
+2. F-04-01 İç ve Dış Hususlar Belirleme Formu
+3. F-04-02 İç ve Dış Hususlar İzleme ve Gözden Geçirme Formu
+4. ÇZ-04-01 İç ve Dış Hususlar Değerlendirme Tablosu
+5. A-04-01 İç Paydaş Anketi
+6. A-04-02 Dış Paydaş (Veli/Toplum) Beklenti Anketi
+7. EK-04-01 Kuruluş Profili Dokümanı
+
+4.2 İlgili Tarafların İhtiyaç ve Beklentilerinin Anlaşılması
+------------------------------------------------------------
+1. P-04-02 İlgili Tarafların Belirlenmesi ve İzlenmesi Prosedürü
+2. F-04-03 İlgili Taraflar Analizi Formu
+3. F-04-04 İlgili Taraf Şartları ve Uygunluk Yükümlülükleri Formu
+4. ÇZ-04-02 İlgili Taraf – Şart – Standart Eşleştirme Tablosu
+5. A-04-03 İlgili Taraf Memnuniyet / Beklenti Anketleri
+6. EK-04-02 Paydaş Listesi
+
+4.3 Yönetim Sistemi Kapsamının Belirlenmesi
+--------------------------------------------
+1. P-04-03 Entegre Yönetim Sistemi Kapsam Belirleme Prosedürü
+2. F-04-05 Yönetim Sistemi Kapsam Belirleme Formu
+3. F-04-06 Uygulanabilirlik ve Hariç Tutma Gerekçe Formu
+4. ÇZ-04-03 Kapsam – Faaliyet – Alan Tablosu
+5. EK-04-03 Entegre Yönetim Sistemi Kapsam Metni
+
+4.4 Yönetim Sistemi ve Süreçler
+--------------------------------
+1. P-04-04 Süreçlerin Belirlenmesi ve Etkileşimi Prosedürü
+2. ÇZ-04-04 Süreç Listesi ve Süreç Sahipleri Tablosu
+3. ÇZ-04-05 Süreçler Arası Etkileşim Matrisi
+4. EK-04-04 Süreç Haritası (Proses Haritası)
+5. EK-04-05 Yönetim Sistemi Kuruluş ve Uygulama Tarihçesi
+
+Dokümanlarım (4. Madde için)
+
+
+5. LİDERLİK
+==========
+
+5.1 Liderlik ve Taahhüt
+------------------------
+1. P-05-01 Liderlik ve Taahhüt Prosedürü
+2. D-05-01 Üst Yönetim Taahhüt Beyanı
+3. Yönetimin Gözden Geçirme Toplantı Tutanakları
+
+5.2 Politika
+-------------
+1. D-05-02 Kalite Politikası
+2. D-05-03 Çevre Politikası
+3. D-05-04 İSG Politikası
+4. F-05-01 Politika Yayın ve Duyuru Kayıtları
+
+5.3 Görev, Yetki ve Sorumluluklar
+----------------------------------
+1. P-05-02 Organizasyon ve Görev Tanımları Prosedürü
+2. GT-05-01 Görev Tanımları
+3. ÇZ-05-01 Sorumluluk ve Yetki Matrisi
+
+Dokümanlarım (5. Madde için)
+
+
+6. PLANLAMA
+===========
+
+6.1 Risk ve Fırsatların Belirlenmesi
+------------------------------------
+1. P-06-01 Risk ve Fırsat Yönetimi Prosedürü
+2. F-06-01 Kurumsal Risk ve Fırsat Analizi Formu
+3. F-06-02 Çevresel Boyut ve Etki Analizi
+4. F-06-03 İSG Tehlike ve Risk Değerlendirme Formu
+5. ÇZ-06-01 Risk Değerlendirme Matrisi
+
+6.2 Amaçlar ve Planlama
+------------------------
+1. F-06-04 Kalite Hedefleri Formu
+2. F-06-05 Çevre Hedefleri Formu
+3. F-06-06 İSG Hedefleri Formu
+4. ÇZ-06-02 Hedef – Performans İzleme Tablosu
+
+6.3 Değişikliklerin Planlanması
+-------------------------------
+1. P-06-02 Değişiklik Yönetimi Prosedürü
+2. F-06-07 Değişiklik Değerlendirme Formu
+
+Dokümanlarım (6. Madde için)
+
+
+7. DESTEK
+=========
+
+7.1 Kaynaklar
+--------------
+1. P-07-01 Kaynak Yönetimi Prosedürü
+2. F-07-01 Kaynak Planlama Çizelgesi
+3. F-07-02 Ekipman ve Donanım Envanteri
+
+7.2 Yetkinlik
+--------------
+1. P-07-02 Eğitim ve Yetkinlik Prosedürü
+2. F-07-03 Eğitim İhtiyaç Analizi
+3. F-07-04 Eğitim Katılım Kayıtları
+
+7.3 Farkındalık
+---------------
+1. D-07-01 Farkındalık Planı
+2. F-07-05 Farkındalık Kayıtları
+
+7.4 İletişim
+------------
+1. P-07-03 İletişim Prosedürü
+2. F-07-06 İç/Dış İletişim Kayıtları
+
+7.5 Dokümante Edilmiş Bilgi
+----------------------------
+1. P-07-04 Doküman Kontrol Prosedürü
+2. P-07-05 Kayıtların Kontrolü Prosedürü
+3. L-07-01 Doküman ve Kayıt Listesi
+
+Dokümanlarım (7. Madde için)
+
+
+8. OPERASYON
+============
+
+8.1 Operasyonel Planlama ve Kontrol
+------------------------------------
+1. P-08-01 Operasyon Yönetimi Prosedürü
+2. F-08-01 Operasyonel Kontrol Planları
+3. F-08-02 Çevresel Operasyon Kontrol Talimatları
+4. F-08-03 İSG Operasyonel Kontrol Talimatları
+
+8.2 Acil Durum Hazırlığı
+-------------------------
+1. P-08-02 Acil Durum Yönetimi Prosedürü
+2. PL-08-01 Acil Durum Eylem Planı
+3. F-08-04 Acil Durum Tatbikat Kayıtları
+
+Dokümanlarım (8. Madde için)
+
+
+9. PERFORMANS DEĞERLENDİRME
+============================
+
+9.1 İzleme, Ölçme, Analiz
+--------------------------
+1. P-09-01 Performans İzleme Prosedürü
+2. F-09-01 Performans Göstergeleri Tablosu
+3. Anket Sonuçları ve Analiz Raporları
+
+9.2 İç Tetkik
+-------------
+1. P-09-02 İç Tetkik Prosedürü
+2. F-09-02 İç Tetkik Planı
+3. F-09-03 İç Tetkik Raporları
+
+9.3 Yönetimin Gözden Geçirmesi
+-------------------------------
+1. P-09-03 YGG Prosedürü
+2. F-09-04 YGG Girdi–Çıktı Kayıtları
+
+Dokümanlarım (9. Madde için)
+
+
+10. İYİLEŞTİRME
+===============
+
+10.1 Genel
+----------
+1. P-10-01 İyileştirme Prosedürü
+
+10.2 Uygunsuzluk ve Düzeltici Faaliyet
+---------------------------------------
+1. P-10-02 Düzeltici Faaliyet Prosedürü
+2. F-10-01 Düzeltici Faaliyet Formu
+
+10.3 Sürekli İyileştirme
+-------------------------
+1. F-10-02 Sürekli İyileştirme İzleme Tablosu
+2. İyileştirme Raporları
+
+Dokümanlarım (10. Madde için)
+
+
+================================================================
+TOPLAM İSTATİSTİKLER
+================================================================
+
+Ana Maddeler: 7 (4, 5, 6, 7, 8, 9, 10)
+Alt Maddeler: 24
+Toplam Doküman: 100+
+
+Ana Madde Detayları:
+- 4. Kuruluşun Bağlamı: 4 alt madde, 23 doküman
+- 5. Liderlik: 3 alt madde, 10 doküman
+- 6. Planlama: 3 alt madde, 12 doküman
+- 7. Destek: 5 alt madde, 13 doküman
+- 8. Operasyon: 2 alt madde, 7 doküman
+- 9. Performans Değerlendirme: 3 alt madde, 8 doküman
+- 10. İyileştirme: 3 alt madde, 5 doküman
+
+================================================================
